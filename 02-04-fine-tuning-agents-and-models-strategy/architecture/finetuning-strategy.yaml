@@ -1,0 +1,69 @@
+# Lesson 2.4: Multi-Agent Fine-Tuning Strategy & Retraining Policy
+# Microsoft Exam AI-500 (AI-500T00 Module 5 / Objective D2.3)
+
+lesson: 02-04-fine-tuning-agents-and-models-strategy
+exam_objectives:
+  - AI-500T00 Module 5
+  - D2.3 Fine-tuning strategy, data curation & retraining cadence
+
+decision_matrix:
+  prompt_engineering:
+    use_when: Rapid policy edits, schema format, zero training overhead
+    stop_when: Prompt bloat burns tokens or accuracy plateaus on SLM
+  rag_knowledge_retrieval:
+    use_when: Volatile enterprise facts, runbooks, substation specs
+    stop_when: Model already has facts but fails style or tool discipline
+  fine_tuning:
+    use_when: High-volume stable agent tasks, distillation, strict alignment
+    avoid_when: Data changes daily or fewer than 10 verified examples exist
+
+method_selector:
+  sft:
+    name: Supervised Fine-Tuning (SFT)
+    goal: Distill gpt-4.1 accuracy & JSON structure into fast gpt-4.1-mini
+    dataset_format: chat_messages_jsonl
+    target_model: gpt-4.1-mini
+  dpo:
+    name: Direct Preference Optimization (DPO)
+    goal: Align refusal firmness, command tone, and non-deferral preferences
+    dataset_format: preference_pairs_jsonl
+    target_model: gpt-4.1-mini
+  rft:
+    name: Reinforcement Fine-Tuning (RFT)
+    goal: Optimize verifiable multi-step reasoning & tool accuracy via graders
+    dataset_format: grader_reference_jsonl
+    target_model: gpt-5.4-mini
+
+data_governance:
+  source_traces:
+    - artifacts/sample-replay-bundle.json
+    - prompts/v2/triage.prompty
+  pii_scrub_required: true
+  redact_patterns: [email, guid, canary_token]
+  exact_dedupe_sha256: true
+  val_split_ratio: 0.20
+  stratify_by: severity
+  seed: 42
+  min_class_ratio: 0.25
+  max_tokens_per_example: 1024
+  min_sft_train_examples: 10
+
+retraining_cadence:
+  behavioral_drift_accuracy_floor: 0.90
+  tool_schema_breaking_change: immediate_retrain
+  cost_distillation_review_days: 30
+  min_new_verified_traces: 12
+  cooldown_hours: 72
+
+foundry_job_policy:
+  teacher_model: gpt-4.1
+  student_model: gpt-4.1-mini
+  reasoning_rft_model: gpt-5.4-mini
+  suffix: opsgrid-triage-v1
+  n_epochs: 3
+  batch_size: 4
+  learning_rate_multiplier: 1.0
+  seed: 42
+  estimated_monthly_requests: 250000
+  require_preflight_roi_gate: true
+  auto_launch_billed_gpu_job: false

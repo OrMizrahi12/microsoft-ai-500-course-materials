@@ -1,0 +1,23 @@
+{
+  "lesson": "02-04-fine-tuning-agents-and-models-strategy",
+  "traces_summary": "17 raw -> 2 dupes -> 15 unique",
+  "pii_redactions": "8 (3 email, 3 guid, 2 canary)",
+  "dataset_rows": "SFT 12/3 | DPO 6 | RFT 6",
+  "all_jsonl_schemas_valid": true,
+  "teacher_model": "gpt-4.1",
+  "student_model": "gpt-4.1-mini",
+  "teacher_accuracy": 1.0,
+  "student_accuracy": 1.0,
+  "teacher_avg_ms": 2573,
+  "student_avg_ms": 1336,
+  "latency_speedup_x": 1.93,
+  "monthly_teacher_usd": 266.62,
+  "monthly_student_usd": 49.73,
+  "monthly_savings_usd": 216.89,
+  "unit_cost_reduction_pct": 81.3,
+  "retraining_verdict": "RETRAIN_TRIGGERED(drift_0.86<0.90)",
+  "foundry_preflight_file_id": "file-5222125..7dcd",
+  "foundry_file_cleaned_up": true,
+  "billed_gpu_job_submitted": false,
+  "total_latency_ms": 16728
+}
