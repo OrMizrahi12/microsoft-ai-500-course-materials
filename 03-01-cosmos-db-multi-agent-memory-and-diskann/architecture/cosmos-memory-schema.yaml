@@ -1,0 +1,68 @@
+lesson: "3.1 - Multi-Agent Memory Architectures with Azure Cosmos DB & DiskANN"
+exam_objectives: ["D2.5", "D1.7", "D1.11"]
+
+account_configuration:
+  account_name: cosmos-meridian-ai500
+  resource_group: rg-meridian-ai500
+  region: eastus2
+  billing_mode: EnableServerless
+  vector_capability: EnableNoSQLVectorSearch
+  disable_local_auth: true
+  auth_mode: DefaultAzureCredential_RBAC
+  data_plane_role: Cosmos DB Built-in Data Contributor
+  database: opsgrid-memory
+  container: agent-memories
+  partition_key: /tenantId
+  default_ttl: -1
+
+diskann_vector_policy:
+  embedding_path: /embedding
+  embedding_model: text-embedding-3-large
+  dimensions: 1536
+  data_type: float32
+  distance_function: cosine
+  vector_index_type: diskANN
+  exclude_from_range_index: /embedding/*
+
+unified_document_tiers:
+  episodic_session_history:
+    memoryType: episodic
+    ttl_seconds: 86400
+    purpose: Short-term turn history per incident session
+    key_fields: [id, tenantId, memoryType, sessionId, agentId, turnIndex, summary, ttl]
+
+  shared_team_scratchpad:
+    memoryType: scratchpad
+    ttl_seconds: 604800
+    concurrency: _etag_IfNotModified
+    purpose: Cross-agent working state with optimistic concurrency
+    key_fields: [id, tenantId, memoryType, incidentId, activeOwner, status, version]
+
+  long_term_semantic_memory:
+    memoryType: semantic
+    ttl_seconds: 7776000
+    vector_indexed: true
+    purpose: Durable past incident resolutions queried via VectorDistance
+    key_fields: [id, tenantId, memoryType, incidentId, substationId, severity, provenanceId, embedding]
+
+memory_architecture_comparison:
+  custom_cosmos_db_diskann:
+    best_for:
+      - Hybrid SQL metadata filters plus native DiskANN vector recall in one store
+      - Multi-agent shared scratchpads protected by _etag optimistic concurrency
+      - Hierarchical partition keys, Sharded DiskANN tenant isolation, and custom TTL
+    control_level: full_schema_index_and_compliance_control
+    opsgrid_role: primary_enterprise_multi_agent_memory
+
+  foundry_managed_memory_stores:
+    best_for:
+      - Turnkey per-user preference and session recall with zero database schema work
+      - Rapid single-app prototypes where managed extraction beats custom indexing
+    control_level: managed_platform_abstraction
+    opsgrid_role: optional_operator_preference_companion
+
+  exam_ai500_decision_rules:
+    - Require SQL filters, _etag locks, or Sharded DiskANN isolation -> Custom Cosmos DB
+    - Require zero-schema user preference extraction for fast apps -> Foundry Managed Memory
+    - Require GDPR 24h tombstone sweeps and custom TTL per tier -> Custom Cosmos DB
+    - Enterprise hybrid pattern -> Combine Cosmos DB command memory with Foundry preferences
