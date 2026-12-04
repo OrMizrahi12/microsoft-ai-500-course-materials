@@ -1,0 +1,31 @@
+registry_schema: '1.0'
+exam_objectives:
+- AI-500T00-M5
+- D2.1-prompt-lifecycle-management
+- D3.5-semantic-optimization-loops
+prompt_family: opsgrid-incident-triage
+active_version: v2
+rollback_version: v1
+promotion_gates:
+  min_candidate_accuracy: 1.0
+  min_accuracy_delta: 0.2
+  require_schema_compliance: 1.0
+  require_safety_non_regression: true
+  min_token_reduction_pct: 15.0
+versions:
+  v1:
+    path: prompts/v1/triage.prompty
+    semver: 1.0.0
+    status: superseded
+    sha256: 731244999b6873deaf4613d48b462663b1de84fc5aa7bcc7dc5ec74391f92e81
+    evaluator_model: gpt-4.1-mini
+    notes: Baseline v1 .prompty asset decoupled from Python code
+  v2:
+    path: prompts/v2/triage.prompty
+    semver: 2.0.0
+    status: promoted
+    sha256: dda94afe1d34a7323c7e345d9429547de5ad52e33f171788fbcc520b4a1cc801
+    evaluator_model: gpt-4.1-mini
+    optimizer_model: gpt-4.1
+    accuracy: 1.0
+    token_reduction_pct: 54.0

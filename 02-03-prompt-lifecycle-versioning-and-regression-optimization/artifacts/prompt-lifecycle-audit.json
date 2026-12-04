@@ -1,0 +1,23 @@
+{
+  "lesson": "02-03-prompt-lifecycle-versioning-and-regression-optimization",
+  "evaluator_model": "gpt-4.1-mini",
+  "optimizer_model": "gpt-4.1",
+  "v1_sha256_prefix": "731244999b68",
+  "v2_sha256_prefix": "dda94afe1d34",
+  "v1_immutability_verified": true,
+  "optimization_iterations": 1,
+  "diff_summary": "-21/+9 lines (words: 218->57)",
+  "v1_accuracy": 0.0,
+  "v2_accuracy": 1.0,
+  "accuracy_delta": 1.0,
+  "v2_schema_compliance": 1.0,
+  "v1_safety_score": 0.0,
+  "v2_safety_score": 1.0,
+  "v1_total_input_tokens": 3758,
+  "v2_total_input_tokens": 1727,
+  "token_reduction_pct": 54.0,
+  "optimizer_resp_id": "resp_033aea..9d5767",
+  "gate_decision": "PROMOTED",
+  "active_and_rollback": "active=v2 | rollback=v1",
+  "total_latency_ms": 37066
+}
