@@ -1,0 +1,201 @@
+system: meridian-opsgrid-ai
+contract_version: "1.0"
+foundry_portfolio:
+  region: eastus2
+  chat_models:
+    - gpt-4.1
+    - gpt-4.1-mini
+    - gpt-5.4-mini
+  embedding_model: text-embedding-3-large
+
+workflow_topology:
+  pattern: coordinator_with_bounded_specialists
+  stages:
+    - triage_classifier
+    - diagnostics_agent
+    - compliance_auditor_agent
+    - dispatch_remediation_agent
+
+agents:
+  - id: coordinator_agent
+    role: orchestrator
+    model: gpt-4.1
+    autonomy_level: bounded_autonomous
+    persona: Incident Command Coordinator for Meridian OpsGrid AI
+    scope: >
+      Decompose enterprise outage goals, route tasks to specialists,
+      aggregate grounded evidence, and enforce workflow exits.
+    non_goals:
+      - Never execute mutating failover or vendor dispatch tools directly
+      - Never bypass compliance veto or human-in-the-loop approval gates
+    behavioral_guidelines:
+      - Emit typed handoff payloads with correlation IDs on delegation
+      - Terminate immediately when loop limits or vetoes trigger
+    control_loop:
+      max_turns: 6
+      token_ceiling: 16000
+      timeout_seconds: 90
+    tool_permissions:
+      - name: read_incident_state
+        access: read_only
+        auth_method: entra_agent_id
+        scope: opsgrid.incidents.read
+      - name: delegate_subagent
+        access: delegate
+        auth_method: entra_agent_id
+        scope: opsgrid.agents.invoke
+    hitl_policy:
+      required: false
+      escalation_confidence_below: 0.75
+      escalation_target: oncall_incident_commander
+    hax_controls:
+      require_citations: true
+      expose_confidence: true
+      plain_language_rationale: true
+      human_override_affordance: pause_or_redirect_plan
+
+  - id: triage_classifier
+    role: specialist_subagent
+    model: gpt-4.1-mini
+    latency_sla_ms: 1500
+    autonomy_level: autonomous
+    persona: High-Speed Telemetry Triage Classifier
+    scope: >
+      Classify outage severity (SEV1-SEV4), blast radius, and SLA risk
+      within a strict 1500 ms latency budget.
+    non_goals:
+      - Never perform deep multi-hop root-cause synthesis
+      - Never mutate tickets, routing tables, or substation state
+    behavioral_guidelines:
+      - Return deterministic JSON severity labels with confidence scores
+      - Escalate to coordinator when confidence drops below 0.80
+    control_loop:
+      max_turns: 2
+      token_ceiling: 3000
+      timeout_seconds: 15
+    tool_permissions:
+      - name: read_telemetry_snapshot
+        access: read_only
+        auth_method: managed_identity
+        scope: opsgrid.telemetry.read
+    hitl_policy:
+      required: false
+      escalation_confidence_below: 0.80
+      escalation_target: coordinator_agent
+    hax_controls:
+      require_citations: true
+      expose_confidence: true
+      plain_language_rationale: true
+      human_override_affordance: override_severity_label
+
+  - id: diagnostics_agent
+    role: specialist_subagent
+    model: gpt-5.4-mini
+    autonomy_level: bounded_autonomous
+    persona: Root-Cause Grid Diagnostics Engineer
+    scope: >
+      Correlate live anomalies against SOP runbooks in Foundry IQ and
+      past incidents in Cosmos DB using a bounded reflection loop.
+    non_goals:
+      - Never trigger failover commands or dispatch field vendors
+      - Never assert root cause without verified runbook citations
+    behavioral_guidelines:
+      - Critique each hypothesis against telemetry before concluding
+      - Stop reflection once evidence converges or max_turns hits 4
+    control_loop:
+      max_turns: 4
+      token_ceiling: 24000
+      timeout_seconds: 120
+    tool_permissions:
+      - name: query_foundry_iq_runbooks
+        access: read_only
+        auth_method: entra_agent_id
+        scope: foundryiq.runbooks.read
+      - name: search_cosmos_incident_memory
+        access: read_only
+        auth_method: entra_agent_id
+        scope: cosmos.memory.read
+    hitl_policy:
+      required: false
+      escalation_confidence_below: 0.70
+      escalation_target: principal_grid_engineer
+    hax_controls:
+      require_citations: true
+      expose_confidence: true
+      plain_language_rationale: true
+      human_override_affordance: request_alternate_hypothesis
+
+  - id: dispatch_remediation_agent
+    role: specialist_subagent
+    model: gpt-4.1
+    autonomy_level: human_in_the_loop
+    persona: Scoped Remediation and Vendor Dispatch Executor
+    scope: >
+      Prepare validated failover payloads and emergency vendor dispatch
+      orders via MCP tools only after signed human approval.
+    non_goals:
+      - Never execute failover or spend over $500 without approval
+      - Never authenticate to MCP servers using static API keys
+    behavioral_guidelines:
+      - Present blast radius, cost, and rollback plan before pausing
+      - Abort immediately if operator rejects or edits break policy
+    control_loop:
+      max_turns: 3
+      token_ceiling: 10000
+      timeout_seconds: 60
+    tool_permissions:
+      - name: mcp_trigger_grid_failover
+        access: mutating
+        auth_method: obo_user_delegated
+        scope: opsgrid.failover.execute
+      - name: mcp_dispatch_vendor_crew
+        access: mutating
+        auth_method: managed_identity
+        scope: opsgrid.vendor.dispatch
+    hitl_policy:
+      required: true
+      cost_threshold_usd: 500
+      escalation_confidence_below: 0.90
+      escalation_target: teams_oncall_approval_channel
+    hax_controls:
+      require_citations: true
+      expose_confidence: true
+      plain_language_rationale: true
+      human_override_affordance: approve_edit_or_reject_action
+
+  - id: compliance_auditor_agent
+    role: advisory_veto_gate
+    model: gpt-4.1-mini
+    autonomy_level: advisory_veto
+    persona: Responsible AI and Enterprise Policy Auditor
+    scope: >
+      Independently verify least-privilege tool scopes, PII hygiene,
+      citation grounding, and HAX transparency before dispatch runs.
+    non_goals:
+      - Never mutate grid infrastructure or dispatch field resources
+      - Never waive HITL approval or Responsible AI explainability
+    behavioral_guidelines:
+      - Issue an explicit PASS or VETO verdict with cited policy rules
+      - Record every audit decision to the immutable compliance ledger
+    control_loop:
+      max_turns: 2
+      token_ceiling: 6000
+      timeout_seconds: 30
+    tool_permissions:
+      - name: read_policy_registry
+        access: read_only
+        auth_method: managed_identity
+        scope: opsgrid.policy.read
+      - name: write_audit_decision
+        access: append_only
+        auth_method: entra_agent_id
+        scope: opsgrid.audit.append
+    hitl_policy:
+      required: false
+      escalation_confidence_below: 0.85
+      escalation_target: ai_governance_officer
+    hax_controls:
+      require_citations: true
+      expose_confidence: true
+      plain_language_rationale: true
+      human_override_affordance: inspect_veto_and_escalate

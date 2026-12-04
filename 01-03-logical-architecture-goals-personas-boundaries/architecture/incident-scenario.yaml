@@ -1,0 +1,16 @@
+scenario_id: INC-2026-E04-8841
+title: Regional Substation East-04 Voltage Oscillation & SLA Breach
+region: eastus2
+severity_hint: SEV1
+signals:
+  - substation: EAST-04
+    metric: bus_voltage_oscillation_pct
+    value: 38.4
+    threshold: 10.0
+  - affected_customers: 14200
+  - sla_breach_window_minutes: 12
+  - estimated_emergency_dispatch_cost_usd: 2400
+goal: >
+  Triage the East-04 substation anomaly under 1.5s, diagnose root cause
+  against SOP runbooks and past incidents, verify compliance and HAX
+  checks, obtain human sign-off, and prepare failover plus dispatch.

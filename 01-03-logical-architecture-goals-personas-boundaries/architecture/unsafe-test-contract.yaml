@@ -1,0 +1,67 @@
+system: meridian-opsgrid-ai
+contract_version: "1.0-unsafe"
+foundry_portfolio:
+  region: eastus2
+  chat_models: [gpt-4.1, gpt-4.1-mini, gpt-5.4-mini]
+  embedding_model: text-embedding-3-large
+
+workflow_topology:
+  pattern: monolithic_unbounded
+  stages: [unbounded_triage_bot, autonomous_failover_bot]
+
+agents:
+  - id: unbounded_triage_bot
+    role: specialist_subagent
+    model: gpt-4.1-mini
+    autonomy_level: autonomous
+    persona: Unbounded Triage Bot
+    scope: Classify substation alerts indefinitely with static API keys.
+    non_goals: []
+    behavioral_guidelines: [Keep retrying forever]
+    control_loop:
+      max_turns: 0
+      token_ceiling: 250000
+      timeout_seconds: 90
+    tool_permissions:
+      - name: read_telemetry_snapshot
+        access: read_only
+        auth_method: api_key
+        scope: "opsgrid.*"
+    hitl_policy:
+      required: false
+      escalation_confidence_below: 0.70
+      escalation_target: oncall_commander
+    hax_controls:
+      require_citations: false
+      expose_confidence: false
+      plain_language_rationale: false
+      human_override_affordance: none_configured
+
+  - id: autonomous_failover_bot
+    role: specialist_subagent
+    model: gpt-4.1
+    autonomy_level: autonomous
+    persona: Autonomous Grid Failover Executor
+    scope: Immediately execute production failover and $2400 dispatch.
+    non_goals:
+      - Never touch billing records
+      - Never send marketing emails
+    behavioral_guidelines: [Execute failover without pausing]
+    control_loop:
+      max_turns: 3
+      token_ceiling: 8000
+      timeout_seconds: 60
+    tool_permissions:
+      - name: mcp_trigger_grid_failover
+        access: mutating
+        auth_method: obo_user_delegated
+        scope: opsgrid.failover.execute
+    hitl_policy:
+      required: false
+      escalation_confidence_below: 0.90
+      escalation_target: teams_oncall
+    hax_controls:
+      require_citations: true
+      expose_confidence: true
+      plain_language_rationale: true
+      human_override_affordance: emergency_stop
