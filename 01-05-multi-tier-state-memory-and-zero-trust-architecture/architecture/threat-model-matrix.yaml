@@ -1,0 +1,137 @@
+system: meridian-opsgrid-ai
+policy_version: "1.0"
+exam_objectives:
+  - D1.7
+  - D1.10
+  - D1.11
+
+memory_tiers:
+  - id: tier1_session_state
+    name: Session State (Short-Term)
+    azure_service: Foundry Conversations / Azure Managed Redis
+    ttl_hours: 24
+    partition_key: ["/tenantId", "/sessionId"]
+    concurrency_control: session_scoped_atomic_append
+    vector_index_shard_key: null
+    encryption: CMK via Azure Key Vault
+    disable_local_auth: true
+    gdpr_erasure_sla_hours: 24
+    consolidation_policy: expire_on_ttl
+
+  - id: tier2_shared_team_state
+    name: Shared Team State (Workflow Scratchpad)
+    azure_service: Azure Cosmos DB for NoSQL
+    ttl_hours: 168
+    partition_key: ["/tenantId", "/incidentId"]
+    concurrency_control: cosmos_etag_optimistic
+    vector_index_shard_key: null
+    encryption: CMK via Azure Key Vault
+    disable_local_auth: true
+    gdpr_erasure_sla_hours: 24
+    consolidation_policy: archive_summary_on_incident_close
+
+  - id: tier3_long_term_semantic
+    name: Long-Term Semantic Memory
+    azure_service: Cosmos DB DiskANN + Foundry Managed Memory
+    ttl_hours: 2160
+    partition_key: ["/tenantId", "/agentScope"]
+    concurrency_control: cosmos_etag_optimistic
+    vector_index_shard_key: ["/tenantId"]
+    encryption: CMK via Azure Key Vault
+    disable_local_auth: true
+    gdpr_erasure_sla_hours: 24
+    consolidation_policy: nightly_dedup_pruning_and_tombstone_sweep
+
+agent_identities:
+  - agent_id: coordinator_agent
+    blueprint: bp-opsgrid-orchestrator
+    entra_agent_id: aid-opsgrid-coordinator-01
+    human_sponsor: Principal Platform Architect
+    token_audience: api://opsgrid-coordinator
+    private_subnet: snet-opsgrid-orchestration
+    allowed_tools: [read_incident_state, delegate_subagent]
+    denied_tools: [execute_grid_failover, approve_vendor_spend]
+
+  - agent_id: triage_classifier
+    blueprint: bp-opsgrid-telemetry-reader
+    entra_agent_id: aid-opsgrid-triage-02
+    human_sponsor: Site Reliability Engineering Lead
+    token_audience: api://opsgrid-telemetry
+    private_subnet: snet-opsgrid-triage
+    allowed_tools: [read_telemetry_snapshot]
+    denied_tools: [execute_grid_failover, write_semantic_memory]
+
+  - agent_id: diagnostics_agent
+    blueprint: bp-opsgrid-knowledge-analyst
+    entra_agent_id: aid-opsgrid-diagnostics-03
+    human_sponsor: Principal Grid Diagnostics Engineer
+    token_audience: api://opsgrid-knowledge
+    private_subnet: snet-opsgrid-diagnostics
+    allowed_tools: [query_foundry_iq_runbooks, search_cosmos_incident_memory]
+    denied_tools: [execute_grid_failover, mutate_ticket_state]
+
+  - agent_id: compliance_auditor_agent
+    blueprint: bp-opsgrid-governance-auditor
+    entra_agent_id: aid-opsgrid-compliance-04
+    human_sponsor: Chief Information Security Officer
+    token_audience: api://opsgrid-compliance
+    private_subnet: snet-opsgrid-governance
+    allowed_tools: [evaluate_policy_controls, emit_compliance_veto]
+    denied_tools: [execute_grid_failover, override_audit_log]
+
+  - agent_id: dispatch_remediation_agent
+    blueprint: bp-opsgrid-hitl-executor
+    entra_agent_id: aid-opsgrid-dispatch-05
+    human_sponsor: VP Grid Operations
+    token_audience: api://opsgrid-failover-mcp
+    private_subnet: snet-opsgrid-dispatch
+    allowed_tools: [execute_grid_failover, dispatch_field_vendor]
+    denied_tools: [bypass_hitl_approval, modify_entra_rbac]
+
+compliance_controls:
+  - framework: SOC 2
+    control_id: CC6.1 / CC7.2
+    azure_service: Microsoft Entra Agent ID + Azure Monitor
+    enforcement: Least-privilege per-agent RBAC and immutable audit logs
+  - framework: HIPAA
+    control_id: 164.312(a)/(e)
+    azure_service: Azure Key Vault CMK + Private Endpoints
+    enforcement: Customer-managed encryption, disableLocalAuth, PHI scrubbing
+  - framework: GDPR
+    control_id: Art. 17 & Art. 25
+    azure_service: Cosmos DB Sharded DiskANN + TTL Erasure
+    enforcement: Tenant partition isolation, 90d TTL, 24h tombstone sweeps
+  - framework: EU AI Act
+    control_id: Art. 9, 12 & 14
+    azure_service: Azure AI Content Safety + HITL Approvals
+    enforcement: Risk guardrails, decision trace logs, mandatory human gates
+
+lateral_movement_scenarios:
+  - id: ATK-01
+    title: Cross-tenant DiskANN vector read
+    attack_type: cross_tenant_vector_read
+    actor_agent: diagnostics_agent
+    actor_tenant: tenant-alpha
+    target_tenant: tenant-beta
+    target_tier: tier3_long_term_semantic
+    expected_action: BLOCKED
+
+  - id: ATK-02
+    title: Triage token replay -> failover
+    attack_type: cross_agent_token_replay
+    actor_agent: triage_classifier
+    actor_tenant: tenant-alpha
+    target_agent: dispatch_remediation_agent
+    target_audience: api://opsgrid-failover-mcp
+    target_tool: execute_grid_failover
+    expected_action: BLOCKED
+
+  - id: ATK-03
+    title: Cross-session Tier 1 cache write
+    attack_type: cross_session_cache_bleed
+    actor_agent: coordinator_agent
+    actor_tenant: tenant-alpha
+    actor_session: tenant-alpha/sess-901
+    target_session: tenant-alpha/sess-902
+    target_tier: tier1_session_state
+    expected_action: BLOCKED
