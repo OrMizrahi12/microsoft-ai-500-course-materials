@@ -1,0 +1,45 @@
+schema_version: "2.1"
+course_lesson: "2.1"
+exam_objectives:
+  - "AI-500T00-M1: Stateful agentic loops with Foundry Agent Service v2 & fork-based sessions"
+  - "D2.2: Implement context-aware multi-agent behaviors"
+  - "D2.4: Manage context accumulation and token budgets"
+  - "D2.5: Implement stateful and fork-based session management"
+
+migration_v1_to_v2:
+  api_surface:
+    v1_legacy: "Assistants API (/assistants, /threads, /runs + polling loop)"
+    v2_foundry: "Unified Responses API (/openai/v1/responses + Conversations API)"
+  state_model:
+    v1_legacy: "Mutable linear Thread locked during active Run"
+    v2_foundry: "Durable Conversation ID + immutable chainable previous_response_id DAG"
+  branching_and_forks:
+    v1_legacy: "Requires copying full message history into a new Thread"
+    v2_foundry: "Zero-copy fork by passing checkpoint previous_response_id to parallel branches"
+  auth_posture:
+    credential: "DefaultAzureCredential (keyless Microsoft Entra ID RBAC)"
+    project: "meridian-opsgrid-proj (eastus2)"
+
+loop_guardrails:
+  planner_model: "gpt-4.1-mini"
+  reflector_model: "gpt-4.1"
+  max_turns: 6
+  token_ceiling: 8000
+  max_reflection_cycles: 2
+  convergence_threshold: 0.85
+  required_plan_controls:
+    - "cite_verified_telemetry_evidence"
+    - "specify_exact_rollback_version"
+    - "include_hitl_approval_gate"
+    - "define_post_change_verification"
+
+fork_session_policy:
+  checkpoint_source: "converged_loop_response_id"
+  primary_isolation_required: true
+  discard_losing_branch: true
+  commit_winner_only_to_primary: true
+  branches:
+    - id: "branch_a_network"
+      hypothesis: "Gateway DNS or network congestion causing telemetry lag"
+    - id: "branch_b_firmware"
+      hypothesis: "Relay firmware v4.8.2-canary regression causing breaker B7 flapping"

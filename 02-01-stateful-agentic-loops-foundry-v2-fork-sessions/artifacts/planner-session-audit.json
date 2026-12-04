@@ -1,0 +1,24 @@
+{
+  "incident_id": "INC-3102",
+  "primary_conversation_prefix": "conv_0ac0fa..XdBWsu",
+  "checkpoint_response_prefix": "resp_0403cf..46611b",
+  "loop_turns_used": 5,
+  "max_turns": 6,
+  "total_tokens_used": 4618,
+  "token_ceiling": 8000,
+  "termination_reason": "CONVERGED",
+  "reflection_scores": [
+    0.45,
+    0.98
+  ],
+  "branch_a_id": "resp_0403cf..12f784",
+  "branch_a_score": 0.1,
+  "branch_b_id": "resp_0403cf..e0e76a",
+  "branch_b_score": 0.95,
+  "checkpoint_parent_verified": true,
+  "winning_branch": "branch_b_firmware",
+  "discarded_branch": "branch_a_network",
+  "primary_isolation_verified": true,
+  "committed_response_prefix": "resp_0ac0fa..0c11c4",
+  "total_latency_ms": 27254
+}
