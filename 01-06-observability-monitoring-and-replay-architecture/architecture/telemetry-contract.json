@@ -1,0 +1,112 @@
+{
+  "contract_version": "1.0.0",
+  "platform": "meridian-opsgrid-ai",
+  "exam_objectives": ["D1.13", "D1.14"],
+  "azure_observability_sink": {
+    "application_insights": "appi-aif-meridian-ai500-8510",
+    "log_analytics_workspace": "law-meridian-ai500-eastus2",
+    "foundry_tracing_enabled": true,
+    "otel_exporter": "azure-monitor-opentelemetry",
+    "auth_mode": "DefaultAzureCredential (Entra ID RBAC)"
+  },
+  "trace_correlation": {
+    "standard": "W3C Trace Context (traceparent + tracestate)",
+    "traceparent_pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-0[01]$",
+    "mandatory_headers": [
+      "traceparent",
+      "tracestate",
+      "opsgrid.correlation_id"
+    ],
+    "propagated_hops": [
+      { "service": "coordinator_agent", "protocol": "Foundry Responses API" },
+      { "service": "triage_classifier", "protocol": "Agent Framework Handoff" },
+      { "service": "diagnostics_agent", "protocol": "Foundry IQ + Cosmos DB" },
+      { "service": "apim_mcp_gateway", "protocol": "Streamable HTTP MCP" },
+      { "service": "a2a_vendor_partner", "protocol": "Agent2Agent (A2A)" },
+      { "service": "cosmos_db_foundry_iq", "protocol": "Cosmos DB DiskANN + Foundry IQ" },
+      { "service": "compliance_auditor_agent", "protocol": "Agent Framework Handoff" }
+    ],
+    "genai_semantic_conventions": [
+      "gen_ai.system",
+      "gen_ai.request.model",
+      "gen_ai.usage.input_tokens",
+      "gen_ai.usage.output_tokens",
+      "gen_ai.agent.name",
+      "gen_ai.tool.name"
+    ]
+  },
+  "reasoning_logs_and_replay": {
+    "structured_log_format": "json",
+    "pii_redaction_enforced": true,
+    "redacted_classes": ["email", "phone", "secret_token", "tenant_pii"],
+    "required_reasoning_fields": [
+      "decision_rationale",
+      "prompt_version_sha",
+      "tool_args_hash",
+      "memory_snapshot_digest",
+      "confidence_score"
+    ],
+    "replay_bundle": {
+      "storage_tier": "Azure Blob WORM (90d immutable retention)",
+      "deterministic_offline_replay": true,
+      "allow_live_side_effects_during_replay": false,
+      "required_fields": [
+        "bundle_id",
+        "trace_id",
+        "correlation_id",
+        "prompt_version_sha",
+        "memory_snapshot_digest",
+        "ordered_spans",
+        "recorded_tool_stubs",
+        "pii_redacted"
+      ]
+    }
+  },
+  "monitoring_and_remediation": {
+    "coordination_slis": {
+      "handoff_latency_p95_ms_max": 1200,
+      "loop_abort_rate_pct_max": 5.0,
+      "tool_failure_rate_pct_max": 3.0,
+      "max_orchestration_hops": 8
+    },
+    "drift_thresholds": {
+      "groundedness_drop_pct_max": 10.0,
+      "tool_call_accuracy_drop_pct_max": 8.0,
+      "tokens_per_incident_spike_pct_max": 40.0
+    },
+    "remediation_playbooks": [
+      {
+        "failure_pattern": "groundedness_regression",
+        "metric": "groundedness_drop_pct",
+        "threshold": 10.0,
+        "action": "ROLLBACK_PROMPT_VERSION",
+        "cooldown_seconds": 300,
+        "auto_execute": true
+      },
+      {
+        "failure_pattern": "coordination_loop_storm",
+        "metric": "loop_abort_rate_pct",
+        "threshold": 5.0,
+        "action": "TRIP_CIRCUIT_BREAKER",
+        "cooldown_seconds": 180,
+        "auto_execute": true
+      },
+      {
+        "failure_pattern": "token_cost_runaway",
+        "metric": "tokens_per_incident_spike_pct",
+        "threshold": 40.0,
+        "action": "SHIFT_TRAFFIC_FALLBACK_MODEL",
+        "cooldown_seconds": 300,
+        "auto_execute": true
+      },
+      {
+        "failure_pattern": "tool_accuracy_degradation",
+        "metric": "tool_call_accuracy_drop_pct",
+        "threshold": 8.0,
+        "action": "ESCALATE_HITL_ONLY",
+        "cooldown_seconds": 600,
+        "auto_execute": true
+      }
+    ]
+  }
+}
