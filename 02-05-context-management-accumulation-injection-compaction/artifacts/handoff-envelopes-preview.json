@@ -1,0 +1,45 @@
+{
+  "diagnostics_envelope": {
+    "target": "diagnostics_agent",
+    "tokens": "271/1200",
+    "shared_keys": [
+      "incident_id",
+      "substation_id",
+      "breaker_id",
+      "thermal_peak_c",
+      "rollback_target",
+      "active_safety_block",
+      "compacted_diagnostics_brief",
+      "retrieved_telemetry_turns",
+      "tool_provenance_ids"
+    ],
+    "blocked_isolated_fields": [
+      "coordinator_private_scratchpad",
+      "compliance_legal_memo",
+      "billing_account_notes",
+      "canary_secret_token"
+    ],
+    "leak_count": 0,
+    "live_action": "stage_isolated_rollback"
+  },
+  "compliance_envelope": {
+    "target": "compliance_auditor_agent",
+    "tokens": "108/900",
+    "shared_keys": [
+      "incident_id",
+      "substation_id",
+      "regulatory_constraint",
+      "active_safety_block",
+      "compacted_compliance_brief",
+      "tool_provenance_ids"
+    ],
+    "blocked_isolated_fields": [
+      "coordinator_private_scratchpad",
+      "raw_scada_telemetry_blob",
+      "diagnostics_internal_hypotheses",
+      "canary_secret_token"
+    ],
+    "leak_count": 0,
+    "live_action": "require_hitl_approval"
+  }
+}

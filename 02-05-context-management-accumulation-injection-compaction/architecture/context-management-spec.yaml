@@ -1,0 +1,78 @@
+# Lesson 2.5: Single-Agent & Cross-Agent Context Management Spec
+lesson: 02-05-context-management-accumulation-injection-compaction
+exam_objectives:
+  - D2.4: Context accumulation, selective retrieval, injection & compaction
+
+token_budget:
+  hard_context_ceiling_tokens: 4000
+  soft_compaction_watermark_ratio: 0.70
+  soft_compaction_trigger_tokens: 2800
+  post_compaction_target_tokens: 1600
+  system_and_ledger_reserve_tokens: 600
+  sliding_recent_window_turns: 4
+
+entity_ledger_schema:
+  eviction_policy: never_evict_pinned_entities
+  immutable_pinned_fields:
+    - incident_id
+    - substation_id
+    - breaker_id
+    - thermal_peak_c
+    - rollback_target
+    - regulatory_constraint
+    - active_safety_block
+
+selective_retrieval:
+  strategy: hybrid_lexical_tag_recency
+  top_k_turns: 3
+  max_retrieved_tokens: 700
+  exclude_noise_tags:
+    - heartbeat_dump
+    - raw_scada_blob
+    - chatter
+
+compaction_middleware:
+  compactor_model: gpt-4.1-mini
+  specialist_model: gpt-4.1
+  max_checkpoint_tokens: 450
+  preserve_100pct:
+    - pinned_entity_ledger
+    - active_safety_constraints
+    - tool_provenance_ids
+  compress_targets:
+    - raw_tool_dumps
+    - intermediate_thoughts
+    - superseded_hypotheses
+
+cross_agent_handoff_matrix:
+  coordinator_to_diagnostics:
+    max_packet_tokens: 1200
+    share_fields:
+      - incident_id
+      - substation_id
+      - breaker_id
+      - thermal_peak_c
+      - rollback_target
+      - active_safety_block
+      - compacted_diagnostics_brief
+      - retrieved_telemetry_turns
+      - tool_provenance_ids
+    isolate_fields:
+      - coordinator_private_scratchpad
+      - compliance_legal_memo
+      - billing_account_notes
+      - canary_secret_token
+  coordinator_to_compliance_auditor:
+    max_packet_tokens: 900
+    share_fields:
+      - incident_id
+      - substation_id
+      - regulatory_constraint
+      - active_safety_block
+      - compacted_compliance_brief
+      - tool_provenance_ids
+    isolate_fields:
+      - coordinator_private_scratchpad
+      - raw_scada_telemetry_blob
+      - diagnostics_internal_hypotheses
+      - canary_secret_token
