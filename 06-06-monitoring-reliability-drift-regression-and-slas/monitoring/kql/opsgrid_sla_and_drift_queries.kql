@@ -1,0 +1,51 @@
+// Meridian OpsGrid KQL Monitoring Pack (Exam AI-500 D3.6 + D3.7)
+// Target Sink: appi-aif-meridian-ai500-8510 (Microsoft Foundry + App Insights)
+
+// 1) D3.7 Platform Availability, p50/p95/p99 Latency & HTTP 429/5xx Budget
+requests
+| union dependencies
+| where timestamp > ago(15m)
+| extend statusCode = toint(resultCode)
+| extend isThrottledOr5xx = statusCode == 429 or statusCode >= 500
+| summarize
+    totalCalls = count(),
+    succeeded = countif(success == true),
+    err429or5xx = countif(isThrottledOr5xx),
+    p50Sec = percentile(duration, 50) / 1000.0,
+    p95Sec = percentile(duration, 95) / 1000.0,
+    p99Sec = percentile(duration, 99) / 1000.0
+| extend availabilityPct = iif(totalCalls == 0, 100.0, 100.0 * succeeded / totalCalls)
+| extend http429or5xxPct = iif(totalCalls == 0, 0.0, 100.0 * err429or5xx / totalCalls)
+| extend errorBudgetBurnPct = round((100.0 - availabilityPct) / 0.1 * 100.0, 1)
+| extend slaBreached = availabilityPct < 99.9 or p95Sec > 4.5 or http429or5xxPct > 1.0
+
+// 2) D3.6 Agentic Health KPIs & W3C trace_id Correlation Completeness
+dependencies
+| where timestamp > ago(15m)
+| where isnotempty(customDimensions["opsgrid.correlation_id"])
+| extend hopType = tostring(customDimensions["opsgrid.hop_type"])
+| extend loopAbort = tobool(customDimensions["opsgrid.loop_aborted"])
+| summarize
+    totalHops = count(),
+    correlated = countif(isnotempty(operation_Id)),
+    handoffs = countif(hopType == "handoff"),
+    handoffOk = countif(hopType == "handoff" and success == true),
+    toolCalls = countif(hopType == "mcp_tool"),
+    toolErrors = countif(hopType == "mcp_tool" and success == false),
+    loopAborts = countif(loopAbort == true)
+| extend traceCorrPct = iif(totalHops == 0, 100.0, 100.0 * correlated / totalHops)
+| extend handoffSuccessPct = iif(handoffs == 0, 100.0, 100.0 * handoffOk / handoffs)
+| extend toolErrorPct = iif(toolCalls == 0, 0.0, 100.0 * toolErrors / toolCalls)
+| extend loopAbortPct = iif(totalHops == 0, 0.0, 100.0 * loopAborts / totalHops)
+
+// 3) D3.6 Rolling Time-Series Behavioral Drift & Anomaly Detection
+dependencies
+| where timestamp > ago(6h)
+| where isnotempty(customDimensions["gen_ai.request.model"])
+| make-series avgLatencyMs = avg(duration) default = 0
+    on timestamp from ago(6h) to now() step 5m
+| extend (anomalies, anomalyScore, baseline) =
+    series_decompose_anomalies(avgLatencyMs, 3.0, -1, "linefit")
+| mv-expand timestamp, avgLatencyMs, anomalies, anomalyScore, baseline
+| where toint(anomalies) != 0 or todouble(anomalyScore) >= 3.0
+| project timestamp, avgLatencyMs, anomalyScore, baseline

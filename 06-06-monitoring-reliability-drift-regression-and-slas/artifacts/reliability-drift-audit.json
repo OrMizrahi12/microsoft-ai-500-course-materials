@@ -1,0 +1,19 @@
+{
+  "lesson": "06-06-monitoring-reliability-drift-regression-and-slas",
+  "exam_objectives": "AI-500 D3.6 (Reliability/Drift) + D3.7 (SLAs)",
+  "foundry_project": "aif-meridian-ai500 / meridian-opsgrid-proj",
+  "app_insights_live_kql": "appi-aif-meridian-ai500-8510 (16 rows)",
+  "live_deployments": 4,
+  "stable_v2_sla": "99.94% avail | p95 2.18s | 429/5xx 0.18% | SLA_HEALTHY",
+  "canary_v3_sla": "98.40% avail | p95 6.82s | 429/5xx 3.10% | SLA_BREACHED",
+  "agentic_health_d36": "handoff 99.2%->91.5% | abort 0.2%->4.2% | corr 100%",
+  "drift_psi_and_z": "PSI 0.002->0.453 | Z 0.44->4.77 (DRIFT)",
+  "live_online_eval_judge": "gpt-4.1 5.00 -> 1.00 (drop 4.00)",
+  "live_eval_tokens": "883in/248out (1131 total)",
+  "auto_remediation": "halt_canary + rollback -> stable-v2 (100%)",
+  "bicep_monitor_pack": "3 rules + workbook (0e/0w)",
+  "billed_alerts_deployed": false,
+  "audit_leaks_found": 0,
+  "runtime_seconds": 16.47,
+  "verdict": "RELIABILITY, DRIFT AND SLA MONITOR PASSED"
+}
