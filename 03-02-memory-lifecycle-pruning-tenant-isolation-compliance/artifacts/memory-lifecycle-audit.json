@@ -1,0 +1,22 @@
+{
+  "lesson": "3.2 - Memory Lifecycle, Consolidation, Sharded DiskANN & Privacy Compliance",
+  "container": "agent-memories-isolated",
+  "partition_key_spec": "MultiHash [/tenantId, /agentScope]",
+  "vector_index_shard_key": "[/tenantId]",
+  "pii_tokens_redacted_pre_write": 4,
+  "pii_surviving_in_storage": 0,
+  "multi_tenant_docs_seeded": 10,
+  "consolidation_model": "gpt-4.1-mini",
+  "episodic_notes_merged": 3,
+  "consolidated_fact_id": "sem-consolidated-inc-2026-e04-5501",
+  "stale_memories_pruned": 2,
+  "pruned_max_decay_score": 0.0586,
+  "sharded_diskann_top1_incident": "INC-2026-E04-5501",
+  "sharded_diskann_top1_similarity": 0.894,
+  "sharded_diskann_query_ru": 3.17,
+  "cross_tenant_leak_count": 0,
+  "gdpr_erased_documents": 2,
+  "gdpr_post_erasure_remaining": 0,
+  "tombstone_subject_digest": "9d30ac75d8e8b26f49a4477f",
+  "total_latency_ms": 17372
+}

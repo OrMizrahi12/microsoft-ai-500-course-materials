@@ -1,0 +1,57 @@
+lesson: "3.2 - Memory Lifecycle, Consolidation, Sharded DiskANN & Privacy Compliance"
+exam_objectives: ["D2.5", "D1.11"]
+
+isolated_container:
+  account_name: cosmos-meridian-ai500
+  database: opsgrid-memory
+  container: agent-memories-isolated
+  partition_key_kind: MultiHash
+  partition_key_paths: ["/tenantId", "/agentScope"]
+  default_ttl: -1
+  vector_index_type: diskANN
+  vector_index_shard_key: ["/tenantId"]
+  embedding_model: text-embedding-3-large
+  embedding_dimensions: 1536
+  distance_function: cosine
+  exclude_from_range_index: /embedding/*
+
+ttl_lifecycle_tiers:
+  episodic:
+    agent_scope: episodic
+    ttl_seconds: 86400
+    label: 24h_short_term_session
+  scratchpad:
+    agent_scope: scratchpad
+    ttl_seconds: 604800
+    label: 7d_shared_team_state
+  semantic:
+    agent_scope: semantic
+    ttl_seconds: 7776000
+    label: 90d_durable_vector_fact
+  tombstone:
+    agent_scope: tombstone
+    ttl_seconds: -1
+    label: immutable_erasure_audit
+
+consolidation_and_decay:
+  consolidation_model: gpt-4.1-mini
+  min_episodic_cluster_size: 3
+  expired_source_ttl_seconds: 60
+  decay_formula: "score = salience * exp(-lambda * age_days)"
+  decay_lambda_per_day: 0.08
+  prune_threshold: 0.25
+
+privacy_and_compliance:
+  pre_write_pii_scrubbing: true
+  scrub_before_embedding: true
+  redacted_categories: [email, phone, guid, tenant_canary]
+  gdpr_erasure_sla_hours: 24
+  erasure_scopes_swept: [episodic, scratchpad, semantic]
+  tombstone_hash_algorithm: sha256_salted
+  tombstone_raw_pii_allowed: false
+
+exam_ai500_isolation_rules:
+  - Multi-tenant vector search -> Hierarchical PK [/tenantId, /agentScope] + Sharded DiskANN
+  - Always set vectorIndexShardKey to [/tenantId] so ANN graphs never mix tenant vectors
+  - Always scrub PII BEFORE calling embedding models so secrets never enter vector space
+  - Right-to-erasure sweeps MUST delete episodic + semantic vectors and log zero-PII tombstones
