@@ -1,0 +1,21 @@
+{
+  "lesson": "04-01-function-calling-specified-vs-dynamic-tool-use",
+  "models": "gpt-4.1-mini + gpt-4.1 + text-embedding-3-large",
+  "catalog_summary": "32 strict tools | 6 domains | 10 distractors",
+  "auto_mode_tools": "get_sf6_gas_pressure, list_active_scada_alarms",
+  "auto_mode_chat_calls": 0,
+  "specified_forced_tool": "verify_zero_voltage_lockout",
+  "specified_bypass_blocked": true,
+  "all32_input_tokens": 3732,
+  "dynamic_top5_input_tokens": 743,
+  "token_savings_pct": 80.1,
+  "dynamic_routing_pool": "22/32 ACL-allowed -> top 5 bound",
+  "dynamic_called_mini": "execute_breaker_isolation, create_loto_work_order",
+  "dynamic_called_flagship": "execute_breaker_isolation, create_loto_work_order",
+  "distractor_or_malformed": 0,
+  "diagnostics_mutation_pool": 0,
+  "idempotency_first_status": "EXECUTED",
+  "idempotency_replay_status": "REPLAY_IDEMPOTENT",
+  "side_effect_executions": 1,
+  "total_latency_ms": 17953
+}

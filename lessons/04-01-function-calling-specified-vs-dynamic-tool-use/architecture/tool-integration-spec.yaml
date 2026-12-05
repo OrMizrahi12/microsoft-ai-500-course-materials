@@ -1,0 +1,68 @@
+# Microsoft AI-500 (Lesson 4.1) — External Resource Integration & Tool Routing Spec
+# Exam Coverage: AI-500T00 Module 6 | Objective D2.8 (Function Calling, Specified & Dynamic)
+spec_version: "1.0"
+platform: "Microsoft Foundry v2 Responses API (/openai/v1/responses)"
+models:
+  dispatch_and_benchmark: "gpt-4.1-mini"
+  flagship_verification: "gpt-4.1"
+  catalog_embeddings: "text-embedding-3-large"
+  embedding_dimensions: 1536
+
+invocation_modes:
+  auto_function_calling:
+    api_parameter: "tool_choice=auto"
+    use_case: "Read-only diagnostics and triage where model decides 0, 1, or N calls."
+    guardrail: "Never expose unguarded breaker mutations under auto mode alone."
+  specified_forced_tool:
+    api_parameter: "tool_choice={type: function, name: verify_zero_voltage_lockout}"
+    use_case: "Mandatory deterministic pre-check before any hazardous grid switching."
+    guardrail: "Overrides urgent user wording so the safety gate always runs first."
+  dynamic_runtime_selection:
+    api_parameter: "ToolCatalogRouter -> role ACL filter + top_k=5 embedding subset"
+    use_case: "Large 30+ tool enterprise catalogs to cut input tokens and distraction."
+    guardrail: "Apply role domain allow-list BEFORE semantic cosine ranking."
+
+strict_schema_and_idempotency:
+  strict_mode: true
+  additional_properties: false
+  required_fields_policy: "All properties required; explicit Literal enums for IDs."
+  numeric_bounds_policy: "Pydantic v2 ge/le constraints validated before side effects."
+  mutation_idempotency:
+    mandatory_field: "idempotency_key"
+    duplicate_behavior: "Return REPLAY_IDEMPOTENT without re-executing side effects."
+
+enterprise_catalog_domains:
+  total_registered_tools: 32
+  domains:
+    substation_telemetry: 6   # Read-only SF6, bushing temp, feeder load, busbar, SCADA
+    breaker_protection: 6     # 2 safety pre-checks + 4 idempotent switching mutations
+    dispatch_workorders: 6    # Crew lookup + 5 idempotent LOTO/dispatch mutations
+    compliance_audit: 4       # NERC CIP snapshots, clearance logs, operator checks
+    billing_finance: 5        # Enterprise distractors: invoices, tariffs, POs, payouts
+    hr_facilities: 5          # Enterprise distractors: badges, shifts, HVAC, fleet, HR
+
+role_allow_lists:
+  grid-protection-agent:
+    allowed_domains:
+      - substation_telemetry
+      - breaker_protection
+      - dispatch_workorders
+      - compliance_audit
+  diagnostics-specialist:
+    allowed_domains:
+      - substation_telemetry
+      - compliance_audit
+  compliance-auditor:
+    allowed_domains:
+      - compliance_audit
+
+dynamic_routing_policy:
+  top_k: 5
+  min_cosine_similarity: 0.20
+  token_reduction_target_pct: 65.0
+
+exam_ai500_d28_rules:
+  - "Choose tool_choice=auto for read-only triage needing 0, 1, or parallel tool calls."
+  - "Force tool_choice={type:function,name:...} for mandatory safety or policy gates."
+  - "Filter by agent role ACL then embed top-K tools to slash schema token bloat."
+  - "Enforce strict:true, additionalProperties:false, and idempotency_key on mutations."
