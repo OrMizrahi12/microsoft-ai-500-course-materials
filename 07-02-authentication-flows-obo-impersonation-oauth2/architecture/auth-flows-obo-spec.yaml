@@ -1,0 +1,98 @@
+lesson: "07-02-authentication-flows-obo-impersonation-oauth2"
+exam_objectives:
+  - "AI-500T00-M10"
+  - "D4.2-auth-flows-obo-impersonation-oauth2-apikeys"
+resource_group: "rg-meridian-ai500"
+foundry_project: "meridian-opsgrid-proj"
+
+auth_flow_patterns:
+  - pattern_id: "oauth2_on_behalf_of"
+    display_name: "OAuth 2.0 On-Behalf-Of (OBO)"
+    caller_mode: "interactive_human_delegated"
+    default_for_multi_agent: true
+    token_type: "short_lived_entra_jwt_obo"
+    max_ttl_seconds: 900
+    scope_narrowing: "strict_intersection_per_hop"
+    audience_binding: "exact_downstream_aud_required"
+    audit_attribution: "dual_user_sub_and_agent_act"
+    blast_radius: "minimal_user_minus_agent_intersection"
+    use_when: "Coordinator and subagents call MCP/APIs for a signed-in user."
+
+  - pattern_id: "user_impersonation"
+    display_name: "Direct User Impersonation"
+    caller_mode: "legacy_direct_as_user"
+    default_for_multi_agent: false
+    token_type: "broad_delegated_user_token"
+    max_ttl_seconds: 300
+    scope_narrowing: "none_inherits_full_user_grants"
+    audience_binding: "broad_legacy_downstream"
+    audit_attribution: "weak_hides_intermediary_agent"
+    blast_radius: "high_lateral_escalation_risk"
+    use_when: "Legacy API requires direct user call; never default in fleets."
+
+  - pattern_id: "autonomous_client_credentials"
+    display_name: "Client Credentials (Entra Agent ID / MI)"
+    caller_mode: "daemon_or_scheduled_no_human"
+    default_for_multi_agent: true
+    token_type: "keyless_entra_managed_identity_jwt"
+    max_ttl_seconds: 3600
+    scope_narrowing: "per_agent_least_privilege_rbac"
+    audience_binding: "exact_azure_resource_scope"
+    audit_attribution: "dedicated_agent_principal_only"
+    blast_radius: "bounded_to_single_agent_rbac"
+    use_when: "Autonomous background agents running without a human caller."
+
+  - pattern_id: "gateway_managed_api_key"
+    display_name: "Gateway-Managed API Keys (APIM Named Values)"
+    caller_mode: "legacy_third_party_saas_only"
+    default_for_multi_agent: false
+    token_type: "apim_key_vault_backed_named_value"
+    max_ttl_seconds: 0
+    scope_narrowing: "apim_inbound_policy_tool_filter"
+    audience_binding: "apim_backend_credential_offload"
+    audit_attribution: "apim_gateway_caller_trace_id"
+    blast_radius: "isolated_at_gateway_zero_agent_secret"
+    use_when: "Legacy SaaS lacks OAuth; APIM injects key so agents never see it."
+
+obo_delegation_chain:
+  operator_role: "grid-operator-ro"
+  operator_scopes: ["Grid.Read"]
+  coordinator_agent: "agent-coordinator"
+  coordinator_service_scopes: ["Grid.Read", "Grid.Write"]
+  subagent: "agent-diagnostics-ro"
+  subagent_audience: "mcp://diagnostics-ro"
+  dispatch_audience: "mcp://dispatch-rw"
+  required_write_scope: "Grid.Write"
+  max_hops: 3
+  ttl_seconds: 600
+
+confused_deputy_tests:
+  - scenario: "confused_deputy_escalation"
+    description: "Read-only user calls dispatch_breaker_trip via agent service ID."
+    expected_code: "403 CONFUSED_DEPUTY_OBO_REQUIRED"
+  - scenario: "obo_audience_replay"
+    description: "Diagnostics OBO token replayed against Dispatch MCP audience."
+    expected_code: "403 OBO_AUDIENCE_MISMATCH"
+  - scenario: "impersonation_scope_escalation"
+    description: "Broad user impersonation token requests unapproved Grid.Write."
+    expected_code: "403 IMPERSONATION_SCOPE_REJECTED"
+
+privacy_and_token_hygiene:
+  raw_jwt_logging_forbidden: true
+  allowed_metadata_fields: ["alg", "ver", "aud", "ttl_seconds", "keyless_bearer"]
+  forbidden_claim_fields:
+    - "tid"
+    - "oid"
+    - "sub"
+    - "appid"
+    - "upn"
+    - "unique_name"
+    - "preferred_username"
+    - "email"
+    - "name"
+
+exam_ai500_d42_rules:
+  - "Use OAuth 2.0 OBO for interactive multi-agent chains; narrow scopes per hop."
+  - "Never default to User Impersonation; broad grants hide agent attribution."
+  - "Use Entra Agent ID / Managed Identity client credentials for daemon agents."
+  - "Offload legacy SaaS API keys to APIM Named Values; keep keys out of agents."

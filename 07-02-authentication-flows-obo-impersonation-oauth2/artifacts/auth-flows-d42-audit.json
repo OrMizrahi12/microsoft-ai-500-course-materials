@@ -1,0 +1,20 @@
+{
+  "lesson": "07-02-authentication-flows-obo-impersonation-oauth2",
+  "exam_objectives": "AI-500T00-M10 | D4.2-obo-impersonation-oauth2-apikeys",
+  "entra_live_token": "alg=RS256 | ver=1.0 | keyless=true | raw_redacted=true",
+  "entra_token_aud": "https://cognitiveservices.azure.com",
+  "entra_token_ttl_seconds": 3930,
+  "auth_patterns_verified": "4/4 (OBO, Impersonation, ClientCreds, APIM-Key)",
+  "obo_chain_hops": "Operator -> Coordinator -> Diagnostics -> MCP",
+  "obo_narrowed_scopes": "Grid.Read",
+  "obo_bound_audience": "mcp://diagnostics-ro",
+  "attack_confused_deputy": "403 CONFUSED_DEPUTY_OBO_REQUIRED",
+  "attack_audience_replay": "403 OBO_AUDIENCE_MISMATCH",
+  "attack_impersonation": "403 IMPERSONATION_SCOPE_REJECTED",
+  "live_obo_foundry_call": "gpt-4.1 | 357 tok | SEV-3",
+  "pytest_security_suite": "4/4 passed",
+  "foundry_live_deployments": 4,
+  "audit_leaks_found": 0,
+  "elapsed_seconds": 8.03,
+  "verdict": "AUTH FLOWS AND OBO SECURITY SUITE PASSED"
+}
