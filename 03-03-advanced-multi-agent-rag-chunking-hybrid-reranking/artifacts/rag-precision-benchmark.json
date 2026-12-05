@@ -1,0 +1,23 @@
+{
+  "lesson": "03-03-advanced-multi-agent-rag-chunking-hybrid-reranking",
+  "search_service": "srch-meridian-ai500",
+  "index_name": "opsgrid-runbooks-iq",
+  "embedding_model": "text-embedding-3-large",
+  "embedding_dimensions": 1536,
+  "chunks_indexed": 16,
+  "fixed_integrity_pct": 18.8,
+  "recursive_integrity_pct": 77.8,
+  "semantic_integrity_pct": 100.0,
+  "bm25_ndcg_at_3": 0.6907,
+  "vector_ndcg_at_3": 0.9311,
+  "hybrid_rrf_ndcg_at_3": 0.7645,
+  "hybrid_semantic_l2_ndcg_at_3": 0.9421,
+  "hybrid_semantic_l2_recall_at_3": 1.0,
+  "hybrid_semantic_l2_mrr": 1.0,
+  "avg_l2_reranker_score": 2.755,
+  "cross_tenant_leaks": 0,
+  "grounded_sop_citations": [
+    "SOP-BKR-SF6"
+  ],
+  "latency_ms": 14916
+}

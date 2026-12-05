@@ -1,0 +1,58 @@
+lesson: "3.3 - Advanced Multi-Agent RAG with Azure AI Search (Foundry IQ)"
+exam_objectives: ["D2.6"]
+
+foundry_iq_search_service:
+  service_name: srch-meridian-ai500
+  resource_group: rg-meridian-ai500
+  location: eastus
+  sku: basic
+  semantic_search: free
+  disable_local_auth: true
+  rbac_roles: ["Search Index Data Contributor", "Search Service Contributor"]
+  index_name: opsgrid-runbooks-iq
+  tenant_prefilter_field: tenantId
+
+chunking_strategies:
+  fixed_size:
+    chunk_chars: 320
+    overlap_chars: 0
+    heading_aware: false
+    table_atomic: false
+    risk: "Splits mid-table and drops parent SOP codes"
+  recursive_overlap:
+    chunk_chars: 420
+    overlap_chars: 80
+    heading_aware: false
+    table_atomic: false
+    risk: "Keeps sentences intact but still severs wide tables and headings"
+  layout_aware_semantic:
+    split_boundary: "## heading + atomic markdown table blocks"
+    metadata_breadcrumb: "[SOP_CODE | SECTION_TITLE | EQUIPMENT_CLASS]"
+    heading_aware: true
+    table_atomic: true
+    selected_for_production: true
+
+embedding_and_hnsw:
+  embedding_model: text-embedding-3-large
+  dimensions: 1536
+  dimension_tradeoff: "Matryoshka 1536 vs 3072 cuts HNSW RAM by 50% with >98% SOP recall"
+  distance_metric: cosine
+  hnsw_m: 4
+  hnsw_ef_construction: 400
+  hnsw_ef_search: 500
+
+retrieval_and_reranking:
+  query_modes: [bm25_only, vector_only, hybrid_rrf, hybrid_semantic_l2]
+  rrf_constant_k: 60
+  semantic_configuration: opsgrid-semantic-cfg
+  prioritized_title: sectionTitle
+  prioritized_content: content
+  prioritized_keywords: [sopCode, equipmentClass]
+  evaluation_metrics: ["Recall@3", "MRR", "NDCG@3"]
+  synthesis_model: gpt-4.1
+
+exam_ai500_rag_rules:
+  - Layout-aware semantic chunking preserves headings and tables so numbers never lose units
+  - Truncate text-embedding-3-large to 1536 dims to halve HNSW memory while keeping recall high
+  - Hybrid RRF pairs exact fault-code BM25 with conceptual vector search without fragile score scaling
+  - L2 Semantic Reranking plus OData tenantId pre-filtering maximizes NDCG@3 with zero tenant bleed
