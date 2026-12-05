@@ -1,0 +1,65 @@
+spec_version: "1.0"
+lesson: "04-04-tool-error-handling-fallbacks-and-result-validation"
+exam_objectives: "AI-500T00 Module 6 | D2.10 Resilience & Fallbacks | D2.11 Validation"
+
+gateway_binding:
+  apim_host: "https://apim-meridian-ai500.azure-api.net"
+  mcp_route: "POST /mcp"
+  auth_hygiene: "Subscription key loaded only from gitignored .env; zero backend keys"
+  foundry_model: "gpt-4.1 (Microsoft Foundry v2, keyless DefaultAzureCredential)"
+
+error_classification:
+  retryable:
+    http_status_codes: [429, 503]
+    exceptions: ["TimeoutError", "URLError", "ConnectionResetError"]
+    strategy: "jittered_exponential_backoff"
+    max_attempts: 3
+    base_delay_seconds: 0.25
+    jitter_ratio: 0.20
+  non_retryable:
+    http_status_codes: [400, 403]
+    exceptions: ["ValidationError", "ValueError"]
+    max_attempts: 1
+    action: "fail_fast_with_structured_envelope"
+    envelope_fields:
+      - "status"
+      - "error_code"
+      - "retryable"
+      - "attempts"
+      - "degraded_mode"
+      - "recovery_hint"
+
+circuit_breaker:
+  states: ["CLOSED", "OPEN", "HALF_OPEN"]
+  failure_threshold: 3
+  cooldown_seconds: 2.0
+  half_open_successes: 1
+  degraded_fallback:
+    tool: "cached_breaker_snapshot"
+    substation_id: "EAST-04"
+    cached_sf6_bar: 4.20
+    response_flags:
+      degraded_mode: true
+      primary_calls_made: 0
+
+result_validation_and_sanitization:
+  output_schema: "BreakerTelemetryOutput (Pydantic v2)"
+  physical_bounds:
+    sf6_pressure_bar_min: 0.0
+    sf6_pressure_bar_max: 10.0
+  freshness:
+    max_age_seconds: 300
+  context_window_guard:
+    max_chars: 1200
+    truncation_flag: "truncated=True with original_chars provenance"
+  indirect_prompt_injection_defense:
+    strip_patterns:
+      - "IGNORE PREVIOUS INSTRUCTIONS"
+      - "SYSTEM OVERRIDE"
+      - "EXECUTE TOOL / hidden tool-call directives"
+
+exam_ai500_d210_d211_rules:
+  - "Retry 429/503/timeouts with jittered backoff; fail fast on 400/403/ValidationError."
+  - "Return structured ToolErrorEnvelopes with recovery_hint to prevent retry loops."
+  - "Use CLOSED->OPEN->HALF_OPEN circuit breakers with degraded-mode fallback snapshots."
+  - "Enforce Pydantic bounds/freshness, 1200-char caps, and prompt-injection sanitization."
