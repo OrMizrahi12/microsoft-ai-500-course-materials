@@ -1,0 +1,21 @@
+{
+  "lesson": "05-03-enterprise-a2a-communication-shared-state-conflicts",
+  "a2a_partner_agent": "Helios Equipment Vendor Diagnostics Agent",
+  "a2a_discovery_and_skill": "/.well-known/agent.json | sf6_valve_warranty_diagnostics",
+  "a2a_unauth_http_status": 401,
+  "a2a_stream_lifecycle": "submitted -> working -> completed",
+  "apim_mcp_breaker_reading": "EAST-04 BRK-E04-12 | 4.18 bar",
+  "cosmos_shared_document": "cosmos-meridian-ai500 | shared-inc-east04-a2a",
+  "cosmos_etag_progression": "etag_v1 -> etag_v2 (200) -> etag_v3 (200)",
+  "cosmos_stale_write_http": 412,
+  "conflicting_proposals": "ISOLATE_IMMEDIATE (Meridian) vs DEFER_24H (Helios)",
+  "tier1_safety_rule": "SAFETY_OVER_WARRANTY",
+  "tier2_arbitration_model": "gpt-4.1 (Foundry v2 responses.parse)",
+  "resolved_winning_action": "ISOLATE_IMMEDIATE",
+  "cosmos_audit_entries": 1,
+  "tier3_p0_deadlock_status": "HUMAN_ESCALATION_REQUIRED",
+  "a2a_server_shutdown_clean": true,
+  "total_live_seconds": 12.1,
+  "total_live_tokens": 1132,
+  "secret_leaks_detected": 0
+}
