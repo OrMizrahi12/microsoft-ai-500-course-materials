@@ -1,0 +1,16 @@
+{
+  "exam": "AI-500 Designing and Implementing Multi-Agent AI Solutions",
+  "learn_checked": "2026-12-05 | study guide updated 2026-07-16",
+  "weights": "D1 15-20% | D2 30-35% | D3 20-25% | D4 20-25% | 55 skills",
+  "matrix": "9 tables | 48 options | 23 lessons cited | 23 in git history",
+  "drill": "10 scenarios | 7 case study | 2 diagram | 1 code completion",
+  "answers": "B C D A C B D A B D",
+  "score": "10/10 (100%)",
+  "by_domain": "D1 2/2 | D2 3/3 | D3 2/2 | D4 3/3",
+  "distractors_explained": 30,
+  "exam_facts": "pass 700 of 1,000 scaled | Learn open in the exam",
+  "renewal": "yearly | free | online, open book | six-month window",
+  "model_calls": 0,
+  "audit_leaks_found": 0,
+  "verdict": "EXAM AI-500 DRILL PASSED"
+}

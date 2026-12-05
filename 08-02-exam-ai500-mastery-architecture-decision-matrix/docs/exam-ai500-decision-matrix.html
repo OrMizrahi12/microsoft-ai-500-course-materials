@@ -1,0 +1,186 @@
+<!doctype html>
+<html><head><meta charset='utf-8'>
+<title>Exam AI-500 Decision Matrix</title>
+<style>
+body{font:15px/1.45 'Segoe UI',sans-serif;max-width:1000px;
+margin:24px auto;color:#111}
+table{border-collapse:collapse;width:100%;margin:6px 0;
+page-break-inside:avoid}
+th,td{border:1px solid #bbb;padding:4px 8px;text-align:left}
+th{background:#eef} li{margin:3px 0}
+h2{margin-top:28px;page-break-after:avoid}
+</style></head><body>
+<h1>Exam AI-500 Expert Architecture Decision Matrix</h1>
+<p>Meridian OpsGrid AI · Microsoft Certified: Multi-Agent AI Solutions Expert. Skills
+and weights checked on Microsoft Learn on 2026-12-05 (study guide last updated
+2026-07-16). Each row says when to choose an option and when to avoid it; the number is
+the course lesson that built it. The Signals line lists the words that point to each
+pick in a question.</p>
+<p>Method: find the constraint, match its signal words, cross out every option whose
+&quot;avoid when&quot; fits, then pick. Drill it with the decision drill: <code>uv run
+python src/opsgrid/exam/decision_drill.py</code>.</p>
+<table> <tr> <th>Domain</th> <th>Weight</th> <th>Skills</th> <th>Matrix tables</th>
+</tr> <tr> <td>D1 Architect multi-agent solutions</td> <td>15-20%</td> <td>15</td>
+<td>1, 2, 3, 4, 7</td> </tr> <tr> <td>D2 Develop multi-agent solutions</td>
+<td>30-35%</td> <td>19</td> <td>1, 2, 3, 4, 5, 6</td> </tr> <tr> <td>D3 Evaluate,
+optimize and monitor</td> <td>20-25%</td> <td>10</td> <td>5, 6</td> </tr> <tr> <td>D4
+Secure, govern and deploy</td> <td>20-25%</td> <td>11</td> <td>7, 8, 9</td> </tr>
+</table>
+<h2>1. Orchestration patterns · D1 D2</h2>
+<table> <tr> <th>Pick (lesson)</th> <th>Choose when</th> <th>Avoid when</th> </tr> <tr>
+<td>Single loop (2.1)</td> <td>one goal, one agent, few tools</td> <td>many roles or
+reviewers</td> </tr> <tr> <td>Sequential (5.1)</td> <td>step N needs step N-1</td>
+<td>steps are independent</td> </tr> <tr> <td>Parallel (5.1)</td> <td>independent,
+lowest latency</td> <td>a branch needs another</td> </tr> <tr> <td>Hub-and-spoke
+(5.1)</td> <td>a hub routes to few experts</td> <td>spokes must talk directly</td> </tr>
+<tr> <td>Orchestrator (5.1)</td> <td>decompose + checkpoints</td> <td>one fixed SOP
+chain</td> </tr> <tr> <td>Peer group (5.1)</td> <td>debate, capped rounds</td> <td>tight
+latency or audit</td> </tr> <tr> <td>A2A (5.3)</td> <td>a partner&#x27;s opaque
+agent</td> <td>tools you own and type</td> </tr> </table>
+<p>Signals: Sequential &quot;in order&quot; · Parallel &quot;at the same time&quot; ·
+Hub &quot;central router&quot; Orchestrator &quot;break it down&quot; · Peer
+&quot;roundtable&quot; · A2A &quot;partner agent&quot;</p>
+<p>Trap: a peer chat without a termination condition and max rounds never ends.
+Orchestrator means orchestrator-subagent: scoped briefs, durable state.</p>
+<h2>2. Frameworks and hosting · D1 D2</h2>
+<table> <tr> <th>Pick (lesson)</th> <th>Choose when</th> <th>Avoid when</th> </tr> <tr>
+<td>Agent Framework (5.1)</td> <td>Azure-native Python or .NET</td> <td>team already
+runs LangGraph</td> </tr> <tr> <td>LangGraph (5.4)</td> <td>cycles, reducers,
+interrupt</td> <td>a short linear chain</td> </tr> <tr> <td>Foundry hosted (1.4)</td>
+<td>managed runtime, least ops</td> <td>sidecars or custom GPU</td> </tr> <tr>
+<td>Container Apps (7.8)</td> <td>services, revisions, KEDA</td> <td>tiny event
+handlers</td> </tr> <tr> <td>Functions (4.2)</td> <td>bursty MCP tool servers</td>
+<td>long stateful agents</td> </tr> <tr> <td>AKS (1.4)</td> <td>GPU, mesh, full
+control</td> <td>a managed option fits</td> </tr> </table>
+<p>Signals: Agent Framework &quot;AutoGen and Semantic Kernel successor&quot; ·
+LangGraph &quot;cyclic graph&quot; · Hosted &quot;least overhead&quot; · Container Apps
+&quot;traffic split&quot; · Functions &quot;pay per execution&quot; · AKS &quot;custom
+CNI&quot;</p>
+<p>Trap: Container Apps with minimum replicas 1 is never free while idle. Bound every
+LangGraph cycle with a revision limit.</p>
+<h2>3. Protocols and integration · D1 D2</h2>
+<table> <tr> <th>Pick (lesson)</th> <th>Choose when</th> <th>Avoid when</th> </tr> <tr>
+<td>MCP (4.2, 4.3)</td> <td>typed tools you own</td> <td>an opaque partner agent</td>
+</tr> <tr> <td>A2A (5.3)</td> <td>agent in another org</td> <td>a plain typed API
+call</td> </tr> <tr> <td>OpenAPI tool (4.3)</td> <td>existing REST API + spec</td>
+<td>long tasks, negotiation</td> </tr> <tr> <td>Service Bus (1.4)</td> <td>durable
+async, retries, DLQ</td> <td>interactive, low latency</td> </tr> </table>
+<p>Signals: MCP &quot;tools/list&quot;, &quot;standard tool interface&quot; · A2A
+&quot;agent card&quot;, &quot;vendor tenant&quot; · OpenAPI &quot;existing REST
+API&quot; · Service Bus &quot;dead-letter&quot;, &quot;durable&quot;</p>
+<p>Trap: shared state between agents still needs an ETag check (If-Match); a stale write
+must fail with 412 (5.3).</p>
+<h2>4. Memory and knowledge stores · D1 D2</h2>
+<table> <tr> <th>Pick (lesson)</th> <th>Choose when</th> <th>Avoid when</th> </tr> <tr>
+<td>Cosmos DB DiskANN (3.1)</td> <td>durable memory, SQL filters</td> <td>sub-ms session
+scratch</td> </tr> <tr> <td>Shard key (3.2)</td> <td>per-tenant vector isolation</td>
+<td>a single-tenant app</td> </tr> <tr> <td>Foundry memory (3.1)</td> <td>turnkey user
+preferences</td> <td>custom TTL tiers, erasure</td> </tr> <tr> <td>Redis (1.5, 5.7)</td>
+<td>session state, TTL, cache</td> <td>long-term system of record</td> </tr> <tr>
+<td>Foundry IQ (3.3, 3.4)</td> <td>document RAG, hybrid rerank</td> <td>agent-written
+memories</td> </tr> </table>
+<p>Signals: DiskANN &quot;long-term semantic memory&quot; · Shard key &quot;never scan
+another tenant&quot; · Foundry memory &quot;minimal effort&quot; · Redis
+&quot;session&quot; · Foundry IQ &quot;runbooks&quot;</p>
+<p>Trap: the shard key is vectorIndexShardKey on /tenantId; scrub PII before embedding,
+because vectors are hard to erase.</p>
+<h2>5. Context window failures · D2 D3</h2>
+<table> <tr> <th>Pick (lesson)</th> <th>Choose when</th> <th>Avoid when</th> </tr> <tr>
+<td>Sliding window (6.3)</td> <td>an early rule is lost later</td> <td>the value changed
+instead</td> </tr> <tr> <td>Summary drift (6.3)</td> <td>numbers mutate hop by hop</td>
+<td>facts simply missing</td> </tr> <tr> <td>Vector-only (6.3)</td> <td>exact ID or NOT
+is missed</td> <td>ranking already correct</td> </tr> <tr> <td>Entity continuity
+(6.3)</td> <td>alias hits the wrong asset</td> <td>every ID is explicit</td> </tr>
+</table>
+<p>Signals: Window &quot;after twelve turns&quot; · Drift &quot;re-summarized&quot; ·
+Vector-only &quot;decoy ranked first&quot; · Entity &quot;unit 4&quot;, &quot;the
+tripped one&quot;</p>
+<p>Fix: pinned slot · anchored JSON state + source pointers · hybrid BM25 + ID filter +
+RRF · entity registry in the handoff envelope (2.5, 6.3).</p>
+<h2>6. Caches and Model Router · D2 D3</h2>
+<table> <tr> <th>Pick (lesson)</th> <th>Choose when</th> <th>Avoid when</th> </tr> <tr>
+<td>Prompt cache (5.7)</td> <td>1,024+ static prefix repeats</td> <td>dynamic text at
+the top</td> </tr> <tr> <td>Semantic cache (5.7)</td> <td>paraphrased repeats, no
+call</td> <td>fresh or personal answers</td> </tr> <tr> <td>Response cache (5.7)</td>
+<td>identical idempotent reads</td> <td>write or mutating tools</td> </tr> <tr>
+<td>Router Balanced (6.4)</td> <td>lower cost, near-best quality</td> <td>one pinned
+model required</td> </tr> <tr> <td>Router Quality (6.4)</td> <td>quality first, cost
+second</td> <td>a tight budget</td> </tr> <tr> <td>Router Cost (6.4)</td> <td>biggest
+savings</td> <td>accuracy matters most</td> </tr> </table>
+<p>Signals: Prompt &quot;same long system prompt&quot; · Semantic &quot;different words,
+same question&quot; · Response &quot;identical request&quot; · Router &quot;mixed
+traffic, no hand-coded choice&quot;</p>
+<p>Trap: a prompt cache still calls the model; a semantic cache at the APIM gateway
+skips it. Partition semantic caches by tenant, role and version.</p>
+<h2>7. Identity, auth and secrets · D1 D4</h2>
+<table> <tr> <th>Pick (lesson)</th> <th>Choose when</th> <th>Avoid when</th> </tr> <tr>
+<td>Entra Agent ID (7.1)</td> <td>one identity per agent</td> <td>the user&#x27;s rights
+needed</td> </tr> <tr> <td>On-behalf-of (7.2)</td> <td>act for the signed-in user</td>
+<td>no user present (daemon)</td> </tr> <tr> <td>Impersonation (7.2)</td> <td>legacy,
+tightly scoped</td> <td>the default choice</td> </tr> <tr> <td>Key Vault RBAC (7.3)</td>
+<td>secrets, certs, keys, CMK</td> <td>a keyless Entra path exists</td> </tr> </table>
+<p>Signals: Agent ID &quot;each agent its own identity&quot;, &quot;sponsor&quot; · OBO
+&quot;on behalf of the user&quot;, &quot;both in the audit&quot; · Key Vault
+&quot;rotate&quot;, &quot;certificate&quot;</p>
+<p>Trap: impersonation hides which agent acted. Key Vault uses Azure RBAC mode, with
+soft delete and purge protection; legacy access policies are out.</p>
+<h2>8. Guardrails and red teaming · D4</h2>
+<table> <tr> <th>Pick (lesson)</th> <th>Choose when</th> <th>Avoid when</th> </tr> <tr>
+<td>Input guard P1 (7.5)</td> <td>jailbreaks before the model</td> <td>attacks inside
+tool output</td> </tr> <tr> <td>Tool call P2 (7.5)</td> <td>allow-list, parameter
+bounds</td> <td>read-only, no tools</td> </tr> <tr> <td>Tool result P3 (7.5)</td>
+<td>injection in tool results</td> <td>the user prompt itself</td> </tr> <tr> <td>Output
+guard P4 (7.5)</td> <td>final answer, PII, citations</td> <td>stopping a tool call</td>
+</tr> <tr> <td>Domain rule (7.5)</td> <td>hard rules as code (lockout)</td> <td>a system
+prompt alone</td> </tr> <tr> <td>Red Teaming Agent (7.4)</td> <td>pre-release scan,
+ASR</td> <td>production monitoring</td> </tr> <tr> <td>Synthetic tests (7.6)</td>
+<td>TPR, FNR and FPR on mixes</td> <td>attack-only datasets</td> </tr> </table>
+<p>Signals: P1 &quot;jailbreak&quot;, &quot;Base64&quot; · P2 &quot;before the tool
+runs&quot; · P3 &quot;hidden instruction in a document&quot; · P4 &quot;final
+response&quot; · Red teaming &quot;attack success rate&quot;</p>
+<p>Trap: a guard that over-refuses fails like one that leaks; validate it on benign
+boundary data too (7.6).</p>
+<h2>9. Release and rollback · D4</h2>
+<table> <tr> <th>Pick (lesson)</th> <th>Choose when</th> <th>Avoid when</th> </tr> <tr>
+<td>DTAP (7.8)</td> <td>every change, one build</td> <td>the only safety net</td> </tr>
+<tr> <td>Blue/green (7.8)</td> <td>breaking schema or contract</td> <td>gradual live
+exposure</td> </tr> <tr> <td>Canary (7.8)</td> <td>prompt, model or tool risk</td>
+<td>breaking changes</td> </tr> <tr> <td>Auto rollback (7.8)</td> <td>metric gates
+fail</td> <td>waiting for a human</td> </tr> <tr> <td>Eval gate (7.7)</td> <td>block
+promotion on quality</td> <td>unit tests only</td> </tr> </table>
+<p>Signals: DTAP &quot;dev, test, acceptance, prod&quot; · Blue/green &quot;swap&quot;,
+&quot;instant switch&quot; · Canary &quot;5% of traffic&quot;, &quot;watch metrics&quot;
+· Rollback &quot;within seconds&quot;</p>
+<p>Trap: blue/green moves every user at once; canary moves 5%, then 25%, then 100%, and
+rolls back on error rate, p95, groundedness or attack success.</p>
+<h2>10. Final cheat sheet</h2>
+<h3>Exam facts (Microsoft Learn, checked 2026-12-05)</h3>
+<ul> <li>Pass mark: 700 or more on a 1-1,000 scale. It is scaled, so it may not equal
+70% of the points. Answer everything: some questions are unscored.</li> <li>Role-based
+exams run 100 minutes (120 when labs may appear) and usually hold 40-60 questions.
+Microsoft does not publish the exact AI-500 count.</li> <li>Microsoft Learn opens inside
+expert exams: learn.microsoft.com only, without Q&amp;A or practice assessments, and the
+timer keeps running. Look up a detail, never every question.</li> <li>Question types are
+not announced; try the exam sandbox. During a break the clock runs, and you cannot
+return to questions seen before it.</li> <li>No AI-500 practice assessment is listed
+yet. Preview features can appear when they are commonly used.</li> <li>Retakes: 24 hours
+after the first attempt, then 14 days, at most five a year.</li> </ul>
+<h3>Seven-day plan</h3>
+<table> <tr> <th>Day</th> <th>Focus</th> <th>Do this</th> </tr> <tr> <td>1</td> <td>D2
+Develop (30-35%), part 1</td> <td>Tables 2-4; rerun the 3.x and 4.x audits</td> </tr>
+<tr> <td>2</td> <td>D2 Develop, part 2</td> <td>Tables 1 and 6; rerun the 5.x
+audits</td> </tr> <tr> <td>3</td> <td>D3 Evaluate (20-25%)</td> <td>Tables 5-6; read a
+trace and a scorecard</td> </tr> <tr> <td>4</td> <td>D4 Secure (20-25%)</td> <td>Tables
+7-9; replay a canary rollback</td> </tr> <tr> <td>5</td> <td>D1 Architect (15-20%)</td>
+<td>Draw the capstone stack from memory (8.1)</td> </tr> <tr> <td>6</td> <td>Full
+simulation, timed</td> <td>A Section 9 exam; map each miss to a table</td> </tr> <tr>
+<td>7</td> <td>Light review, logistics</td> <td>Traps, signals, sandbox, ID check,
+sleep</td> </tr> </table>
+<h3>Renewal roadmap</h3>
+<ul> <li>Expert certifications expire every year. Renewal is free: a short online
+assessment on Microsoft Learn, unproctored and open book.</li> <li>The window opens six
+months before expiry. Pass it and the certification extends one year from the expiration
+date; retry as often as needed until then.</li> <li>Each quarter: rerun this drill,
+reread the study guide&#x27;s skills list and update any matrix row whose service
+changed.</li> </ul>
+</body></html>
