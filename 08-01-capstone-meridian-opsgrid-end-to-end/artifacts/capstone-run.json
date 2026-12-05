@@ -1,0 +1,90 @@
+[
+ {
+  "no": 1,
+  "key": "intake guard",
+  "where": "local",
+  "result": "P1 PASS | 4 agent IDs compliant | 2 pivots 403",
+  "ms": 2.353614996536635,
+  "tokens": 0
+ },
+ {
+  "no": 2,
+  "key": "open-weight",
+  "where": "local",
+  "result": "3 names redacted | top SOP-SF6-402 2.4 | 0 bytes out",
+  "ms": 1889.1020540031604,
+  "tokens": 0
+ },
+ {
+  "no": 3,
+  "key": "coordinator",
+  "where": "azure",
+  "result": "4 subtasks | ACCEPTED | 4 signed handoffs",
+  "ms": 5163.364781998098,
+  "tokens": 651
+ },
+ {
+  "no": 4,
+  "key": "planning forks",
+  "where": "azure",
+  "result": "sf6_leak 0.95 beats sensor_drift 0.20 | 1 parent",
+  "ms": 6428.543957998045,
+  "tokens": 1598
+ },
+ {
+  "no": 5,
+  "key": "diagnostics",
+  "where": "azure",
+  "result": "SOP-BKR-SF6 3.12 | DiskANN E04-4410 3.4 RU | 0 leaks",
+  "ms": 12959.787699001026,
+  "tokens": 885
+ },
+ {
+  "no": 6,
+  "key": "dispatch MCP",
+  "where": "azure",
+  "result": "SF6 4.18 < 4.5 bar | ADV-EAST-04-21EE75 | P2 P3 PASS",
+  "ms": 14996.41458199767,
+  "tokens": 1280
+ },
+ {
+  "no": 7,
+  "key": "vendor A2A",
+  "where": "both",
+  "result": "vendor DEFER_24H | ETag 412 | ISOLATE_IMMEDIATE wins",
+  "ms": 13712.423689008574,
+  "tokens": 1126
+ },
+ {
+  "no": 8,
+  "key": "HITL + ITSM",
+  "where": "azure",
+  "result": "APPROVE | TIE-E04-02 | LOTO PASS | INC-EAST-04-8842",
+  "ms": 8289.400712004863,
+  "tokens": 569
+ },
+ {
+  "no": 9,
+  "key": "output guard",
+  "where": "azure",
+  "result": "P4 PASS | judge 5/5 | header + citation OK",
+  "ms": 5852.94366699236,
+  "tokens": 1077
+ },
+ {
+  "no": 10,
+  "key": "trace",
+  "where": "azure",
+  "result": "23 spans | 1 trace id | 1 name scrubbed | SUCCESS",
+  "ms": 1579.0043830056675,
+  "tokens": 0
+ },
+ {
+  "no": 11,
+  "key": "evaluation",
+  "where": "azure",
+  "result": "ground 5 | retrieval 5 | intent 5 | tools 5 | PASS",
+  "ms": 10300.262819000636,
+  "tokens": 11632
+ }
+]

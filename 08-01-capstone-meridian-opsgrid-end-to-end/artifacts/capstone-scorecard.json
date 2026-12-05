@@ -1,0 +1,11 @@
+{
+ "incident": "INC-2026-E04-8841",
+ "min": 4.0,
+ "scores": {
+  "groundedness": 5.0,
+  "retrieval": 5.0,
+  "intent": 5.0,
+  "tool_call_accuracy": 5.0
+ },
+ "judge_tokens": 11632
+}

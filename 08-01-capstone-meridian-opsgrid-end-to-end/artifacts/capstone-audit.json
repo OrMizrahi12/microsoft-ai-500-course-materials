@@ -1,0 +1,18 @@
+{
+  "capstone": "INC-2026-E04-8841 | EAST-04 BRK-E04-12",
+  "hops": "11 run | 11 ok | 8 azure, 2 local, 1 both",
+  "coordinator": "4 subtasks | ACCEPTED | 4 signed handoffs",
+  "planning": "sf6_leak 0.95 beats sensor_drift 0.20 | 1 parent",
+  "diagnostics": "SOP-BKR-SF6 3.12 | DiskANN E04-4410 3.4 RU | 0 leaks",
+  "dispatch_mcp": "SF6 4.18 < 4.5 bar | ADV-EAST-04-21EE75 | P2 P3 PASS",
+  "vendor_a2a": "vendor DEFER_24H | ETag 412 | ISOLATE_IMMEDIATE wins",
+  "hitl_itsm": "APPROVE | TIE-E04-02 | LOTO PASS | INC-EAST-04-8842",
+  "guardrails": "P1 P2 P3 P4 PASS | LOTO-HV-402 blocked until approved",
+  "zero_trust": "4 agent IDs compliant | 2 pivots 403 | 2 scoped calls 200/200",
+  "trace": "23 spans | 1 trace id | 1 name scrubbed | SUCCESS",
+  "scorecard": "ground 5 | retrieval 5 | intent 5 | tools 5 | PASS",
+  "totals": "84.8s | 18,167 tokens | 19 calls",
+  "stand_ins": "A2A server local | HITL typed | agent IDs in process",
+  "audit_leaks_found": 0,
+  "verdict": "MERIDIAN OPSGRID CAPSTONE PASSED"
+}

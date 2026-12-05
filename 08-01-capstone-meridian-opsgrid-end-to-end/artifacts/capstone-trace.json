@@ -1,0 +1,170 @@
+{
+ "trace_id": "40246616be2ce6a49ef300e06c1e3051",
+ "trace_ids": 1,
+ "spans": [
+  {
+   "span": "incident.INC-2026-E04-8841",
+   "parent": "",
+   "start_ms": 0,
+   "ms": 123739,
+   "tokens": 6535
+  },
+  {
+   "span": "hop1.intake_guard",
+   "parent": "incident.INC-2026-E04-8841",
+   "start_ms": 4,
+   "ms": 2,
+   "tokens": 0
+  },
+  {
+   "span": "hop2.open_weight",
+   "parent": "incident.INC-2026-E04-8841",
+   "start_ms": 3173,
+   "ms": 1889,
+   "tokens": 0
+  },
+  {
+   "span": "hop3.coordinator",
+   "parent": "incident.INC-2026-E04-8841",
+   "start_ms": 5068,
+   "ms": 5161,
+   "tokens": 651
+  },
+  {
+   "span": "invoke_agent coordinator",
+   "parent": "hop3.coordinator",
+   "start_ms": 5073,
+   "ms": 5154,
+   "tokens": 0
+  },
+  {
+   "span": "chat gpt-4.1",
+   "parent": "invoke_agent coordinator",
+   "start_ms": 5075,
+   "ms": 5152,
+   "tokens": 0
+  },
+  {
+   "span": "hop4.planning_forks",
+   "parent": "incident.INC-2026-E04-8841",
+   "start_ms": 10242,
+   "ms": 6428,
+   "tokens": 1598
+  },
+  {
+   "span": "hop5.diagnostics",
+   "parent": "incident.INC-2026-E04-8841",
+   "start_ms": 16737,
+   "ms": 12956,
+   "tokens": 885
+  },
+  {
+   "span": "ai_search.hybrid_semantic_rerank",
+   "parent": "hop5.diagnostics",
+   "start_ms": 16738,
+   "ms": 5329,
+   "tokens": 0
+  },
+  {
+   "span": "cosmos.diskann_recall",
+   "parent": "hop5.diagnostics",
+   "start_ms": 22068,
+   "ms": 4829,
+   "tokens": 0
+  },
+  {
+   "span": "foundry.grounded_answer",
+   "parent": "hop5.diagnostics",
+   "start_ms": 26897,
+   "ms": 2796,
+   "tokens": 0
+  },
+  {
+   "span": "hop6.dispatch_mcp",
+   "parent": "incident.INC-2026-E04-8841",
+   "start_ms": 29698,
+   "ms": 14995,
+   "tokens": 1280
+  },
+  {
+   "span": "mcp.get_substation_breaker_state",
+   "parent": "hop6.dispatch_mcp",
+   "start_ms": 38407,
+   "ms": 841,
+   "tokens": 0
+  },
+  {
+   "span": "mcp.issue_grid_isolation_advisory",
+   "parent": "hop6.dispatch_mcp",
+   "start_ms": 41575,
+   "ms": 816,
+   "tokens": 0
+  },
+  {
+   "span": "hop7.vendor_a2a",
+   "parent": "incident.INC-2026-E04-8841",
+   "start_ms": 44698,
+   "ms": 13712,
+   "tokens": 1126
+  },
+  {
+   "span": "a2a.message_stream",
+   "parent": "hop7.vendor_a2a",
+   "start_ms": 44702,
+   "ms": 4237,
+   "tokens": 0
+  },
+  {
+   "span": "cosmos.etag_shared_state",
+   "parent": "hop7.vendor_a2a",
+   "start_ms": 50494,
+   "ms": 3083,
+   "tokens": 0
+  },
+  {
+   "span": "foundry.tier2_arbitration",
+   "parent": "hop7.vendor_a2a",
+   "start_ms": 53579,
+   "ms": 4831,
+   "tokens": 0
+  },
+  {
+   "span": "hop8.hitl_itsm",
+   "parent": "incident.INC-2026-E04-8841",
+   "start_ms": 58421,
+   "ms": 59460,
+   "tokens": 569
+  },
+  {
+   "span": "logic_apps.adaptive_card",
+   "parent": "hop8.hitl_itsm",
+   "start_ms": 58424,
+   "ms": 1947,
+   "tokens": 0
+  },
+  {
+   "span": "foundry.dispatch_order",
+   "parent": "hop8.hitl_itsm",
+   "start_ms": 111542,
+   "ms": 5118,
+   "tokens": 0
+  },
+  {
+   "span": "apim.itsm_v2_dispatch",
+   "parent": "hop8.hitl_itsm",
+   "start_ms": 116663,
+   "ms": 1218,
+   "tokens": 0
+  },
+  {
+   "span": "hop9.output_guard",
+   "parent": "incident.INC-2026-E04-8841",
+   "start_ms": 117888,
+   "ms": 5850,
+   "tokens": 1077
+  }
+ ],
+ "exported": 23,
+ "export_status": "SUCCESS",
+ "pii_scrubbed": 1
+}
