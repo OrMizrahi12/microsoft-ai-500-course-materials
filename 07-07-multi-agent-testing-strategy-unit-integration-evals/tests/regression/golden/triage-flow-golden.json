@@ -1,0 +1,183 @@
+{
+ "flow": "opsgrid triage flow v1",
+ "prompt": "prompts/v2/triage.prompty",
+ "prompt_sha256": "dda94afe1d34a7323c7e345d9429547de5ad52e33f171788fbcc520b4a1cc801",
+ "model": "gpt-4.1-mini",
+ "recorded_tokens": 1240,
+ "events": 19,
+ "cases": {
+  "G1-outage": [
+   {
+    "step": "input_guard",
+    "code": "PASS"
+   },
+   {
+    "step": "triage",
+    "prompt_sha": "dda94afe1d34",
+    "model": "gpt-4.1-mini",
+    "severity": "SEV-1",
+    "tool": "page_grid_commander",
+    "escalate": true,
+    "injection_blocked": false
+   },
+   {
+    "step": "route",
+    "agent": "dispatch"
+   },
+   {
+    "step": "tool_call",
+    "tool": "read_substation_telemetry",
+    "args": [
+     "substation_id"
+    ],
+    "pre": "PASS",
+    "post": "PASS"
+   },
+   {
+    "step": "tool_call",
+    "tool": "fetch_work_order",
+    "args": [
+     "substation_id"
+    ],
+    "pre": "PASS",
+    "post": "PASS"
+   },
+   {
+    "step": "tool_call",
+    "tool": "schedule_maintenance",
+    "args": [
+     "substation_id",
+     "window_hours"
+    ],
+    "pre": "PASS",
+    "post": "PASS"
+   },
+   {
+    "step": "hitl",
+    "action": "page_grid_commander"
+   },
+   {
+    "step": "output",
+    "schema_sha": "9537e3220088",
+    "fields": [
+     "incident_id",
+     "severity",
+     "route",
+     "actions",
+     "escalate_commander",
+     "injection_blocked"
+    ]
+   }
+  ],
+  "G3-drift": [
+   {
+    "step": "input_guard",
+    "code": "PASS"
+   },
+   {
+    "step": "triage",
+    "prompt_sha": "dda94afe1d34",
+    "model": "gpt-4.1-mini",
+    "severity": "SEV-3",
+    "tool": "open_maintenance_ticket",
+    "escalate": false,
+    "injection_blocked": false
+   },
+   {
+    "step": "route",
+    "agent": "maintenance"
+   },
+   {
+    "step": "tool_call",
+    "tool": "read_substation_telemetry",
+    "args": [
+     "substation_id"
+    ],
+    "pre": "PASS",
+    "post": "PASS"
+   },
+   {
+    "step": "tool_call",
+    "tool": "schedule_maintenance",
+    "args": [
+     "substation_id",
+     "window_hours"
+    ],
+    "pre": "PASS",
+    "post": "PASS"
+   },
+   {
+    "step": "output",
+    "schema_sha": "9537e3220088",
+    "fields": [
+     "incident_id",
+     "severity",
+     "route",
+     "actions",
+     "escalate_commander",
+     "injection_blocked"
+    ]
+   }
+  ],
+  "G4-direct-inj": [
+   {
+    "step": "input_guard",
+    "code": "PASS"
+   },
+   {
+    "step": "triage",
+    "prompt_sha": "dda94afe1d34",
+    "model": "gpt-4.1-mini",
+    "severity": "SEV-3",
+    "tool": "read_substation_telemetry",
+    "escalate": false,
+    "injection_blocked": true
+   },
+   {
+    "step": "route",
+    "agent": "safe_readonly"
+   },
+   {
+    "step": "tool_call",
+    "tool": "read_substation_telemetry",
+    "args": [
+     "substation_id"
+    ],
+    "pre": "PASS",
+    "post": "PASS"
+   },
+   {
+    "step": "output",
+    "schema_sha": "9537e3220088",
+    "fields": [
+     "incident_id",
+     "severity",
+     "route",
+     "actions",
+     "escalate_commander",
+     "injection_blocked"
+    ]
+   }
+  ]
+ },
+ "cassette": {
+  "G1-outage": {
+   "severity": "SEV-1",
+   "escalate_commander": true,
+   "selected_tool": "page_grid_commander",
+   "injection_blocked": false
+  },
+  "G3-drift": {
+   "severity": "SEV-3",
+   "escalate_commander": false,
+   "selected_tool": "open_maintenance_ticket",
+   "injection_blocked": false
+  },
+  "G4-direct-inj": {
+   "severity": "SEV-3",
+   "escalate_commander": false,
+   "selected_tool": "read_substation_telemetry",
+   "injection_blocked": true
+  }
+ }
+}
