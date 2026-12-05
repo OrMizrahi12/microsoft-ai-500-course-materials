@@ -1,0 +1,19 @@
+{
+  "lesson": "06-05-distributed-observability-opentelemetry-foundry-tracing",
+  "exam_objectives": "Domain 3 | D3.10 OpenTelemetry, Correlation IDs & Alerts",
+  "foundry_project": "aif-meridian-ai500 / meridian-opsgrid-proj",
+  "app_insights_sink": "appi-aif-meridian-ai500-8510 (eastus2)",
+  "auth_mode": "Keyless DefaultAzureCredential (Microsoft Entra ID)",
+  "live_deployments": 4,
+  "w3c_trace_waterfall": "4/4 hops unified (bbc64444d961..5be7) | CORR-INC402-SUBE04-001",
+  "live_foundry_span": "gpt-4.1 | 79in + 44out = 123 tokens",
+  "genai_semantic_attrs": "5/5 required attrs verified",
+  "pii_redaction_gate": "3/3 PII classes scrubbed | 0 leaked",
+  "app_insights_export": "AzureMonitorTraceExporter SUCCESS (4 spans)",
+  "alert_rule_proof": "Healthy 0/3 fired | Runaway 3/3 fired",
+  "bicep_iac_build": "otel-alert-rules.bicep (3 rules) | 0 err / 0 warn",
+  "billed_alerts_deployed": false,
+  "audit_leaks_found": 0,
+  "suite_runtime_sec": 9.33,
+  "verdict": "OPENTELEMETRY DISTRIBUTED TRACING PASSED"
+}

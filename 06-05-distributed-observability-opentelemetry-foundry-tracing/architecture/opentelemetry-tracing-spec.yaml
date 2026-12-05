@@ -1,0 +1,54 @@
+# Meridian OpsGrid Distributed Observability & Tracing Contract
+# Exam AI-500: Domain 3 | D3.10 OpenTelemetry, Correlation IDs & Alerts
+version: "1.0"
+lesson: "06-05-distributed-observability-opentelemetry-foundry-tracing"
+
+runtime_binding:
+  foundry_project: "aif-meridian-ai500 / meridian-opsgrid-proj (eastus2)"
+  application_insights: "appi-aif-meridian-ai500-8510 (linked to Foundry)"
+  auth_mode: "Keyless DefaultAzureCredential (Microsoft Entra ID)"
+  llm_deployment: "gpt-4.1 (live specialist diagnostics span)"
+  exporter: "AzureMonitorTraceExporter (azure-monitor-opentelemetry)"
+  audit_artifact: "artifacts/otel-tracing-audit.json"
+
+genai_semantic_conventions_d310:
+  required_attributes:
+    - "gen_ai.system"
+    - "gen_ai.request.model"
+    - "gen_ai.operation.name"
+    - "gen_ai.usage.input_tokens"
+    - "gen_ai.usage.output_tokens"
+  capture_message_content: "scrubbed_only"
+
+w3c_trace_propagation_d310:
+  carrier_header: "traceparent (00-<32hex trace_id>-<16hex span_id>-01)"
+  correlation_attribute: "opsgrid.correlation_id"
+  distributed_hops:
+    hop_1_coordinator: "coordinator.dispatch_incident (root span)"
+    hop_2_subagent: "subagent.sf6_diagnostics (live Foundry gpt-4.1)"
+    hop_3_mcp_tool: "mcp.get_substation_telemetry (MCP HTTP carrier)"
+    hop_4_a2a_partner: "a2a.vendor_partner_verify (A2A HTTP carrier)"
+
+pii_redaction_processor_d310:
+  processor: "PiiRedactingSpanProcessor (in-process before export)"
+  scrubbed_classes: ["operator_name", "email_address", "phone_number"]
+  replacements: ["[REDACTED_NAME]", "[REDACTED_EMAIL]", "[REDACTED_PHONE]"]
+  preserved_metrics: ["gen_ai.usage.*", "gen_ai.request.model", "correlation_id"]
+
+azure_monitor_alert_rules_d310:
+  bicep_template: "infra/otel-alert-rules.bicep"
+  billed_alerts_deployed: false
+  rules:
+    ai500-trace-failure-spike: "trace_failure_rate > 5% (15m window, Sev 2)"
+    ai500-runaway-token-spike: "runaway_tokens > 10000 per trace (Sev 2)"
+    ai500-elevated-loop-count: "loop_iterations >= 4 per trace (Sev 1)"
+
+privacy_and_audit:
+  max_audit_lines: 22
+  leak_guard: "Zero InstrumentationKey, GUIDs, emails, or secret tokens"
+
+exam_ai500_d310_rules:
+  - "Propagate W3C traceparent and correlation IDs across Coordinator, MCP, A2A."
+  - "Emit OpenTelemetry GenAI token and model attrs to Foundry and App Insights."
+  - "Scrub PII in an in-process SpanProcessor before spans leave the runtime."
+  - "Alert in Azure Monitor on trace failure > 5%, tokens > 10000, loops >= 4."
