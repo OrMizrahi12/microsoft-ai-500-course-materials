@@ -1,0 +1,21 @@
+{
+  "lesson": "05-02-task-decomposition-handoffs-and-concurrent-scaling",
+  "maf_sdk_versions": "core 1.26.0 | foundry 1.16.2 | pydantic 2.14.4",
+  "foundry_models": "gpt-4.1 (planner/fan-in) | gpt-4.1-mini (subagents)",
+  "total_live_seconds": 19.1,
+  "decomposed_subtasks": 6,
+  "granularity_bounds": "min 2 | max 6",
+  "over_fragmented_probe": "14 subtasks -> OVER_FRAGMENTED_REJECTED",
+  "monolithic_probe": "1 subtask -> UNDER_DECOMPOSED_REJECTED",
+  "handoff_digests_verified": "6/6 SHA-256",
+  "idempotent_replay_status": "REPLAY_IDEMPOTENT (0 dup runs)",
+  "partial_failure_recovery": "1/1 recovered | 5/5 siblings unaffected",
+  "batches_and_semaphore": "2 batches x 3 | Semaphore(3)",
+  "peak_in_flight": "3/3",
+  "http_429_bursts": 0,
+  "concurrent_vs_seq_sum_s": "6.24s vs 17.25s",
+  "concurrent_speedup_pct": 63.8,
+  "fan_in_plan_subtasks": 6,
+  "total_live_tokens": 2310,
+  "secret_leaks_detected": 0
+}

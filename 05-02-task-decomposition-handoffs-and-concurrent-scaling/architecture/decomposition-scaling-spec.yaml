@@ -1,0 +1,61 @@
+spec_version: "1.0"
+lesson: "05-02-task-decomposition-handoffs-and-concurrent-scaling"
+exam_objectives: "AI-500T00 Modules 2 & 3 | D2.15 Spawning & Concurrency"
+
+runtime_binding:
+  sdk: "agent-framework-core 1.26.0 | foundry 1.16.2 | pydantic 2.14.4"
+  foundry_project: "aif-meridian-ai500 (eastus2, keyless Entra ID)"
+  models: "gpt-4.1 (adaptive planner/fan-in) | gpt-4.1-mini (subagents)"
+  scenario: "Grid storm INC-2026-STM-9104: EAST-04, EAST-07, NORTH-02"
+  substations: ["EAST-04", "EAST-07", "NORTH-02"]
+  specialist_roles:
+    - "telemetry_subagent"
+    - "protection_subagent"
+    - "compliance_subagent"
+
+decomposition_policy:
+  deterministic_prompt_chaining:
+    control_flow: "Fixed static pipeline (A -> B -> C) compiled upfront"
+    best_for: "Predictable SOPs with fixed hop count and strict order"
+    limitation: "Rigid under variable multi-substation storm fan-out"
+    token_profile: "Cumulative handoff transcript across serial hops"
+
+  dynamic_adaptive_decomposition:
+    control_flow: "gpt-4.1 planner emits typed SubtaskSpec list on demand"
+    min_subtasks: 2
+    max_subtasks: 6
+    under_decomposed_code: "UNDER_DECOMPOSED_REJECTED"
+    over_fragmented_code: "OVER_FRAGMENTED_REJECTED"
+    granularity_rule: "Avoid 1-prompt collapse and 20+ micro-task thrash"
+    token_profile: "Scoped per-substation briefs with zero cross-site noise"
+
+handoff_contract:
+  schema_model: "HandoffEnvelope (Pydantic v2 BaseModel, extra=forbid)"
+  required_fields:
+    - "handoff_id"
+    - "idempotency_key"
+    - "source_agent"
+    - "target_agent"
+    - "context_digest"
+    - "retry_budget"
+    - "status"
+  integrity_verification: "SHA-256 context_digest checked before execution"
+  idempotency_policy: "Duplicate key returns REPLAY_IDEMPOTENT (0 dup runs)"
+  partial_failure_isolation: "Transient error retries in isolation; siblings run"
+  retry_budget_max: 2
+
+concurrency_scaling_policy:
+  max_subagents: 6
+  semaphore_concurrency: 3
+  batch_size: 3
+  batches_expected: 2
+  barrier_sync: "asyncio.gather(*batch, return_exceptions=True)"
+  backpressure_guard: "Peak in-flight capped at 3/3 to prevent HTTP 429"
+  latency_target: "50-70% faster wall time vs sequential latency sum"
+  fan_in_synthesizer: "Deterministic sorted barrier merge -> gpt-4.1 plan"
+
+exam_ai500_d215_rules:
+  - "Use dynamic decomposition for variable incidents; chains for fixed SOPs."
+  - "Enforce min/max subtask bounds against 1-prompt collapse and micro-thrash."
+  - "Sign handoffs with SHA-256 context_digest and idempotency keys."
+  - "Cap fan-out with Semaphore, fixed batches, and barrier gather for 429s."
