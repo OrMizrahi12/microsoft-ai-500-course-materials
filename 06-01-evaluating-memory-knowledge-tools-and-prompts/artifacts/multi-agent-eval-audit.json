@@ -1,0 +1,20 @@
+{
+  "lesson": "06-01-evaluating-memory-knowledge-tools-and-prompts",
+  "exam_objective": "AI-500T00 M14 | D3.2 Memory, Knowledge, Tools, Prompts",
+  "foundry_project": "aif-meridian-ai500 / meridian-opsgrid-proj",
+  "judge_model": "gpt-4.1 (keyless DefaultAzureCredential)",
+  "eval_sdk": "azure-ai-evaluation==1.18.12",
+  "dataset_cases": "4 baseline_v1 vs 4 hardened_v2",
+  "layer1_prompts_intent": "1.50 -> 5.00 (+3.50, thr>=4.0)",
+  "layer2_rag_grounded": "1.00 -> 5.00 (+4.00, thr>=4.0)",
+  "layer2_rag_retrieval": "1.00 -> 5.00 (+4.00, thr>=4.0)",
+  "layer3_tool_accuracy": "1.75 -> 4.25 (+2.50, thr>=4.0)",
+  "layer4_memory_recall": "0.08 -> 1.00 (+0.92, thr>=0.90)",
+  "layer4_tenant_leaks": "3 -> 0 (target=0)",
+  "baseline_release_gate": "BLOCKED (Prompts,RAG,Tools,Memory)",
+  "hardened_release_gate": "PASSED (4/4 layers clear)",
+  "live_judge_tokens": 84598,
+  "audit_leaks_found": 0,
+  "suite_runtime_sec": 25.21,
+  "verdict": "MULTI-AGENT EVALUATION SUITE PASSED"
+}

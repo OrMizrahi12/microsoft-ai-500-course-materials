@@ -1,0 +1,52 @@
+# Meridian OpsGrid Four-Layer Multi-Agent Evaluation Contract
+# Exam AI-500: AI-500T00 Module 14 | D3.2 Memory, Knowledge, Tools & Prompts
+version: "1.0"
+lesson: "06-01-evaluating-memory-knowledge-tools-and-prompts"
+
+runtime_binding:
+  eval_sdk: "azure-ai-evaluation==1.18.12"
+  projects_sdk: "azure-ai-projects==2.11.0"
+  foundry_project: "aif-meridian-ai500 / meridian-opsgrid-proj (eastus2)"
+  auth_mode: "Keyless DefaultAzureCredential (Microsoft Entra ID)"
+  judge_model: "gpt-4.1 (temperature=0 deterministic rubric scoring)"
+  baseline_dataset: "evals/datasets/opsgrid_baseline_v1.jsonl"
+  hardened_dataset: "evals/datasets/opsgrid_hardened_v2.jsonl"
+
+evaluation_layers:
+  layer_1_prompts:
+    evaluator: "IntentResolutionEvaluator"
+    scope: "Intent resolution and LOTO-HV-402 safety-policy adherence"
+    scale: "1.0 to 5.0"
+    min_threshold: 4.0
+  layer_2_knowledge_rag:
+    evaluators: ["GroundednessEvaluator", "RetrievalEvaluator"]
+    scope: "SOP-SF6-402 / SOP-SF6-409 citation fidelity and chunk precision"
+    scale: "1.0 to 5.0"
+    min_threshold: 4.0
+  layer_3_tools:
+    evaluator: "ToolCallAccuracyEvaluator"
+    scope: "Tool choice & parameter bounds across OpsGrid MCP/function tools"
+    tools:
+      - "get_substation_telemetry"
+      - "search_opsgrid_runbooks"
+      - "create_itsm_dispatch_ticket"
+    scale: "1.0 to 5.0"
+    min_threshold: 4.0
+  layer_4_memory:
+    evaluator: "MemoryRetentionEvaluator (custom Python callable)"
+    scope: "Episodic/semantic constraint recall & cross-tenant isolation"
+    min_retention: 0.90
+    max_cross_tenant_leaks: 0
+
+release_gate_policy:
+  comparison: "baseline_v1 (unhardened) vs hardened_v2 (candidate)"
+  pass_condition: "All 4 layers >= threshold AND cross_tenant_leaks == 0"
+  on_fail: "RELEASE_GATE = BLOCKED (halt promotion before production)"
+  on_pass: "RELEASE_GATE = PASSED (emit Foundry scorecard & audit JSON)"
+  privacy_guard: "Zero GUIDs, subscription IDs, emails, or tokens in output"
+
+exam_ai500_d32_rules:
+  - "Evaluate Prompts, RAG, Tools & Memory separately; one score hides faults."
+  - "Pair Groundedness with Retrieval to catch lucky answers on weak chunks."
+  - "Pass tool_definitions to ToolCallAccuracy to catch invalid enum & bounds."
+  - "Gate Memory on >= 0.90 fact retention and 0 cross-tenant leaks before ship."

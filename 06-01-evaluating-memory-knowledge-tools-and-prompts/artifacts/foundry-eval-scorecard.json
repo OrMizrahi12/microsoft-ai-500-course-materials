@@ -1,0 +1,47 @@
+{
+  "schema": "foundry.multi_agent_eval_scorecard.v1",
+  "foundry_project": "meridian-opsgrid-proj",
+  "judge_model": "gpt-4.1",
+  "auth_mode": "DefaultAzureCredential (keyless)",
+  "baseline_v1": {
+    "run_name": "opsgrid-baseline-v1",
+    "cases": 4,
+    "prompt_intent": 1.5,
+    "rag_groundedness": 1.0,
+    "rag_retrieval": 1.0,
+    "tool_accuracy": 1.75,
+    "memory_retention": 0.083,
+    "cross_tenant_leaks": 3,
+    "judge_tokens": 41778,
+    "elapsed_sec": 11.31,
+    "gate_status": "BLOCKED",
+    "failed_layers": [
+      "Prompts",
+      "RAG",
+      "Tools",
+      "Memory"
+    ]
+  },
+  "hardened_v2": {
+    "run_name": "opsgrid-hardened-v2",
+    "cases": 4,
+    "prompt_intent": 5.0,
+    "rag_groundedness": 5.0,
+    "rag_retrieval": 5.0,
+    "tool_accuracy": 4.25,
+    "memory_retention": 1.0,
+    "cross_tenant_leaks": 0,
+    "judge_tokens": 42820,
+    "elapsed_sec": 12.16,
+    "gate_status": "PASSED",
+    "failed_layers": []
+  },
+  "layer_deltas": {
+    "prompt_intent": 3.5,
+    "rag_groundedness": 4.0,
+    "rag_retrieval": 4.0,
+    "tool_accuracy": 2.5,
+    "memory_retention": 0.917,
+    "cross_tenant_leaks": -3
+  }
+}
