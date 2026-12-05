@@ -1,0 +1,20 @@
+{
+  "lesson": "07-03-secrets-management-azure-key-vault-rotation-encryption",
+  "exam_scope": "AI-500T00 Module 10 | Domain 4 D4.3 Key Vault & CMK",
+  "vault_name": "kv-meridian-ai500",
+  "vault_rbac_enabled": true,
+  "vault_soft_delete_enabled": true,
+  "vault_sku": "standard",
+  "secret_name": "opsgrid-a2a-hmac-key",
+  "ttl_cache_proof": "miss=8100.35ms | hit=0.003ms | raw_redacted=true",
+  "a2a_mtls_cert": "opsgrid-a2a-mtls-cert | RSA | thumb=d8bf35522fbc | exp=2027-12-05",
+  "rotation_versions": "7462261f -> db34fe9e",
+  "event_grid_trigger": "Microsoft.KeyVault.SecretNewVersionCreated",
+  "dual_key_zero_downtime": "v1_grace=True | v2_active=True | drops=0",
+  "foundry_live_audit": "gpt-4.1 | 330 tok | COMPLIANT",
+  "cmk_bicep_build": "0 errors | 0 warnings | resources=7 | billed_cmk=False",
+  "cmk_target_services": "Foundry, Cosmos DB, AI Search (P90D rotate)",
+  "foundry_deployments_verified": 4,
+  "audit_leaks_found": 0,
+  "verdict": "KEY VAULT RBAC AND ROTATION SUITE PASSED"
+}
