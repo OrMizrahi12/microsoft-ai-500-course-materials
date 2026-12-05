@@ -1,0 +1,61 @@
+# Meridian OpsGrid - Exam AI-500 D2.17 Multi-Framework Orchestration Spec
+lesson: 05-04-langgraph-and-langchain-multi-agent-workflows
+exam_objective: "AI-500T00 Module 2 | D2.17 Multi-agent orchestration frameworks"
+
+runtime_binding:
+  foundry_project: aif-meridian-ai500
+  region: eastus2
+  auth_mode: keyless_default_azure_credential
+  supervisor_and_critic_model: gpt-4.1
+  remediation_worker_model: gpt-4.1-mini
+  apim_mcp_tool: get_substation_breaker_state
+  checkpoint_store: ".langgraph-checkpoints/opsgrid.sqlite"
+  baseline_audit_ref: "artifacts/orchestration-patterns-audit.json"
+
+framework_comparison_matrix:
+  microsoft_agent_framework:
+    cyclic_state_graphs: "Graph workflows with typed executors & loop edges"
+    checkpointing_and_hitl: "FileCheckpointStorage + workflow request/response"
+    enterprise_azure_governance: "Native Foundry, Entra ID & OpenTelemetry spans"
+    ecosystem_portability: "Azure-first unified Python & .NET enterprise SDK"
+    migration_path: "Direct production successor to AutoGen & Semantic Kernel"
+  langgraph_and_langchain:
+    cyclic_state_graphs: "First-class StateGraph, reducers & conditional edges"
+    checkpointing_and_hitl: "SqliteSaver/PostgresSaver + interrupt()/Command(resume)"
+    enterprise_azure_governance: "Keyless AzureChatOpenAI + APIM MCP tool bridge"
+    ecosystem_portability: "Cloud-neutral OSS graph runtime across providers"
+    migration_path: "Lift existing LangChain graphs onto Foundry without rewrite"
+  foundry_agent_service:
+    cyclic_state_graphs: "Managed hosted loops & Responses API tool cycles"
+    checkpointing_and_hitl: "Managed Conversations, fork sessions & approval hooks"
+    enterprise_azure_governance: "Turnkey Entra Agent ID, RBAC, Tracing & Evals"
+    ecosystem_portability: "Managed Azure PaaS with zero self-hosted graph ops"
+    migration_path: "Expose MAF or LangGraph services as Foundry Hosted Agents"
+
+cyclic_graph_contract:
+  state_schema: OpsGridGraphState
+  reducers:
+    evidence_items: "Annotated[list[str], operator.add]"
+    execution_trace: "Annotated[list[str], operator.add]"
+    total_tokens: "Annotated[int, operator.add]"
+  nodes:
+    - supervisor
+    - telemetry_worker
+    - remediation_worker
+    - safety_critic
+    - dispatch_approval_gate
+  conditional_edge:
+    source: safety_critic
+    approved_target: dispatch_approval_gate
+    revision_target: remediation_worker
+    max_revisions: 2
+  hitl_gate:
+    mechanism: "native interrupt() + Command(resume=...)"
+    checkpointer: SqliteSaver
+    required_safety_control: LOTO-HV-402
+
+exam_ai500_d217_rules:
+  - "Choose MAF for Azure-native Python/.NET teams migrating AutoGen or SK."
+  - "Choose LangGraph for explicit cyclic graphs, reducers & interrupt/resume."
+  - "Bound every cyclic edge with max_revisions to block infinite token loops."
+  - "Authenticate LangChain AzureChatOpenAI keyless via DefaultAzureCredential."
