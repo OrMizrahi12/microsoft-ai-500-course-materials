@@ -1,0 +1,55 @@
+spec_version: "1.0"
+lesson: "04-03-azure-api-management-ai-gateway-federated-mcp"
+exam_objective: "AI-500T00 Module 6 | D2.9 APIM AI Gateway Federated MCP"
+
+ai_gateway:
+  service_name: "apim-meridian-ai500"
+  gateway_host: "https://apim-meridian-ai500.azure-api.net"
+  sku: "BasicV2 (v2 AI Gateway, Managed Identity, rapid provisioning)"
+  identity: "SystemAssigned Managed Identity"
+  auth_boundary: "Agents hold only APIM subscription key; zero backend keys"
+
+federated_backends:
+  functions_mcp:
+    route: "POST /mcp"
+    backend_host: "https://func-meridian-mcp-ai500.azurewebsites.net"
+    protocol: "MCP 2025-03-26 Streamable HTTP (JSON-RPC 2.0)"
+    credential_offload: "Secret Named Value -> x-functions-key header"
+  logic_apps_itsm:
+    routes:
+      v2_active: "POST /itsm/v2/dispatch"
+      v1_deprecated: "POST /itsm/v1/dispatch"
+    backend_host: "https://logic-meridian-mcp-ai500.azurewebsites.net"
+    credential_offload: "Secret Named Value -> Logic Apps SAS sig parameter"
+
+semantic_version_governance:
+  active_version: "v2 (/itsm/v2/dispatch)"
+  deprecated_version: "v1 (/itsm/v1/dispatch)"
+  deprecation_headers:
+    - "Deprecation: true"
+    - "Sunset: Wed, 31 Dec 2026 23:59:59 GMT"
+    - "X-Successor-Version: /itsm/v2/dispatch"
+
+agent_policy_matrix:
+  diagnostics-specialist:
+    allowed_mcp_tools:
+      - "get_substation_breaker_state"
+    denied_mcp_tools:
+      - "issue_grid_isolation_advisory (APIM HTTP 403 Forbidden)"
+    itsm_dispatch_routes: "DENIED (APIM HTTP 403 Forbidden)"
+  grid-protection-agent:
+    allowed_mcp_tools:
+      - "get_substation_breaker_state"
+      - "issue_grid_isolation_advisory"
+    itsm_dispatch_routes: "ALLOWED (v2 active, v1 deprecated)"
+
+rate_limiting:
+  policy: "rate-limit-by-key"
+  quota: "3 calls per 60 seconds per X-Rate-Key / X-Agent-Role"
+  exceeded_response: "APIM HTTP 429 Too Many Requests + Retry-After"
+
+exam_ai500_d29_gateway_rules:
+  - "Federate Azure Functions MCP and Logic Apps behind one APIM AI Gateway URL so agents never couple to backend hosts."
+  - "Enforce per-agent tool allow-lists and destructive-tool deny-lists at APIM so unauthorized calls fail closed with HTTP 403 before compute."
+  - "Offload Function keys and Logic Apps SAS signatures into APIM secret Named Values or Managed Identity so agents hold zero backend secrets."
+  - "Govern tool versions with Deprecation, Sunset, and X-Successor-Version headers plus rate-limit-by-key HTTP 429 burst protection."

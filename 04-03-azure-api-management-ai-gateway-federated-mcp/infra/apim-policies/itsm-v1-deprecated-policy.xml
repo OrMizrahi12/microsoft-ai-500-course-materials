@@ -1,0 +1,74 @@
+<policies>
+  <inbound>
+    <base />
+    <set-variable name="agentRole" value="@(context.Request.Headers.GetValueOrDefault(&quot;X-Agent-Role&quot;, &quot;unknown&quot;))" />
+    <choose>
+      <when condition="@(context.Variables.GetValueOrDefault&lt;string&gt;(&quot;agentRole&quot;, &quot;&quot;) != &quot;grid-protection-agent&quot;)">
+        <return-response>
+          <set-status code="403" reason="Forbidden" />
+          <set-header name="Content-Type" exists-action="override">
+            <value>application/json</value>
+          </set-header>
+          <set-header name="X-Gateway-Policy" exists-action="override">
+            <value>itsm-role-denied</value>
+          </set-header>
+          <set-body>@{
+            var role = context.Variables.GetValueOrDefault&lt;string&gt;("agentRole", "unknown");
+            return new JObject(
+              new JProperty("error", "policy_route_denied"),
+              new JProperty("agent_role", role),
+              new JProperty("required_role", "grid-protection-agent"),
+              new JProperty("gateway", "apim-meridian-ai500")
+            ).ToString();
+          }</set-body>
+        </return-response>
+      </when>
+    </choose>
+    <rate-limit-by-key calls="3" renewal-period="60" counter-key="@(context.Request.Headers.GetValueOrDefault(&quot;X-Rate-Key&quot;, context.Request.Headers.GetValueOrDefault(&quot;X-Agent-Role&quot;, context.Subscription.Id)))" remaining-calls-header-name="X-RateLimit-Remaining" retry-after-header-name="Retry-After" />
+    <set-header name="Ocp-Apim-Subscription-Key" exists-action="delete" />
+    <set-backend-service base-url="https://logic-meridian-mcp-ai500.azurewebsites.net" />
+    <rewrite-uri template="/api/create_itsm_dispatch_ticket/triggers/When_a_HTTP_request_is_received/invoke" copy-unmatched-params="false" />
+    <set-query-parameter name="api-version" exists-action="override">
+      <value>{{logic-itsm-api-version}}</value>
+    </set-query-parameter>
+    <set-query-parameter name="sp" exists-action="override">
+      <value>{{logic-itsm-sp}}</value>
+    </set-query-parameter>
+    <set-query-parameter name="sv" exists-action="override">
+      <value>{{logic-itsm-sv}}</value>
+    </set-query-parameter>
+    <set-query-parameter name="sig" exists-action="override">
+      <value>{{logic-itsm-sas-sig}}</value>
+    </set-query-parameter>
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+    <set-header name="X-AI-Gateway" exists-action="override">
+      <value>apim-meridian-ai500</value>
+    </set-header>
+    <set-header name="X-Tool-Version" exists-action="override">
+      <value>v1</value>
+    </set-header>
+    <set-header name="Deprecation" exists-action="override">
+      <value>true</value>
+    </set-header>
+    <set-header name="Sunset" exists-action="override">
+      <value>Wed, 31 Dec 2026 23:59:59 GMT</value>
+    </set-header>
+    <set-header name="X-Successor-Version" exists-action="override">
+      <value>/itsm/v2/dispatch</value>
+    </set-header>
+    <set-header name="X-Federated-Backend" exists-action="override">
+      <value>logic-meridian-mcp-ai500</value>
+    </set-header>
+    <set-header name="X-Credential-Offload" exists-action="override">
+      <value>apim-named-value</value>
+    </set-header>
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>

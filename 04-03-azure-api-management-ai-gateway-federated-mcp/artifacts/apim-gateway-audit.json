@@ -1,0 +1,21 @@
+{
+  "lesson": "04-03-azure-api-management-ai-gateway-federated-mcp",
+  "apim_gateway_host": "apim-meridian-ai500.azure-api.net",
+  "apim_sku": "BasicV2",
+  "credential_offload_mode": "apim-named-value",
+  "client_backend_keys_held": 0,
+  "mcp_discovered_tools": 2,
+  "mcp_breaker_reading": "4.18 bar",
+  "itsm_v1_deprecation_header": "true",
+  "itsm_v1_successor_header": "/itsm/v2/dispatch",
+  "diag_destructive_mcp_http": 403,
+  "diag_itsm_dispatch_http": 403,
+  "protection_itsm_v2_http": 200,
+  "protection_itsm_ticket": "INC-EAST-04-8842",
+  "rate_limit_quota": "3 calls / 60s per X-Rate-Key",
+  "rate_limit_burst_http": 429,
+  "rate_limit_retry_after_s": 1,
+  "foundry_model_and_calls": "gpt-4.1 (3 APIM calls: 2 /mcp + 1 /itsm/v2)",
+  "foundry_outputs": "ADV-EAST-04-3CF9B7 + INC-EAST-04-8842",
+  "secret_leaks_detected": 0
+}
