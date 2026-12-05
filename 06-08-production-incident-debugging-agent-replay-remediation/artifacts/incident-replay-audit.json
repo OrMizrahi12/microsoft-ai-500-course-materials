@@ -1,0 +1,20 @@
+{
+  "lesson": "06-08-production-incident-debugging-agent-replay-remediation",
+  "exam_objectives": "AI-500T00 Module 17 | Domain 3 D3.6 Incident Replay",
+  "foundry_project": "aif-meridian-ai500 / meridian-opsgrid-proj (eastus2)",
+  "live_deployments": 4,
+  "incident_id": "INC-OPS-2026-0608",
+  "correlation_id": "corr-inc-ops-2026-0608",
+  "replay_bundle_sha256": "VERIFIED (8baf610bcd54)",
+  "offline_live_side_effects": 0,
+  "baseline_root_causes": "STALE_MEMORY_LOOP + SILENT_TOOL_SCHEMA_DRIFT",
+  "baseline_loops_and_verdict": "3 loops -> INCIDENT_REPRODUCED",
+  "live_foundry_rca": "gpt-4.1 | 599 tok | SEV-2",
+  "kill_switch_flags": "memory_ttl=true | schema_adapter=true | HITL",
+  "remediated_result": "0 loops -> REMEDIATION_VERIFIED (SAFE_HITL_ESCALATION)",
+  "pytest_regression": "4/4 passed (tests/test_inc_0608_replay_regression.py)",
+  "postmortem_doc": "docs/postmortems/INC-OPS-2026-0608-postmortem.md",
+  "audit_leaks_found": 0,
+  "runtime_seconds": 9.21,
+  "verdict": "INCIDENT REPLAY AND REMEDIATION PASSED"
+}

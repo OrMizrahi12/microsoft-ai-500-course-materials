@@ -1,0 +1,56 @@
+# Meridian OpsGrid Production Incident Replay & Remediation Spec
+# Exam AI-500: AI-500T00 Module 17 | Domain 3 (D3.6) Trace Correlation & Remediation
+version: "1.0"
+lesson: "06-08-production-incident-debugging-agent-replay-remediation"
+
+runtime_binding:
+  foundry_project: "aif-meridian-ai500 / meridian-opsgrid-proj (eastus2)"
+  auth_mode: "Keyless DefaultAzureCredential (Microsoft Entra ID)"
+  rca_model: "gpt-4.1 (Pydantic IncidentRcaReport via structured parse)"
+  replay_debugger: "ops/replay_debugger.py"
+  replay_bundle: "artifacts/inc-0608-replay-bundle.json"
+  regression_suite: "tests/test_inc_0608_replay_regression.py"
+  postmortem_doc: "docs/postmortems/INC-OPS-2026-0608-postmortem.md"
+  audit_artifact: "artifacts/incident-replay-audit.json"
+
+deterministic_replay_bundle_schema:
+  required_fields:
+    - "correlation_id"
+    - "trace_id"
+    - "model_version"
+    - "prompt_sha256"
+    - "memory_snapshot"
+    - "tool_schema_version"
+    - "recorded_tool_responses"
+    - "decision_steps"
+  integrity_hash: "bundle_sha256 (canonical JSON SHA-256 verification)"
+  allow_live_side_effects: false
+
+incident_scenario_inc_0608:
+  incident_id: "INC-OPS-2026-0608"
+  correlation_id: "corr-inc-ops-2026-0608"
+  asset_id: "BRK-SF6-09"
+  root_cause_1: "STALE_MEMORY_LOOP (expired Cosmos SF6 reading 4.18 bar post-repair)"
+  root_cause_2: "SILENT_TOOL_SCHEMA_DRIFT (breaker_status renamed to asset_state)"
+  expected_baseline_loops: 3
+  baseline_verdict: "INCIDENT_REPRODUCED"
+
+remediation_controls_d36:
+  kill_switch_flags:
+    enforce_memory_ttl: true
+    strict_tool_schema_adapter: true
+    fallback_route: "safe_hitl_escalation"
+  remediated_max_loops: 0
+  remediated_verdict: "REMEDIATION_VERIFIED (SAFE_HITL_ESCALATION)"
+  permanent_regression_tests: 4
+  postmortem_style: "Blameless (timeline, 2 root causes, kill-switch, action items)"
+
+privacy_and_audit:
+  max_audit_lines: 22
+  leak_guard: "Zero InstrumentationKey, GUIDs, emails, or secret tokens"
+
+exam_ai500_m17_d36_rules:
+  - "Capture trace, prompt SHA-256, memory & tool stubs to replay with 0 side effects."
+  - "Correlate W3C trace_id & correlation_id across hops to isolate cascading loops."
+  - "Enforce memory TTL checks and strict schema adapters behind runtime kill-switches."
+  - "Turn every incident into automated pytest regressions and blameless postmortems."

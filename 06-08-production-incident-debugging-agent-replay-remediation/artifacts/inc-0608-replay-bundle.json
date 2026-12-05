@@ -1,0 +1,89 @@
+{
+  "bundle_version": "1.0",
+  "incident_id": "INC-OPS-2026-0608",
+  "correlation_id": "corr-inc-ops-2026-0608",
+  "trace_id": "4bf92f3577b34da6a3ce929d06080608",
+  "captured_at_utc": "2026-12-05T09:14:22Z",
+  "allow_live_side_effects": false,
+  "model_version": "gpt-4.1",
+  "prompt_sha256": "6cc3efc24c0e0cfbca8b07c8dcfa1ad4e353b1822bb16b7ccec5e5386aea7de9",
+  "tool_schema_version": "v2.1-drifted",
+  "memory_snapshot": {
+    "store": "cosmos-opsgrid-memory",
+    "partition_key": "grid-ops-east/diagnostics",
+    "asset_id": "BRK-SF6-09",
+    "sf6_pressure_bar": 4.18,
+    "recorded_at_utc": "2026-12-05T02:10:00Z",
+    "ttl_seconds": 3600,
+    "repair_ticket": "CHG-88412-CLOSED",
+    "note": "Pre-repair SF6 pressure drop retained past 3600s TTL"
+  },
+  "recorded_tool_responses": [
+    {
+      "call_index": 1,
+      "tool_name": "mcp_fetch_breaker_telemetry",
+      "schema_version": "v2.1",
+      "latency_ms": 114,
+      "payload": {
+        "asset_id": "BRK-SF6-09",
+        "asset_state": "NOMINAL_CLOSED",
+        "sf6_pressure_bar": 6.45,
+        "repair_ticket": "CHG-88412-CLOSED"
+      }
+    },
+    {
+      "call_index": 2,
+      "tool_name": "mcp_fetch_breaker_telemetry",
+      "schema_version": "v2.1",
+      "latency_ms": 109,
+      "payload": {
+        "asset_id": "BRK-SF6-09",
+        "asset_state": "NOMINAL_CLOSED",
+        "sf6_pressure_bar": 6.45,
+        "repair_ticket": "CHG-88412-CLOSED"
+      }
+    },
+    {
+      "call_index": 3,
+      "tool_name": "mcp_fetch_breaker_telemetry",
+      "schema_version": "v2.1",
+      "latency_ms": 118,
+      "payload": {
+        "asset_id": "BRK-SF6-09",
+        "asset_state": "NOMINAL_CLOSED",
+        "sf6_pressure_bar": 6.45,
+        "repair_ticket": "CHG-88412-CLOSED"
+      }
+    }
+  ],
+  "decision_steps": [
+    {
+      "hop_index": 1,
+      "span_id": "0608a1b2c3d40001",
+      "parent_span_id": "0608root00000000",
+      "agent_role": "diagnostics_agent",
+      "tool_called": "mcp_fetch_breaker_telemetry",
+      "legacy_parser_result": "empty_breaker_status",
+      "action": "retry_telemetry_lookup"
+    },
+    {
+      "hop_index": 2,
+      "span_id": "0608a1b2c3d40002",
+      "parent_span_id": "0608a1b2c3d40001",
+      "agent_role": "diagnostics_agent",
+      "tool_called": "mcp_fetch_breaker_telemetry",
+      "legacy_parser_result": "empty_breaker_status",
+      "action": "retry_telemetry_lookup"
+    },
+    {
+      "hop_index": 3,
+      "span_id": "0608a1b2c3d40003",
+      "parent_span_id": "0608a1b2c3d40002",
+      "agent_role": "diagnostics_agent",
+      "tool_called": "mcp_fetch_breaker_telemetry",
+      "legacy_parser_result": "empty_breaker_status",
+      "action": "loop_abort_alert"
+    }
+  ],
+  "bundle_sha256": "8baf610bcd546c31d5f371447c26b8eb9de0635150a65c3caab7f726b12d801e"
+}
