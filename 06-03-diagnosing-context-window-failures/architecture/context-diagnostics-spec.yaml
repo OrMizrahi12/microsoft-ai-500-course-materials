@@ -1,0 +1,46 @@
+# Meridian OpsGrid Context Window Diagnostics Contract
+# Exam AI-500: Domain 3 | D3.4 Diagnose Context Window Issues
+version: "1.0"
+lesson: "06-03-diagnosing-context-window-failures"
+
+runtime_binding:
+  foundry_project: "aif-meridian-ai500 / meridian-opsgrid-proj (eastus2)"
+  auth_mode: "Keyless DefaultAzureCredential (Microsoft Entra ID)"
+  chat_models: "gpt-4.1 (modes 1, 4) + gpt-4.1-mini (mode 2)"
+  embedding_model: "text-embedding-3-large (mode 3)"
+  audit_artifact: "artifacts/context-diagnostics-audit.json"
+
+failure_modes_d34:
+  mode_1_sliding_window_amnesia:
+    symptom: "Agent drops Turn-1 LOTO-HV-402 and 10m cap after 12 turns"
+    root_cause: "Naive FIFO last_4 window evicts early safety invariants"
+    architectural_fix: "Pinned Working-Memory Slot exempt from FIFO"
+    success_gate: "2/2 pinned invariants retained verbatim (100%)"
+
+  mode_2_summary_drift:
+    symptom: "3 prose re-summary hops lose 4.18 bar, BRK-E04-12, TIE-E04-03"
+    root_cause: "Iterative free-text paraphrasing compounds numeric drift"
+    architectural_fix: "Anchored Structured State + Immutable Source Pointers"
+    success_gate: "4/4 exact invariants preserved across all 3 hops (0 drift)"
+
+  mode_3_vector_only_recall_blindness:
+    symptom: "Pure cosine search ranks BRK-E04-19 decoy #1 over BRK-E04-12"
+    root_cause: "Dense vectors blur exact breaker IDs and DO NOT negations"
+    architectural_fix: "Hybrid BM25 + Exact-ID Metadata Filter + RRF Fusion"
+    success_gate: "Negated BRK-E04-12 safety bulletin ranked #1 (100%)"
+
+  mode_4_entity_continuity_breakdown:
+    symptom: "Handoff aliases (unit 4, tripped breaker) hit wrong substation"
+    root_cause: "Unresolved pronouns cross agent boundaries without IDs"
+    architectural_fix: "Canonical Shared EntityRegistry in HandoffEnvelope"
+    success_gate: "3/3 canonical asset IDs resolved verbatim (100%)"
+
+privacy_and_audit:
+  max_audit_lines: 22
+  leak_guard: "Zero GUIDs, subscription IDs, emails, or secret keys"
+
+exam_ai500_d34_rules:
+  - "Fix sliding-window amnesia with pinned working-memory slots exempt from FIFO."
+  - "Stop summary drift with anchored JSON state and immutable source pointers."
+  - "Fix vector-only blindness on IDs/negations via Hybrid BM25 + filter + RRF."
+  - "Preserve entity continuity with a shared EntityRegistry in handoff contracts."

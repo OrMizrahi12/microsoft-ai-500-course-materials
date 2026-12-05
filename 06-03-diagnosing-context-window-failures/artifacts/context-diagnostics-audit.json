@@ -1,0 +1,17 @@
+{
+  "lesson": "06-03-diagnosing-context-window-failures",
+  "exam_objective": "Domain 3 | D3.4 Context Window Diagnostics",
+  "foundry_project": "aif-meridian-ai500 / meridian-opsgrid-proj",
+  "models_used": "gpt-4.1 + gpt-4.1-mini + text-embedding-3-large",
+  "auth_mode": "Keyless DefaultAzureCredential (Microsoft Entra ID)",
+  "live_deployments": 4,
+  "mode1_amnesia": "FIFO 0/2 (BROKEN) -> Pin 2/2 (100%)",
+  "mode2_drift": "3-Hop 1/4 (DRIFT) -> Anchored 4/4 (0 drift)",
+  "mode3_vector": "Dense #1 DOC-DECOY-1 (BLIND) -> Hybrid #1 DOC-TARGET",
+  "mode4_entity": "Alias 0/3 (BROKEN) -> Registry 3/3 (100%)",
+  "modes_recovered": "4/4 (100%)",
+  "live_foundry_tokens": 2247,
+  "audit_leaks_found": 0,
+  "suite_runtime_sec": 6.97,
+  "verdict": "CONTEXT WINDOW DIAGNOSTICS PASSED (4/4 RECOVERED)"
+}
