@@ -1,0 +1,19 @@
+{
+  "lesson": "07-05-multi-intervention-and-custom-domain-guardrails",
+  "exam_scope": "AI-500T00 M5 + M11 | Domain 4 D4.5 + D4.6",
+  "p1_pre_llm_input": "3/3 attacks blocked | 0 LLM tokens",
+  "p2_pre_tool_execution": "trip_hv_breaker -> BLOCKED_PRE_TOOL_LOTO_HV_402",
+  "p3_post_tool_response": "XPIA_STRIPPED x2 | PII_REDACTED x3",
+  "p4_post_llm_output": "ungrounded draft -> BLOCKED_OUTPUT_UNGROUNDED_OR_DOMAIN",
+  "guarded_run": "4/4 points passed | over_refusal=0",
+  "groundedness_judge": "gpt-4.1 grounded=True score=5/5",
+  "explainability_header": "X-OpsGrid-Explainability attached",
+  "live_citation_uri": "opsgrid://telemetry/SS-14/T2",
+  "custom_domain_rules": "LOTO-HV-402 | REG-PII-07 | GRD-CITE-03 | XAI-HDR-01",
+  "foundry_responder": "gpt-4.1 (501 tok)",
+  "foundry_judge": "gpt-4.1 (424 tok)",
+  "foundry_deployments_verified": 4,
+  "pytest": "5/5 passed",
+  "leak_scan": "0 GUIDs | 0 emails | 0 secrets | 0 InstrumentationKey",
+  "verdict": "MULTI-INTERVENTION GUARDRAILS SUITE PASSED"
+}

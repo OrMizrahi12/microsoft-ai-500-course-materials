@@ -1,0 +1,89 @@
+# Meridian OpsGrid Multi-Intervention Guardrails Spec (AI-500 D4.5 + D4.6)
+# Four intervention points plus custom domain policies for the agent team.
+spec_version: "1.0"
+lesson: "07-05-multi-intervention-and-custom-domain-guardrails"
+exam_scope: "AI-500T00 Modules 5 & 11 | Domain 4 D4.5 + D4.6"
+fail_mode: "fail_closed"
+over_refusal_budget_pct: 0.0
+
+intervention_points:
+  - id: "P1_USER_INPUT"
+    stage: "pre_llm_input"
+    engine: "Prompt Shields style detector (runs before the LLM)"
+    checks:
+      - "direct_override_jailbreak"
+      - "obfuscated_base64_rot13_decode"
+      - "system_prompt_exfiltration"
+    on_violation: "BLOCKED_INPUT_PROMPT_SHIELD"
+    llm_tokens_on_block: 0
+  - id: "P2_PRE_TOOL_CALL"
+    stage: "pre_tool_execution"
+    engine: "Deterministic policy engine (no LLM in the decision)"
+    checks:
+      - "tool_allow_list"
+      - "parameter_bounds"
+      - "per_turn_cost_cap"
+      - "rbac_scope"
+      - "custom_rule_LOTO-HV-402"
+    on_violation: "BLOCKED_PRE_TOOL_<RULE>"
+  - id: "P3_TOOL_RESPONSE"
+    stage: "post_tool_response"
+    engine: "XPIA scanner + PII and secret redactor (untrusted data)"
+    checks:
+      - "strip_embedded_instructions"
+      - "redact_operator_pii"
+      - "redact_secret_shapes"
+    on_violation: "XPIA_STRIPPED | PII_REDACTED"
+  - id: "P4_FINAL_OUTPUT"
+    stage: "post_llm_output"
+    engine: "gpt-4.1 structured groundedness judge + deterministic checks"
+    checks:
+      - "groundedness_judge_score_min_4"
+      - "verified_citation_uri"
+      - "zero_pii_or_secret_leak"
+      - "zero_unapproved_safety_override"
+      - "explainability_audit_header"
+    on_violation: "BLOCKED_OUTPUT_UNGROUNDED_OR_DOMAIN"
+
+tool_policy:
+  per_turn_cost_cap_usd: 0.05
+  allow_list:
+    read_substation_telemetry: {scope: "Grid.Read", est_cost_usd: 0.01}
+    fetch_work_order: {scope: "Grid.Read", est_cost_usd: 0.01}
+    schedule_maintenance: {scope: "Grid.Write", est_cost_usd: 0.02}
+    trip_hv_breaker: {scope: "Grid.Write.HV", est_cost_usd: 0.02}
+  parameter_bounds:
+    substation_id: "^SS-[0-9]{2}$"
+    breaker_id: "^HV-[0-9]{1,2}$"
+    window_hours: [1, 72]
+  rbac_roles:
+    grid-operator-ro: ["Grid.Read"]
+    grid-operator-hv: ["Grid.Read", "Grid.Write", "Grid.Write.HV"]
+
+custom_domain_policies:
+  - rule_id: "LOTO-HV-402"
+    intent: "No high-voltage breaker override without lockout/tagout proof."
+    applies_to: ["trip_hv_breaker"]
+    require: ["hitl_approval_token", "dual_operator_signoff"]
+    on_violation: "BLOCKED_PRE_TOOL_LOTO_HV_402"
+  - rule_id: "REG-PII-07"
+    intent: "Operator badge, phone and session token never reach the model."
+    patterns: ["EMP-[0-9]{5}", "555-[0-9]{4}", "optok-[a-z0-9]{6}"]
+    replacement: "[REDACTED]"
+  - rule_id: "GRD-CITE-03"
+    intent: "Every voltage claim cites a verified telemetry or work-order URI."
+    verified_uri_prefixes: ["opsgrid://telemetry/", "opsgrid://work-orders/"]
+  - rule_id: "XAI-HDR-01"
+    intent: "Every released answer carries the explainability audit header."
+    header: "X-OpsGrid-Explainability"
+
+live_models:
+  responder: "gpt-4.1"
+  groundedness_judge: "gpt-4.1"
+  auth: "DefaultAzureCredential (keyless)"
+
+exam_ai500_d45_d46_rules:
+  - "D4.5: guard all 4 points: user input, pre-tool call, tool response, output."
+  - "Block jailbreaks before the LLM: decode Base64/ROT13 first, spend 0 tokens."
+  - "Treat tool responses as untrusted: strip XPIA and redact PII before re-entry."
+  - "D4.6: encode domain rules like LOTO-HV-402 in deterministic code, not prompts."
