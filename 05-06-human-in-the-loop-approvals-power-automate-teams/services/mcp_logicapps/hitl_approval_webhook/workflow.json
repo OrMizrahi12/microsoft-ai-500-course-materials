@@ -1,0 +1,152 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "triggers": {
+      "When_a_HTTP_request_is_received": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "approval_id": { "type": "string" },
+              "substation_id": { "type": "string" },
+              "breaker_id": { "type": "string" },
+              "risk_score": { "type": "number" },
+              "proposed_tie_id": { "type": "string" },
+              "max_outage_min": { "type": "integer" },
+              "callback_url": { "type": "string" }
+            },
+            "required": [
+              "approval_id",
+              "substation_id",
+              "breaker_id",
+              "risk_score",
+              "proposed_tie_id",
+              "max_outage_min",
+              "callback_url"
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "Build_Teams_Adaptive_Card": {
+        "type": "Compose",
+        "inputs": {
+          "delivery_receipt": {
+            "workflow_name": "hitl_approval_webhook",
+            "workflow_engine": "azure-logic-apps-standard",
+            "channel_contract": "PowerAutomate-Teams-AdaptiveCard-v1.5",
+            "approval_id": "@{triggerBody()?['approval_id']}",
+            "callback_url": "@{triggerBody()?['callback_url']}",
+            "status": "DELIVERED_TO_TEAMS_CONTRACT"
+          },
+          "adaptive_card": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "text": "Meridian OpsGrid HITL Approval Required",
+                "weight": "Bolder",
+                "size": "Medium",
+                "color": "Attention"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Approval ID",
+                    "value": "@{triggerBody()?['approval_id']}"
+                  },
+                  {
+                    "title": "Substation",
+                    "value": "@{triggerBody()?['substation_id']}"
+                  },
+                  {
+                    "title": "Breaker",
+                    "value": "@{triggerBody()?['breaker_id']}"
+                  },
+                  {
+                    "title": "Risk Score",
+                    "value": "@{string(triggerBody()?['risk_score'])}"
+                  },
+                  {
+                    "title": "Proposed Tie",
+                    "value": "@{triggerBody()?['proposed_tie_id']}"
+                  },
+                  {
+                    "title": "Outage Cap (min)",
+                    "value": "@{string(triggerBody()?['max_outage_min'])}"
+                  }
+                ]
+              },
+              {
+                "type": "Input.Text",
+                "id": "edited_tie_id",
+                "label": "Override Backup Tie ID",
+                "value": "@{triggerBody()?['proposed_tie_id']}"
+              },
+              {
+                "type": "Input.Number",
+                "id": "edited_outage_min",
+                "label": "Override Max Outage (min)",
+                "min": 5,
+                "max": 30,
+                "value": "@triggerBody()?['max_outage_min']"
+              }
+            ],
+            "actions": [
+              {
+                "type": "Action.Submit",
+                "title": "Approve",
+                "style": "positive",
+                "data": {
+                  "decision": "APPROVE",
+                  "approval_id": "@{triggerBody()?['approval_id']}"
+                }
+              },
+              {
+                "type": "Action.Submit",
+                "title": "Reject",
+                "style": "destructive",
+                "data": {
+                  "decision": "REJECT",
+                  "approval_id": "@{triggerBody()?['approval_id']}"
+                }
+              },
+              {
+                "type": "Action.Submit",
+                "title": "Override with Edited Params",
+                "data": {
+                  "decision": "OVERRIDE_WITH_EDITED_PARAMS",
+                  "approval_id": "@{triggerBody()?['approval_id']}"
+                }
+              }
+            ]
+          }
+        },
+        "runAfter": {}
+      },
+      "Return_Adaptive_Card_Receipt": {
+        "type": "Response",
+        "kind": "Http",
+        "inputs": {
+          "statusCode": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "@outputs('Build_Teams_Adaptive_Card')"
+        },
+        "runAfter": {
+          "Build_Teams_Adaptive_Card": ["Succeeded"]
+        }
+      }
+    },
+    "outputs": {}
+  },
+  "kind": "Stateless"
+}

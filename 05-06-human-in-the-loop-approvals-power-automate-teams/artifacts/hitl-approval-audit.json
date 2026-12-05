@@ -1,0 +1,21 @@
+{
+  "lesson": "05-06-human-in-the-loop-approvals-power-automate-teams",
+  "exam_objectives": "AI-500T00-M16 | D2.13",
+  "checkpoint_backend": "LangGraph SqliteSaver (.hitl-checkpoints)",
+  "logic_app_workflow": "logic-meridian-mcp-ai500/hitl_approval_webhook",
+  "adaptive_card_version": "1.5",
+  "adaptive_card_actions": "APPROVE | REJECT | OVERRIDE_WITH_EDITED_PARAMS",
+  "logic_app_http_status": 200,
+  "unauth_probe_status": 401,
+  "low_risk_status": "AUTO_PROCEEDED",
+  "high_risk_gates_triggered": 3,
+  "override_bounds_enforced": true,
+  "override_result": "TIE-E04-02->TIE-E04-03 | 15m->10m | LOTO-HV-402",
+  "foundry_live_model": "gpt-4.1",
+  "foundry_live_tokens": 583,
+  "reject_outcome": "EXECUTION_ABORTED (hardware_mutated=false)",
+  "timeout_outcome": "EXPIRED_FAIL_CLOSED via backup-grid-director",
+  "hash_chain_valid": true,
+  "hash_chain_entries": 3,
+  "suite_runtime_sec": 5.42
+}

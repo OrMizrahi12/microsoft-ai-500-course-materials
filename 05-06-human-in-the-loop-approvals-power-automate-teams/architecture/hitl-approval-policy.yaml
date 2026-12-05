@@ -1,0 +1,60 @@
+# Meridian OpsGrid: Human-in-the-Loop (HITL) Escalation & Override Policy
+# Exam AI-500 Coverage: AI-500T00 Module 16 | Objective D2.13
+
+policy_id: opsgrid-hitl-approval-v1
+exam_objectives: ["AI-500T00-M16", "D2.13"]
+
+runtime_binding:
+  checkpoint_store: "langgraph-sqlite-saver (.hitl-checkpoints/hitl.sqlite)"
+  approval_channel: "Azure Logic Apps Standard (logic-meridian-mcp-ai500)"
+  workflow_name: "hitl_approval_webhook"
+  card_contract: "Adaptive Card v1.5 (Power Automate & Microsoft Teams)"
+  frontier_model: "gpt-4.1 (Microsoft Foundry keyless Entra ID)"
+
+escalation_gates:
+  risk_score_gte: 0.70
+  confidence_lt: 0.85
+  destructive_hardware_action: true
+  low_risk_auto_proceed:
+    max_risk_score: 0.30
+    read_only_only: true
+    behavior: "Auto-proceed without human interruption"
+  high_risk_checkpoint:
+    behavior: "Suspend at durable SQLite checkpoint before side effects"
+    require_unauthenticated_401: true
+
+operator_decisions:
+  APPROVE: "Resume durable checkpoint with proposed parameters unchanged"
+  REJECT: "Abort cleanly (EXECUTION_ABORTED); hardware_mutated stays false"
+  OVERRIDE_WITH_EDITED_PARAMS:
+    behavior: "Validate edited bounds via Pydantic before Command(resume)"
+    allowed_tie_ids: ["TIE-E04-02", "TIE-E04-03", "TIE-E04-04"]
+    max_outage_min_bounds: [5, 30]
+    required_loto_code: "LOTO-HV-402"
+
+edge_cases_and_sla:
+  primary_approver_role: "grid-lead-01"
+  primary_sla_minutes: 15
+  escalation_target_role: "backup-grid-director"
+  escalation_sla_minutes: 10
+  max_escalations: 1
+  on_final_timeout: "EXPIRED_FAIL_CLOSED"
+  auto_approve_on_timeout: false
+  hardware_mutated_on_timeout: false
+
+governance_and_audit:
+  feedback_log_path: "artifacts/hitl-feedback-log.jsonl"
+  audit_artifact_path: "artifacts/hitl-approval-audit.json"
+  hash_chain_algorithm: "SHA-256"
+  strip_webhook_query_params: true
+  zero_secrets_in_logs: true
+
+exam_ai500_d213_rules:
+  - rule: "Threshold-Gated Durable Checkpoints"
+    detail: "Halt actions with risk >= 0.70, conf < 0.85, or hardware writes."
+  - rule: "Adaptive Card v1.5 Webhook Contract"
+    detail: "Deliver Approve, Reject, and Edited Override over Logic Apps/Teams."
+  - rule: "Bounded Override Validation Before Resume"
+    detail: "Enforce strict Pydantic bounds on edited params before resume."
+  - rule: "Fail-Closed Timeout & Immutable Audit"
+    detail: "Escalate once, expire EXPIRED_FAIL_CLOSED, and SHA-256 chain logs."
