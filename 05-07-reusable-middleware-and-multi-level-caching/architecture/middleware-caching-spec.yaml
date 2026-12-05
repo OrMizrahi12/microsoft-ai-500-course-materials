@@ -1,0 +1,56 @@
+# Meridian OpsGrid Composable Middleware & Multi-Level Caching Policy
+# Exam AI-500: AI-500T00 Module 15 | D2.19 Middleware | D2.14 Multi-Level Caching
+version: "1.0"
+lesson: "05-07-reusable-middleware-and-multi-level-caching"
+
+runtime_binding:
+  agent_framework: "agent-framework-core==1.26.0"
+  foundry_project: "aif-meridian-ai500 (eastus2, keyless Entra ID)"
+  chat_model: "gpt-4.1 (automatic KV prompt prefix caching >= 1024 tokens)"
+  embedding_model: "text-embedding-3-large (3072 dims, cosine semantic cache)"
+  apim_gateway: "apim-meridian-ai500 (BasicV2, eastus2, AI Gateway policy)"
+  redis_iac: "infra/managed-redis-semantic-cache.bicep (billed_redis_deployed: false)"
+
+middleware_onion_order:
+  - order: 1
+    name: "CorrelationLoggingMiddleware"
+    layer: "AgentMiddleware (outermost)"
+    role: "Inject W3C correlation_id, log latency & tokens in try/finally"
+  - order: 2
+    name: "TenantRbacAuthMiddleware"
+    layer: "AgentMiddleware + FunctionMiddleware"
+    role: "Enforce tenant & role RBAC; block via MiddlewareTermination (0 tok)"
+  - order: 3
+    name: "NormalizedExceptionMiddleware"
+    layer: "AgentMiddleware"
+    role: "Catch downstream timeouts, strip stack traces, emit retryable JSON"
+  - order: 4
+    name: "MultiLevelCacheMiddleware"
+    layer: "ChatMiddleware + FunctionMiddleware (innermost)"
+    role: "Apply Prompt Prefix, Tenant Semantic, and Exact Tool caching"
+
+multi_level_caching_matrix:
+  layer_1_prompt_prefix_cache:
+    mechanism: "Microsoft Foundry / OpenAI automatic KV-prefix cache"
+    min_static_tokens: 1024
+    ordering_rule: "Static system + SOP prefix FIRST; dynamic user tail LAST"
+    routing_hint: "Deterministic prompt_cache_key per policy version"
+    anti_pattern: "Prepending dynamic UTC timestamps at line 1 -> 0 cached"
+  layer_2_semantic_cache:
+    mechanism: "Embedding cosine lookup (live proof + APIM AI Gateway policy)"
+    embedding_model: "text-embedding-3-large"
+    cosine_threshold: 0.92
+    partition_key: "tenant_id | agent_role | policy_version"
+    production_store: "Azure Managed Redis (RediSearch vector index, Entra ID)"
+  layer_3_exact_response_and_tool_cache:
+    mechanism: "Deterministic SHA-256 over tenant, role, version, tool, args"
+    ttl_seconds: 300
+    invalidation: "Bump policy_version (v1 -> v2) to evict stale entries"
+    cacheable_tools: ["get_substation_telemetry"]
+    non_cacheable_mutating_tools: ["create_itsm_dispatch_ticket"]
+
+exam_ai500_d219_d214_rules:
+  - "Order Logging -> Auth -> Exceptions -> Cache so denied calls spend 0 tok."
+  - "Put >=1024 static tokens FIRST + prompt_cache_key; never top timestamps."
+  - "Partition semantic caches by tenant, role & version to block cross-leaks."
+  - "Cache idempotent read tools with TTL & version bump; bypass write tools."

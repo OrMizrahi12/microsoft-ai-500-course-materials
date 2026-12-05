@@ -1,0 +1,53 @@
+<!-- Meridian OpsGrid APIM AI Gateway Semantic Cache Policy (D2.14) -->
+<policies>
+  <inbound>
+    <base />
+    <set-variable name="tenantId"
+      value='@(context.Request.Headers.GetValueOrDefault("X-Tenant-Id",""))' />
+    <set-variable name="agentRole"
+      value='@(context.Request.Headers.GetValueOrDefault("X-Agent-Role","none"))' />
+    <set-variable name="policyVer"
+      value='@(context.Request.Headers.GetValueOrDefault("X-Policy-Ver","v1"))' />
+    <choose>
+      <when condition='@(string.IsNullOrEmpty((string)context.Variables["tenantId"]))'>
+        <return-response>
+          <set-status code="403" reason="Forbidden" />
+          <set-header name="Content-Type" exists-action="override">
+            <value>application/json</value>
+          </set-header>
+          <set-body>{"error":"missing_tenant_partition_header"}</set-body>
+        </return-response>
+      </when>
+    </choose>
+    <azure-openai-semantic-cache-lookup
+      score-threshold="0.92"
+      embeddings-backend-id="foundry-embeddings-backend"
+      embeddings-backend-auth="system-assigned"
+      ignore-system-messages="true"
+      max-message-count="2">
+      <vary-by>@((string)context.Variables["tenantId"])</vary-by>
+      <vary-by>@((string)context.Variables["agentRole"])</vary-by>
+      <vary-by>@((string)context.Variables["policyVer"])</vary-by>
+    </azure-openai-semantic-cache-lookup>
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+    <azure-openai-semantic-cache-store duration="300" />
+    <set-header name="X-Cache-Isolation" exists-action="override">
+      <value>tenant-role-policy-partitioned</value>
+    </set-header>
+  </outbound>
+  <on-error>
+    <base />
+    <return-response>
+      <set-status code="503" reason="Service Unavailable" />
+      <set-header name="Content-Type" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <set-body>{"error":"gateway_upstream_fault","retryable":true}</set-body>
+    </return-response>
+  </on-error>
+</policies>

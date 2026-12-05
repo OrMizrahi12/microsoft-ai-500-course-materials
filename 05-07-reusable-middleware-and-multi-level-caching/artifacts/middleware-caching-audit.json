@@ -1,0 +1,21 @@
+{
+  "lesson": "05-07-reusable-middleware-and-multi-level-caching",
+  "exam_objectives": "AI-500T00 M15 | D2.19 Middleware | D2.14 Caching",
+  "middleware_order": "Logging -> Auth -> Exception -> Cache -> Tool",
+  "auth_denied_tokens": 0,
+  "exception_normalized": "DOWNSTREAM_TIMEOUT (retryable=true, 0 traces)",
+  "live_agent_tokens": 417,
+  "prompt_cache_model": "gpt-4.1",
+  "prompt_cache_cold": "0 / 1891 tok (2.86s)",
+  "prompt_cache_warm": "1664 / 1891 tok (88.0%, 1.0s)",
+  "prompt_anti_pattern": "0 cached tok",
+  "semantic_model": "text-embedding-3-large (3072 dims)",
+  "semantic_east_hit": "HIT cos=0.9625 (0.17ms, 0 chat tok)",
+  "semantic_west_iso": "MISS cross-tenant blocked (grid-ops-west|grid-operator|v1)",
+  "exact_tool_cache": "READ HIT (0.05ms) | WRITE BYPASS (2/2) | v1->v2",
+  "apim_redis_iac": "APIM XML (3 vary-by) | Bicep 0 err/0 warn | Redis $0",
+  "billed_redis_deployed": false,
+  "audit_leaks_found": 0,
+  "suite_runtime_sec": 14.57,
+  "verdict": "MIDDLEWARE AND CACHING SUITE PASSED"
+}
