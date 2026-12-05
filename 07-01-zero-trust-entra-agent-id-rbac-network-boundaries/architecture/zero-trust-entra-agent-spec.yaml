@@ -1,0 +1,85 @@
+lesson: "07-01-zero-trust-entra-agent-id-rbac-network-boundaries"
+exam_objectives:
+  - "AI-500T00-M10"
+  - "D4.1-resource-access-identity-network-rbac"
+resource_group: "rg-meridian-ai500"
+foundry_project: "meridian-opsgrid-proj"
+
+entra_agent_id_blueprint:
+  blueprint_name: "meridian-opsgrid-agent-blueprint-v1"
+  legacy_shared_sp_forbidden: true
+  human_sponsor_required: true
+  lifecycle_review_days: 90
+  forbidden_roles:
+    - "Owner"
+    - "Contributor"
+    - "User Access Administrator"
+  agent_identities:
+    - agent_id: "agent-triage-ro"
+      uami_name: "uami-agent-triage-ro"
+      human_sponsor: "opsgrid-sec-lead"
+      allowed_roles: ["Cognitive Services OpenAI User"]
+      token_audience: "https://cognitiveservices.azure.com"
+      allowed_tools: ["classify_grid_incident", "read_substation_alert"]
+      denied_tools: ["create_itsm_dispatch_ticket", "mutate_cosmos_memory"]
+      tenant_scope: "grid-ops-east"
+    - agent_id: "agent-rag-search"
+      uami_name: "uami-agent-rag-search"
+      human_sponsor: "opsgrid-data-lead"
+      allowed_roles:
+        - "Search Index Data Reader"
+        - "Cosmos DB Built-in Data Reader"
+      token_audience: "https://search.azure.com"
+      allowed_tools: ["query_runbook_index", "read_incident_memory"]
+      denied_tools: ["create_itsm_dispatch_ticket", "delete_search_index"]
+      tenant_scope: "grid-ops-east"
+    - agent_id: "agent-dispatch-writer"
+      uami_name: "uami-agent-dispatch-writer"
+      human_sponsor: "opsgrid-sre-lead"
+      allowed_roles: ["Cosmos DB Built-in Data Contributor"]
+      token_audience: "https://cosmos.azure.com"
+      allowed_tools: ["create_itsm_dispatch_ticket", "write_dispatch_ledger"]
+      denied_tools: ["delete_key_vault_secret", "modify_rbac_assignments"]
+      tenant_scope: "grid-ops-east"
+    - agent_id: "agent-audit-observer"
+      uami_name: "uami-agent-audit-observer"
+      human_sponsor: "opsgrid-grc-lead"
+      allowed_roles: ["Monitoring Reader", "Storage Blob Data Reader"]
+      token_audience: "https://storage.azure.com"
+      allowed_tools: ["read_audit_blob", "query_trace_metrics"]
+      denied_tools: ["create_itsm_dispatch_ticket", "mutate_cosmos_memory"]
+      tenant_scope: "grid-ops-east"
+
+network_boundaries_and_keyless:
+  public_network_access: "Disabled"
+  foundry_managed_vnet: "AllowOnlyApprovedOutbound"
+  vnet_integration: ["Azure Container Apps", "Azure Functions MCP"]
+  private_dns_zones:
+    - "privatelink.cognitiveservices.azure.com"
+    - "privatelink.documents.azure.com"
+    - "privatelink.search.windows.net"
+  live_keyless_targets:
+    cosmos_account: "cosmos-meridian-ai500"
+    search_service: "srch-meridian-ai500"
+    storage_account: "stmeridianmcpai500"
+  disable_local_auth_required: true
+  allow_shared_key_access_required: false
+  billed_network_deployed: false
+
+anti_lateral_movement_controls:
+  tool_acl_mode: "deny_by_default"
+  token_audience_validation: "strict_per_resource_aud"
+  tenant_context_binding: "hmac_sha256_signed_hop_header"
+  pivot_tests:
+    - name: "tool_escalation_pivot"
+      expected_code: "403 TOOL_ACL_DENIED"
+    - name: "audience_replay_pivot"
+      expected_code: "403 AUDIENCE_MISMATCH"
+    - name: "cross_tenant_pivot"
+      expected_code: "403 TENANT_CONTEXT_TAMPERED"
+
+exam_ai500_d41_rules:
+  - "Assign one Entra Agent ID per specialist with human sponsor; never share one SP."
+  - "Scope least-privilege RBAC to exact resources; block Owner/Contributor standing."
+  - "Enforce disableLocalAuth and allowSharedKeyAccess=false with Private Endpoints."
+  - "Block lateral pivots with deny-by-default tool ACLs, aud checks, signed tenant."

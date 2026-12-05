@@ -1,0 +1,20 @@
+{
+  "lesson": "07-01-zero-trust-entra-agent-id-rbac-network-boundaries",
+  "exam_objectives": "AI-500T00-M10 | D4.1-resource-access-identity-network-rbac",
+  "resource_group": "rg-meridian-ai500",
+  "live_keyless_posture": "3/3 KEYLESS_ENFORCED (cosmos, search, storage)",
+  "cosmos_disable_local_auth": true,
+  "search_disable_local_auth": true,
+  "storage_allow_shared_key_access": false,
+  "entra_agent_blueprint": "4/4 COMPLIANT | 3/3 violations blocked",
+  "pivot_tool_escalation": "403 TOOL_ACL_DENIED",
+  "pivot_audience_replay": "403 AUDIENCE_MISMATCH",
+  "pivot_cross_tenant": "403 TENANT_CONTEXT_TAMPERED",
+  "live_scoped_foundry_call": "gpt-4.1 | 313 tok | SEV-3",
+  "bicep_iac_build": "0 errors | 0 warnings | billed_network_deployed=false",
+  "foundry_live_deployments": 4,
+  "private_dns_zones": 3,
+  "audit_leaks_found": 0,
+  "elapsed_seconds": 9.45,
+  "verdict": "ZERO TRUST AGENT SECURITY SUITE PASSED"
+}
