@@ -1,0 +1,21 @@
+{
+  "lesson": "05-05-huggingface-transformers-open-weight-multi-agent",
+  "sdk_versions": "transformers 5.26.0 | torch 2.15.0+cpu | openai 3.63.0",
+  "local_ner_model": "dslim/distilbert-NER",
+  "ner_entities_redacted": 3,
+  "ner_local_ms_and_egress": "721.8ms | 0B egress | 0 tok",
+  "local_reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "reranker_filtering": "6->2 SOPs (-66.7% ctx, 0 cloud tok)",
+  "reranker_top1_sop_and_score": "SOP-SF6-402 (logit +2.425)",
+  "reranker_margin_and_ms": "+9.98 vs #3 | 751.4ms",
+  "frontier_auth_mode": "keyless DefaultAzureCredential (AzureOpenAI)",
+  "frontier_model": "gpt-4.1",
+  "frontier_cited_sops": "SOP-SF6-402, SOP-SF6-409",
+  "frontier_loto_verified": true,
+  "frontier_pii_leaked": false,
+  "frontier_live_tokens": 712,
+  "managed_compute_sku_and_engine": "Standard_NC24ads_A100_v4 | vllm",
+  "managed_compute_auth_and_net": "AADToken | VNet publicNetworkAccess=Disabled",
+  "billed_gpu_endpoint": false,
+  "completed_utc": "2026-12-05T05:43:26Z"
+}

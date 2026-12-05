@@ -1,0 +1,63 @@
+# Meridian OpsGrid - Exam AI-500 D2.18 & D1.8 Hybrid Open-Weight Spec
+lesson: 05-05-huggingface-transformers-open-weight-multi-agent
+exam_objectives: "D2.18 Hugging Face Transformers | D1.8 Model family matching"
+
+runtime_binding:
+  foundry_project: aif-meridian-ai500
+  region: eastus2
+  frontier_auth_mode: keyless_default_azure_credential
+  frontier_synthesis_model: gpt-4.1
+  local_ner_model: dslim/distilbert-NER
+  local_reranker_model: cross-encoder/ms-marco-MiniLM-L-6-v2
+  managed_compute_bicep: infra/foundry-managed-compute-hf.bicep
+  managed_compute_sku: Standard_NC24ads_A100_v4
+  billed_gpu_endpoint: false
+
+model_family_matching_matrix:
+  local_hf_transformers_cpu_edge:
+    best_for: "Zero-egress PII/NER scrubbing & sub-second cross-encoder reranking"
+    runtime_engine: "Local transformers + CPU torch (pre-warmed offline cache)"
+    privacy_boundary: "Strict 0-byte cloud egress before text leaves host"
+    cost_and_latency: "Zero per-token billing; deterministic local millisecond runs"
+    example_models: "dslim/distilbert-NER | cross-encoder/ms-marco-MiniLM-L-6-v2"
+  foundry_managed_compute_vllm_tgi:
+    best_for: "Dedicated open-weight LLMs (Llama, Phi, Mistral) & custom LoRA"
+    runtime_engine: "Foundry Managed Online Endpoint (vLLM / TGI OpenAI /v1)"
+    privacy_boundary: "Private VNet (publicNetworkAccess Disabled) + Entra AADToken"
+    cost_and_latency: "Fixed hourly GPU SKU (NC24ads_A100_v4); wins at high volume"
+    example_models: "meta-llama/Llama-3.1-8B-Instruct | microsoft/Phi-4"
+  foundry_frontier_serverless:
+    best_for: "Complex multi-step synthesis, tool planning & executive sign-off"
+    runtime_engine: "Microsoft Foundry Serverless API (gpt-4.1 keyless Entra ID)"
+    privacy_boundary: "Consumes ONLY redacted text & top-2 reranked SOP passages"
+    cost_and_latency: "Pay-per-token; cut by local -66.7% SOP context filtering"
+    example_models: "gpt-4.1 (synthesis) | gpt-4.1-mini (fast structured triage)"
+
+hybrid_pipeline_contract:
+  stage_1_local_ner_pii_gate:
+    model_id: dslim/distilbert-NER
+    redacted_entity_groups:
+      - PER
+      - ORG
+    replacement_tokens: "[REDACTED_PER] / [REDACTED_ORG]"
+    egress_bytes: 0
+    cloud_tokens: 0
+  stage_2_local_cross_encoder:
+    model_id: cross-encoder/ms-marco-MiniLM-L-6-v2
+    candidate_passages: 6
+    top_k_retained: 2
+    context_reduction_pct: 66.7
+    cloud_tokens: 0
+  stage_3_frontier_and_managed:
+    frontier_model: gpt-4.1
+    forbidden_outbound_names:
+      - Elena Vance
+      - Marcus Chen
+    managed_compute_contract: "AADToken + /v1/chat/completions (vLLM / TGI)"
+    required_safety_control: LOTO-HV-402
+
+exam_ai500_d218_d18_rules:
+  - "Run local Hugging Face NER/PII gates before cloud calls for zero-egress privacy."
+  - "Use local Cross-Encoders to rerank candidates and cut frontier prompt tokens."
+  - "Pick Foundry Managed Compute (vLLM/TGI) for LoRA, VNet, or fixed-rate GPU scale."
+  - "Authenticate Managed Online Endpoints with AADToken and match model to task."
