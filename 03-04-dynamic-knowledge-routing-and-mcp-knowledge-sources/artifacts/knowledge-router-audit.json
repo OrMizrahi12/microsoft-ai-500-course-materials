@@ -1,0 +1,21 @@
+{
+  "lesson": "03-04-dynamic-knowledge-routing-and-mcp-knowledge-sources",
+  "models": "gpt-4.1-mini (router) + gpt-4.1 (synthesis)",
+  "mcp_protocol_and_tools": "2025-03-26 | get_substation_advisory, get_breaker_telemetry",
+  "sop_route_and_uri": "1/3 foundry_iq_search -> aisearch://opsgrid-runbooks-iq/bkr-earthing-prohibition",
+  "sop_l2_reranker_score": 3.594,
+  "incident_route_and_uri": "1/3 cosmos_sharded_diskann -> cosmos://agent-memories-isolated/sem-consolidated-inc-2026-e04-5501",
+  "incident_diskann_score_ru": "cos=0.8442 (3.09 RU)",
+  "escalation_sources_count": 3,
+  "selective_calls_skipped": 4,
+  "mcp_cross_tenant_probe": "ACL_DENIED (WEST-04, 0 leaked)",
+  "mcp_restricted_role_probe": "ACL_DENIED (readonly-observer, 0 leaked)",
+  "total_cross_tenant_leaks": 0,
+  "diagnostics_cache_hit": false,
+  "auditor_cache_hit": true,
+  "auditor_duplicate_calls_saved": 3,
+  "grounded_uri_aisearch": "aisearch://opsgrid-runbooks-iq/bkr-earthing-prohibition",
+  "grounded_uri_cosmos": "cosmos://agent-memories-isolated/sem-consolidated-inc-2026-e04-5501",
+  "grounded_uri_mcp": "mcp://opsgrid-knowledge/advisories/ADV-EAST04-SF6",
+  "total_latency_ms": 17014
+}

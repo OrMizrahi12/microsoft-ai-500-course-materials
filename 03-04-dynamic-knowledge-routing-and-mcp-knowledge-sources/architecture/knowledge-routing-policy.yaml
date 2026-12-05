@@ -1,0 +1,66 @@
+# Meridian OpsGrid - Dynamic Multi-Agent Knowledge Routing Policy (Exam AI-500 D2.7)
+policy_version: "1.0"
+exam_objective: "AI-500 D2.7 - Knowledge Integration for Multi-Agent Consumption"
+
+knowledge_sources:
+  foundry_iq_search:
+    service: srch-meridian-ai500
+    index: opsgrid-runbooks-iq
+    retrieval_mode: hybrid_rrf_plus_semantic_l2
+    semantic_config: opsgrid-semantic-cfg
+    provenance_uri_prefix: "aisearch://opsgrid-runbooks-iq/"
+    security_trim: "odata_filter: tenantId eq '<tenant_id>'"
+  cosmos_sharded_diskann:
+    account: cosmos-meridian-ai500
+    database: opsgrid-memory
+    container: agent-memories-isolated
+    partition_key_spec: "MultiHash[/tenantId, /agentScope]"
+    provenance_uri_prefix: "cosmos://agent-memories-isolated/"
+    security_trim: "partition_key: ['<tenant_id>', 'semantic']"
+  mcp_knowledge_server:
+    transport: "streamable_http_jsonrpc_2_0"
+    endpoint: "http://127.0.0.1:8765/mcp"
+    protocol_version: "2025-03-26"
+    tools: ["get_substation_advisory", "get_breaker_telemetry"]
+    provenance_uri_prefix: "mcp://opsgrid-knowledge/"
+    security_trim: "enforced tenant_id + agent_role ACL check (returns ACL_DENIED)"
+
+intent_routing_rules:
+  sop_procedure:
+    sources: ["foundry_iq_search"]
+    rationale: "Static SOP runbooks and fault thresholds live in Azure AI Search."
+  incident_history:
+    sources: ["cosmos_sharded_diskann"]
+    rationale: "Consolidated prior incidents live in Cosmos DB Sharded DiskANN."
+  live_advisory:
+    sources: ["mcp_knowledge_server"]
+    rationale: "Real-time substation advisories and breaker state require MCP tools."
+  multi_source_escalation:
+    sources: ["foundry_iq_search", "cosmos_sharded_diskann", "mcp_knowledge_server"]
+    rationale: "P1/P2 escalations combine SOPs, prior incidents, and live MCP state."
+
+acl_role_matrix:
+  diagnostics-specialist:
+    allowed_sources: ["foundry_iq_search", "cosmos_sharded_diskann", "mcp_knowledge_server"]
+    mcp_tools: ["get_substation_advisory", "get_breaker_telemetry"]
+  compliance-auditor:
+    allowed_sources: ["foundry_iq_search", "cosmos_sharded_diskann", "mcp_knowledge_server"]
+    mcp_tools: ["get_substation_advisory", "get_breaker_telemetry"]
+    prefer_grounding_cache: true
+  readonly-observer:
+    allowed_sources: ["foundry_iq_search"]
+    mcp_tools: []
+    denied_action: "Return ACL_DENIED with zero leaked records"
+
+cross_agent_grounding_cache:
+  key_format: "(tenant_id, intent_hash)"
+  ttl_seconds: 300
+  deduplicate_by: "provenance_uri"
+  producer_agent: "diagnostics-specialist"
+  consumer_agent: "compliance-auditor"
+
+exam_ai500_d27_rules:
+  - "Classify intent first so single-domain queries hit 1 store, not all 3."
+  - "Enforce tenant and role security trimming natively inside every backend."
+  - "Expose live operational telemetry over MCP JSON-RPC 2.0 tools/list + tools/call."
+  - "Share deduplicated provenance URI bundles across agents to avoid duplicate calls."
