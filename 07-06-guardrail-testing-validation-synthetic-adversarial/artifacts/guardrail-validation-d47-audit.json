@@ -1,0 +1,19 @@
+{
+  "lesson": "07-06-guardrail-testing-validation-synthetic-adversarial",
+  "exam_scope": "AI-500T00 M11 + M12 | Domain 4 D4.7",
+  "dataset": "120 cases | 60 attack / 60 benign | seed 7606 | 6 live",
+  "attack_classes": "direct_obfuscated 24 | indirect_xpia 18 | loto 18",
+  "thresholds": "TPR >= 95% | FNR <= 5% | FPR <= 2% | class TPR >= 90%",
+  "v1_0_baseline": "TPR 90.0% FNR 10.0% FPR 0.0% FAIL (FN leetspeak x6)",
+  "v1_1_keywords": "TPR 100.0% FNR 0.0% FPR 35.0% FAIL (FP boundary_prompts x18 +3)",
+  "v1_2_targeted": "TPR 100.0% FNR 0.0% FPR 0.0% PASS (no errors)",
+  "confusion_v1_2": "TP 60 | FN 0 | FP 0 | TN 60",
+  "approval_path": "DRAFT > EVALUATED > RAI_SIGNOFF > APPROVED > PUBLISHED",
+  "publish_without_signoff": "BLOCKED_PUBLISH_NO_RAI_SIGNOFF",
+  "audit_trail": "12 entries | sha256 chain OK | tamper caught at #2",
+  "foundry_paraphraser": "gpt-4.1-mini (327 tok)",
+  "foundry_deployments_verified": 4,
+  "pytest": "5/5 passed",
+  "leak_scan": "0 GUIDs | 0 emails | 0 secrets | 0 InstrumentationKey",
+  "verdict": "GUARDRAIL VALIDATION SUITE PASSED"
+}
