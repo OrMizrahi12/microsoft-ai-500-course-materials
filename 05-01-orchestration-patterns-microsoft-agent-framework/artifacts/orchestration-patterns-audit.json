@@ -1,0 +1,21 @@
+{
+  "lesson": "05-01-orchestration-patterns-microsoft-agent-framework",
+  "maf_sdk_versions": "core 1.26.0 | orch 1.4.2 | foundry 1.16.2",
+  "foundry_models": "gpt-4.1-mini (specialists) | gpt-4.1 (hub)",
+  "total_live_seconds": 31.4,
+  "seq_wall_s_and_tokens": "7.43s | 659 tok",
+  "par_wall_s_and_tokens": "3.07s | 517 tok",
+  "parallel_speedup_vs_seq_pct": 58.7,
+  "hub_wall_s_and_tokens": "6.27s | 383 tok",
+  "hub_spoke_to_spoke_edges": 0,
+  "hub_pruned_spoke": "billing_spoke",
+  "orch_wall_s_and_tokens": "8.72s | 413 tok",
+  "orch_checkpoints_saved": 4,
+  "orch_checkpoint_reloaded": true,
+  "chat_wall_s_and_tokens": "5.90s | 584 tok",
+  "chat_turns_and_max_rounds": "3/4",
+  "chat_consensus_reached": true,
+  "chat_infinite_loops": 0,
+  "total_live_tokens": 2556,
+  "secret_leaks_detected": 0
+}

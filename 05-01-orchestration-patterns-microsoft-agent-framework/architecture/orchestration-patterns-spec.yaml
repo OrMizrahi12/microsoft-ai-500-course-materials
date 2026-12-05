@@ -1,0 +1,66 @@
+spec_version: "1.0"
+lesson: "05-01-orchestration-patterns-microsoft-agent-framework"
+exam_objectives: "AI-500T00 Module 2 | D2.12 Orchestration | D2.17 MAF"
+
+runtime_binding:
+  sdk: "agent-framework-core 1.26.0 | orchestrations 1.4.2 | foundry 1.16.2"
+  foundry_project: "aif-meridian-ai500 (eastus2, keyless Entra ID)"
+  models: "gpt-4.1-mini (specialists) | gpt-4.1 (hub & orchestrator)"
+  scenario: "Substation EAST-04 BRK-E04-12 SF6 4.18 bar (Stage 1 alarm)"
+
+topologies:
+  sequential:
+    maf_primitive: "SequentialBuilder"
+    control_flow: "Telemetry -> Diagnostics -> Compliance (fixed chain)"
+    determinism: "high"
+    latency_profile: "sum_of_all_hops"
+    token_cost: "cumulative_context_chain"
+    blast_radius: "linear_downstream_cascade"
+    checkpointing: "step_boundary_optional"
+    ideal_exam_scenario: "Ordered pipeline where step N needs step N-1"
+
+  parallel_concurrent:
+    maf_primitive: "ConcurrentBuilder + deterministic fan-in aggregator"
+    control_flow: "Fan-out 3 specialists concurrently -> single fan-in"
+    determinism: "high"
+    latency_profile: "max_branch_plus_fanin (lowest wall time)"
+    token_cost: "independent_isolated_branches"
+    blast_radius: "isolated_per_branch"
+    checkpointing: "fan_in_barrier"
+    ideal_exam_scenario: "Independent checks needing lowest wall latency"
+
+  hub_and_spoke:
+    maf_primitive: "WorkflowBuilder + add_multi_selection_edge_group"
+    control_flow: "HubRouter (gpt-4.1) -> targeted spokes -> HubSynth"
+    determinism: "medium_high"
+    latency_profile: "hub_route_plus_selected_spokes"
+    token_cost: "selective_pruning (irrelevant spokes skipped)"
+    blast_radius: "strict_zero_spoke_to_spoke_coupling"
+    checkpointing: "hub_dispatch_and_return"
+    ideal_exam_scenario: "Central routing with zero spoke-to-spoke links"
+
+  orchestrator_subagent:
+    maf_primitive: "WorkflowBuilder + FileCheckpointStorage"
+    control_flow: "Orchestrator decomposes -> 2 scoped subagents -> merge"
+    determinism: "medium"
+    latency_profile: "plan_plus_parallel_scoped_subagents"
+    token_cost: "minimal_scoped_subtask_briefs"
+    blast_radius: "strict_subagent_context_sandbox"
+    checkpointing: "durable_file_checkpoint_storage_verified"
+    ideal_exam_scenario: "Task decomposition with durable handoff state"
+
+  peer_to_peer_group_chat:
+    maf_primitive: "GroupChatBuilder + termination_condition + max_rounds"
+    control_flow: "Bounded roundtable: Engineer -> Safety -> Dispatch"
+    determinism: "low_bounded"
+    latency_profile: "multi_turn_roundtable"
+    token_cost: "highest_shared_transcript"
+    blast_radius: "bounded_by_max_rounds_loop_guard"
+    checkpointing: "per_round_conversation_state"
+    ideal_exam_scenario: "Collaborative critique bounded by max_rounds"
+
+exam_ai500_d212_rules:
+  - "Pick Sequential for ordered dependencies; Parallel for lowest latency."
+  - "Pick Hub-and-Spoke to route selectively with zero spoke-to-spoke links."
+  - "Pick Orchestrator-Subagent for scoped subtasks and durable checkpoints."
+  - "Always guard Peer Group Chat with termination_condition and max_rounds."
