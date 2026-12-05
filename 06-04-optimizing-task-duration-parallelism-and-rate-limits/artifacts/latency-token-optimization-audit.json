@@ -1,0 +1,18 @@
+{
+  "lesson": "06-04-optimizing-task-duration-parallelism-and-rate-limits",
+  "exam_objectives": "Domain 3 | D3.3 Task Duration & D3.8 Token Usage",
+  "foundry_project": "aif-meridian-ai500 / meridian-opsgrid-proj",
+  "models_routed": "gpt-4.1 (synthesis) + gpt-4.1-mini (branches)",
+  "auth_mode": "Keyless DefaultAzureCredential (Microsoft Entra ID)",
+  "live_deployments": 4,
+  "wall_time_benchmark": "Seq 9.79s -> Par+Router 5.01s (-48.8%)",
+  "token_and_cost_cut": "Tok 1474->730 (-50.5%) | Cost -81.2%",
+  "rate_limit_spillover": "P0 first | 429 (0.32s) -> gpt-4.1-mini | 0 P0 drop",
+  "tool_deduplication": "5 calls -> 1 executed (-80%)",
+  "loop_circuit_breaker": "Cycle 2 unchanged -> LOOP_ABORTED",
+  "token_budget_guard": "1850+600 > 2000 -> BUDGET_EXCEEDED (0 cloud tokens)",
+  "total_live_tokens": 2365,
+  "audit_leaks_found": 0,
+  "suite_runtime_sec": 20.24,
+  "verdict": "LATENCY AND TOKEN OPTIMIZATION PASSED"
+}

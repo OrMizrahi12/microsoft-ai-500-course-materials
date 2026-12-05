@@ -1,0 +1,52 @@
+# Meridian OpsGrid Performance & Token Optimization Contract
+# Exam AI-500: Domain 3 | D3.3 Task Duration & D3.8 Token Usage
+version: "1.0"
+lesson: "06-04-optimizing-task-duration-parallelism-and-rate-limits"
+
+runtime_binding:
+  foundry_project: "aif-meridian-ai500 / meridian-opsgrid-proj (eastus2)"
+  auth_mode: "Keyless DefaultAzureCredential (Microsoft Entra ID)"
+  frontier_model: "gpt-4.1 (baseline chain & final safety synthesis)"
+  fast_router_model: "gpt-4.1-mini (parallel branches & 429 spillover)"
+  audit_artifact: "artifacts/latency-token-optimization-audit.json"
+
+critical_path_parallelism_d33:
+  baseline_topology: "Sequential 4-stage gpt-4.1 chain (verbose output)"
+  optimized_topology: "Bounded asyncio.gather DAG (3 parallel + 1 synthesis)"
+  parallel_branches: ["telemetry_triage", "runbook_extract", "crew_readiness"]
+  synthesis_stage: "final_synthesis (gpt-4.1 after fan-in barrier)"
+  concurrency_cap: 3
+  target_wall_reduction_pct: ">= 45%"
+
+rate_limit_pacing_and_spillover_d33:
+  priority_queue: "P0 emergency preempts P2 routine batch tasks"
+  pacer: "Token-bucket RPM/TPM gate (rpm=60, tpm=80000)"
+  retry_policy: "Jittered Retry-After backoff on HTTP 429"
+  spillover_route: "primary gpt-4.1 -> spillover gpt-4.1-mini"
+  p0_drop_tolerance: 0
+
+model_router_policy_d33_d38:
+  modes: ["Balanced", "Cost", "Quality"]
+  active_mode: "Balanced"
+  session_affinity: true
+  routing_rules:
+    extraction_or_triage: "gpt-4.1-mini (low latency, 5x lower cost)"
+    safety_synthesis: "gpt-4.1 (complex multi-branch reasoning)"
+
+token_and_loop_controls_d38:
+  max_completion_tokens:
+    branch_turn: 55
+    synthesis_turn: 80
+  workflow_token_ceiling: 2000
+  loop_circuit_breaker: "max_repeats: 2 on unchanged call -> LOOP_ABORTED"
+  tool_deduplication: "In-turn ToolCallDeduplicator caches identical calls"
+
+privacy_and_audit:
+  max_audit_lines: 22
+  leak_guard: "Zero GUIDs, subscription IDs, emails, or secret keys"
+
+exam_ai500_d33_d38_rules:
+  - "Fan out independent branches with bounded asyncio.gather to cut latency."
+  - "Preempt P0 over P2 and pair jittered 429 Retry-After with spillover."
+  - "Route triage to gpt-4.1-mini via Model Router; save gpt-4.1 for synthesis."
+  - "Bound spend with token caps, ToolCallDeduplicator, and loop breakers."
