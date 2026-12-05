@@ -1,0 +1,21 @@
+{
+  "lesson": "04-02-mcp-servers-with-azure-functions-and-logic-apps",
+  "protocol_version": "2025-03-26",
+  "foundry_model": "gpt-4.1",
+  "functions_app": "func-meridian-mcp-ai500",
+  "functions_plan": "Flex Consumption FC1 (eastus2, Python 3.12)",
+  "functions_primitives": "2 tools | 1 resource | 1 prompt",
+  "functions_resource_uri": "opsgrid://substation/EAST-04/topology",
+  "functions_breaker_reading": "4.18 bar (SF6_LOW_STAGE1)",
+  "functions_advisory_id": "ADV-EAST-04-87A4FB",
+  "logic_app": "logic-meridian-mcp-ai500",
+  "logic_app_plan": "Workflow Standard WS1 (westus2)",
+  "logic_app_workflow": "create_itsm_dispatch_ticket",
+  "logic_app_ticket_id": "INC-EAST-04-8842",
+  "logic_app_status": "DISPATCHED",
+  "foundry_live_tool_calls": 3,
+  "unauth_functions_http": 401,
+  "unauth_logic_app_http": 401,
+  "secret_leaks_detected": 0,
+  "total_latency_ms": 50263
+}

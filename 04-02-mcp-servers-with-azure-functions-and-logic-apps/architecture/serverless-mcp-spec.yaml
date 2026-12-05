@@ -1,0 +1,56 @@
+spec_version: "1.0"
+lesson: "04-02-mcp-servers-with-azure-functions-and-logic-apps"
+exam_objective: "AI-500T00 Module 6 | D2.9 Serverless MCP Servers & Clients"
+
+protocol:
+  standard: "Model Context Protocol (MCP)"
+  version: "2025-03-26"
+  transport: "Streamable HTTP (JSON-RPC 2.0 over HTTPS)"
+  primitives:
+    tools:
+      control: "model-controlled actions"
+      exposed:
+        - "get_substation_breaker_state"
+        - "issue_grid_isolation_advisory"
+    resources:
+      control: "application-controlled read-only context"
+      exposed:
+        - "opsgrid://substation/EAST-04/topology"
+    prompts:
+      control: "operator-controlled reusable workflow templates"
+      exposed:
+        - "breaker_fault_triage_prompt"
+
+serverless_backends:
+  azure_functions_mcp:
+    app_name: "func-meridian-mcp-ai500"
+    hosting_plan: "Flex Consumption (FC1, eastus2, Linux Python 3.12)"
+    endpoint_path: "/api/mcp"
+    identity: "SystemAssigned Managed Identity (keyless host storage)"
+    extension_model: "Python v2 Streamable HTTP + MCP extension triggers"
+    when_to_choose:
+      - "Custom Python domain logic and strict payload validation"
+      - "Low-latency event compute scaling to zero between incidents"
+      - "Full control over MCP Tools, Resources, and Prompts"
+
+  azure_logic_apps_standard_mcp:
+    app_name: "logic-meridian-mcp-ai500"
+    hosting_plan: "Workflow Standard (WS1, westus2, Managed Identity)"
+    workflow_name: "create_itsm_dispatch_ticket"
+    saas_bridge: "ServiceNow / ERP / Teams enterprise connector boundary"
+    when_to_choose:
+      - "Connecting agents to 1,400+ enterprise SaaS connectors"
+      - "ServiceNow, SAP, ERP, and ITSM workflows with zero glue code"
+      - "Visual workflow governance, retries, and future HITL approvals"
+
+security_boundaries:
+  transport: "HTTPS-only (TLS 1.2 minimum); plaintext HTTP blocked"
+  fail_closed_probe: "Unauthenticated calls must return HTTP 401"
+  foundry_auth: "Keyless DefaultAzureCredential over Entra ID"
+  secret_hygiene: "Zero query keys, SAS tokens, or GUIDs in logs or audits"
+
+exam_ai500_d29_rules:
+  - "Choose Azure Functions MCP for custom code, event scale, and full Tools, Resources, and Prompts control."
+  - "Choose Logic Apps Standard MCP for 1,400+ enterprise SaaS connectors like ServiceNow and SAP without glue code."
+  - "Separate MCP primitives cleanly: Tools act, Resources supply URI-addressed context, Prompts standardize triage."
+  - "Enforce HTTPS-only, Managed Identity, and fail-closed 401 auth before federating behind APIM AI Gateway."

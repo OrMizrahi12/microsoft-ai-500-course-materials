@@ -1,0 +1,60 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "triggers": {
+      "When_a_HTTP_request_is_received": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "substation_id": { "type": "string" },
+              "breaker_id": { "type": "string" },
+              "severity": { "type": "string" },
+              "advisory_id": { "type": "string" },
+              "summary": { "type": "string" }
+            },
+            "required": ["substation_id", "breaker_id", "severity", "summary"]
+          }
+        }
+      }
+    },
+    "actions": {
+      "Build_ITSM_Dispatch_Ticket": {
+        "type": "Compose",
+        "inputs": {
+          "ticket_id": "@{concat('INC-', triggerBody()?['substation_id'], '-8842')}",
+          "itsm_system": "ServiceNow-Enterprise-ITSM",
+          "connector_pattern": "LogicApps-Standard-SaaS-Bridge",
+          "substation_id": "@{triggerBody()?['substation_id']}",
+          "breaker_id": "@{triggerBody()?['breaker_id']}",
+          "severity": "@{triggerBody()?['severity']}",
+          "advisory_id": "@{coalesce(triggerBody()?['advisory_id'], 'ADV-PENDING')}",
+          "summary": "@{triggerBody()?['summary']}",
+          "crew_notified": true,
+          "workflow_engine": "azure-logic-apps-standard",
+          "status": "DISPATCHED"
+        },
+        "runAfter": {}
+      },
+      "Return_ITSM_Confirmation": {
+        "type": "Response",
+        "kind": "Http",
+        "inputs": {
+          "statusCode": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "@outputs('Build_ITSM_Dispatch_Ticket')"
+        },
+        "runAfter": {
+          "Build_ITSM_Dispatch_Ticket": ["Succeeded"]
+        }
+      }
+    },
+    "outputs": {}
+  },
+  "kind": "Stateless"
+}
