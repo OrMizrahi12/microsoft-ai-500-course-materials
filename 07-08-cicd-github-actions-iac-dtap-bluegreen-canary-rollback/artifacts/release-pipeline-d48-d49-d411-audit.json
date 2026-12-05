@@ -1,0 +1,18 @@
+{
+ "lesson": "07-08 | AI-500T00 M9 | D4.8 D4.9 D4.11 release engineering",
+ "methodology": "DTAP promotion | canary in prod | blue/green fallback",
+ "identity": "OIDC 5 subjects | 0 client secrets",
+ "ci_gates": "unit > integration > regression > eval | fail fast",
+ "iac": "Bicep foundation + main + 3 modules | what-if before deploy",
+ "dtap": "dev > test > acceptance > prod | prod approval gate",
+ "release_run": "run 5 | success | r5a1 PROMOTED",
+ "canary_5": "err 0.0% | p95 103ms | n=30 | PASS",
+ "canary_25": "err 0.0% | p95 107ms | n=145 | PASS",
+ "canary_100": "err 0.0% | p95 113ms | n=400 | PASS",
+ "chaos_run": "run 7 | fault in the prod canary only",
+ "chaos_canary_5": "err 34.8% | p95 921ms | n=23 | FAIL",
+ "rollback": "stable 100% in 18.5s | canary deactivated",
+ "prod_now": "stable r5a1 100%",
+ "audit_leaks_found": 0,
+ "verdict": "RELEASE PIPELINE VERIFIED"
+}

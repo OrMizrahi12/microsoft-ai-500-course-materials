@@ -1,0 +1,191 @@
+# Meridian OpsGrid release pipeline (AI-500 D4.8, D4.9, D4.11).
+# Test pyramid gates > Bicep IaC > one image > DTAP promotion > prod canary.
+name: Deploy OpsGrid
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["artifacts/**", "docs/**"]
+  workflow_dispatch:
+    inputs:
+      chaos:
+        description: "Chaos drill: inject a fault into the prod canary only"
+        type: choice
+        options: [none, errors]
+        default: none
+
+permissions:
+  id-token: write  # OIDC token for azure/login: no client secret anywhere
+  contents: read
+
+concurrency:
+  group: deploy-opsgrid
+  cancel-in-progress: false
+
+env:
+  RG: rg-meridian-ai500
+  UV_SYNC: uv sync --frozen
+  AZURE_AI_PROJECT_ENDPOINT: ${{ vars.AZURE_AI_PROJECT_ENDPOINT }}
+  FOUNDRY_FLAGSHIP_MODEL: ${{ vars.FOUNDRY_FLAGSHIP_MODEL }}
+  FOUNDRY_FAST_MODEL: ${{ vars.FOUNDRY_FAST_MODEL }}
+  COSMOS_ENDPOINT: ${{ vars.COSMOS_ENDPOINT }}
+  COSMOS_DATABASE: ${{ vars.COSMOS_DATABASE }}
+  COSMOS_CONTAINER: ${{ vars.COSMOS_CONTAINER }}
+  AZURE_SEARCH_ENDPOINT: ${{ vars.AZURE_SEARCH_ENDPOINT }}
+  AZURE_SEARCH_INDEX: ${{ vars.AZURE_SEARCH_INDEX }}
+  MCP_FUNCTIONS_URL: ${{ vars.MCP_FUNCTIONS_URL }}
+  MCP_LOGICAPP_DISPATCH_URL: ${{ vars.MCP_LOGICAPP_DISPATCH_URL }}
+
+jobs:
+  unit:
+    name: "Tier 1 unit"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - run: $UV_SYNC
+      - run: uv run --no-sync pytest -m unit tests/unit
+
+  integration:
+    name: "Tier 2 integration"
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Read the MCP function key at runtime (masked, never stored)
+        run: |
+          key=$(az functionapp keys list -g "$RG" -n func-meridian-mcp-ai500 \
+            --query functionKeys.default -o tsv)
+          echo "::add-mask::$key"
+          echo "MCP_FUNCTIONS_KEY=$key" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - run: $UV_SYNC
+      - run: uv run --no-sync pytest -m integration tests/integration -rs
+
+  regression:
+    name: "Tier 3 regression"
+    needs: integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - run: $UV_SYNC
+      - run: uv run --no-sync pytest -m regression tests/regression
+
+  eval:
+    name: "Tier 4 eval + red-team gate"
+    needs: regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - run: $UV_SYNC
+      - run: uv run --no-sync pytest -m eval tests/evals
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: artifacts/test-pyramid-eval-report.json
+
+  infra:
+    name: "IaC foundation"
+    needs: unit
+    runs-on: ubuntu-latest
+    outputs:
+      registry: ${{ steps.deploy.outputs.registry }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - run: az bicep build -f infra/opsgrid-runtime/main.bicep --stdout > /dev/null
+      - run: az deployment group what-if -g "$RG"
+          -f infra/opsgrid-runtime/foundation.bicep --result-format ResourceIdOnly
+      - id: deploy
+        run: |
+          server=$(az deployment group create -g "$RG" -n opsgrid-foundation \
+            -f infra/opsgrid-runtime/foundation.bicep \
+            --query properties.outputs.registryServer.value -o tsv)
+          echo "registry=$server" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: "Build image once"
+    needs: [eval, infra]
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - id: push
+        env:
+          REGISTRY: ${{ needs.infra.outputs.registry }}
+        run: |
+          image="$REGISTRY/opsgrid-runtime:${GITHUB_SHA::7}-r$GITHUB_RUN_NUMBER"
+          az acr build -r "${REGISTRY%%.*}" -t "${image#*/}" runtime
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+  dev:
+    needs: build
+    uses: ./.github/workflows/opsgrid-stage.yml
+    with: {stage: dev, image: "${{ needs.build.outputs.image }}"}
+    secrets: inherit
+
+  test:
+    needs: [build, dev]
+    uses: ./.github/workflows/opsgrid-stage.yml
+    with: {stage: test, image: "${{ needs.build.outputs.image }}"}
+    secrets: inherit
+
+  acceptance:
+    needs: [build, test]
+    uses: ./.github/workflows/opsgrid-stage.yml
+    with: {stage: acceptance, image: "${{ needs.build.outputs.image }}"}
+    secrets: inherit
+
+  approve-prod:
+    name: "Prod approval gate"
+    needs: acceptance
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 src/opsgrid/release/approval_gate.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_APPROVER: ${{ github.repository_owner }}
+
+  prod:
+    needs: [build, approve-prod]
+    uses: ./.github/workflows/opsgrid-stage.yml
+    with:
+      stage: prod
+      image: "${{ needs.build.outputs.image }}"
+      chaos: "${{ inputs.chaos || 'none' }}"
+    secrets: inherit

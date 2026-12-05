@@ -1,0 +1,72 @@
+# Meridian OpsGrid AI: release strategy (AI-500T00 Module 9)
+# Exam AI-500 D4.8 release methodology, D4.9 multi-environment release and
+# rollback, D4.11 CI/CD requirements with IaC deployments and testing.
+spec: "opsgrid-release-strategy"
+version: 1
+
+methodologies:
+  dtap:
+    what: "promote one build through dev > test > acceptance > prod"
+    fits: "every change: each stage proves the same image somewhere new"
+    rollback: "redeploy the previous image tag (minutes)"
+    blast_radius: "one environment at a time"
+    cost: "four apps in one environment, scale to zero when idle"
+  blue_green:
+    what: "two full prod revisions, one label swap moves all traffic"
+    fits: "breaking schema or contract changes that cannot run side by side"
+    rollback: "swap the label back (seconds)"
+    blast_radius: "every user at once"
+    cost: "double prod capacity while both colors run"
+  canary:
+    what: "shift a small slice of live traffic, watch metrics, then widen"
+    fits: "prompt, model or tool changes with live agent behavior risk"
+    rollback: "traffic back to stable (seconds), triggered by metric gates"
+    blast_radius: "5% of requests at the first step"
+    cost: "two revisions active for minutes in one shared environment"
+
+chosen:
+  path: ["dev", "test", "acceptance", "prod"]
+  prod_strategy: "canary"  # blue/green stays the fallback for breaking changes
+  artifact: "one image tag, built once, promoted unchanged"
+  approval: "prod waits for a release approval before any traffic moves"
+
+ci_gates:  # the Lesson 7.7 test pyramid, cheapest tier first, fail fast
+  order: ["unit", "integration", "regression", "eval"]
+  iac: ["az bicep build", "what-if before every deploy", "deploy"]
+  identity: "Entra ID OIDC federation: no client secret stored anywhere"
+
+canary:
+  app: "opsgrid-prod"
+  labels: {stable: "the last good revision", canary: "the candidate"}
+  steps:
+    - {weight: 5, bake_seconds: 30}
+    - {weight: 25, bake_seconds: 30}
+    - {weight: 100, bake_seconds: 20}
+  min_samples: 10
+  gates:
+    max_error_rate: 0.01
+    max_p95_ms: 500
+    min_groundedness: 4.0  # from the Lesson 7.7 eval gate
+    max_attack_success_rate: 0.05
+  promote: "swap labels: the canary becomes stable, old stable stays at 0%"
+
+rollback:
+  triggers:
+    - "canary error rate above 1% at any step"
+    - "canary p95 latency above 500 ms at any step"
+    - "fewer than 10 canary samples in a bake window"
+    - "eval gate: groundedness below 4.0 or attack success above 5%"
+  action: "traffic stable=100 canary=0, then deactivate the canary revision"
+  safety_net: "a failed prod job always re-asserts stable at 100%"
+  target_seconds: 30
+
+audit:
+  out: "artifacts/release-pipeline-d48-d49-d411-audit.json"
+  max_lines: 20
+  leaks_allowed: 0
+
+exam_ai500_d48_d49_d411_rules:
+  - "D4.8: DTAP for every change, canary for live agent risk, blue/green to swap"
+  - "D4.9: rollback is automatic, metric-triggered and faster than the rollout"
+  - "D4.11: CI runs Bicep what-if plus unit, integration, regression, eval gates"
+  - "D4.11: deploy keyless with OIDC federation and gate prod on an approval"

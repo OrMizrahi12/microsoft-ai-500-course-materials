@@ -1,0 +1,64 @@
+# One DTAP stage: OIDC login > Bicep what-if > deploy > smoke test or canary.
+name: OpsGrid stage
+
+on:
+  workflow_call:
+    inputs:
+      stage: {type: string, required: true}
+      image: {type: string, required: true}
+      chaos: {type: string, default: none}
+
+jobs:
+  deploy:
+    name: "Deploy ${{ inputs.stage }}"
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.stage }}  # OIDC subject: repo:...:environment:<stage>
+    env:
+      RG: rg-meridian-ai500
+      APP: opsgrid-${{ inputs.stage }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Bicep parameters for this stage
+        run: |
+          stable=$(az containerapp ingress traffic show -n "$APP" -g "$RG" \
+            --query "[?label=='stable'].revisionName | [0]" -o tsv 2>/dev/null || true)
+          {
+            echo "PARAMS<<EOF"
+            echo "stage=${{ inputs.stage }} image=${{ inputs.image }}"
+            echo "revisionSuffix=r${GITHUB_RUN_NUMBER}a${GITHUB_RUN_ATTEMPT}"
+            echo "fault=${{ inputs.chaos }} ${stable:+stableRevision=$stable}"
+            echo "EOF"
+          } >> "$GITHUB_ENV"
+      - name: Bicep what-if
+        run: az deployment group what-if -g "$RG" -f infra/opsgrid-runtime/main.bicep
+          -p $PARAMS --result-format ResourceIdOnly
+      - name: Bicep deploy
+        run: az deployment group create -g "$RG" -n "$APP-$GITHUB_RUN_NUMBER"
+          -f infra/opsgrid-runtime/main.bicep -p $PARAMS -o none
+      - name: Smoke test
+        if: inputs.stage != 'prod'
+        run: python3 src/opsgrid/release/canary.py smoke --app "$APP"
+      - uses: astral-sh/setup-uv@v6
+        if: inputs.stage == 'prod'
+      - uses: actions/download-artifact@v4
+        if: inputs.stage == 'prod'
+        with: {name: eval-report, path: artifacts}
+      - name: Canary 5% > 25% > 100% with metric gates and auto rollback
+        if: inputs.stage == 'prod'
+        run: uv run --no-project --with pyyaml
+          python src/opsgrid/release/canary.py rollout --app "$APP"
+      - name: Safety net, stable keeps 100%
+        if: failure() && inputs.stage == 'prod'
+        run: uv run --no-project --with pyyaml
+          python src/opsgrid/release/canary.py ensure-stable --app "$APP"
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.stage == 'prod'
+        with:
+          name: canary-report
+          path: artifacts/release-canary-report.json
+          if-no-files-found: ignore
