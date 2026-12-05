@@ -1,0 +1,51 @@
+// Meridian OpsGrid FinOps Chargeback & Lifecycle KQL Pack (Exam AI-500 D3.9)
+// Target Sink: appi-aif-meridian-ai500-8510 + APIM opsgrid-finops metrics
+
+// 1) D3.9 Internal USD Chargeback by Department, Tenant, Workflow & AgentRole
+customMetrics
+| where timestamp > ago(24h)
+| where name in ("Prompt Tokens", "Completion Tokens", "Total Tokens")
+| extend TenantId = tostring(customDimensions["TenantId"])
+| extend Department = tostring(customDimensions["Department"])
+| extend Workflow = tostring(customDimensions["Workflow"])
+| extend AgentRole = tostring(customDimensions["AgentRole"])
+| extend Model = tostring(customDimensions["Model"])
+| summarize
+    promptTok = sumif(valueSum, name == "Prompt Tokens"),
+    compTok = sumif(valueSum, name == "Completion Tokens"),
+    totalTok = sumif(valueSum, name == "Total Tokens")
+    by Department, TenantId, Workflow, AgentRole, Model
+| extend inRate = iif(Model == "gpt-4.1-mini", 0.40, 2.00)
+| extend outRate = iif(Model == "gpt-4.1-mini", 1.60, 8.00)
+| extend chargebackUsd = round(
+    (promptTok * inRate + compTok * outRate) / 1000000.0, 6)
+| order by chargebackUsd desc
+
+// 2) D3.9 Per-Tenant HTTP 429 Quota Throttle & Spend Ceiling Alerts
+requests
+| where timestamp > ago(24h)
+| where toint(resultCode) == 429
+| extend TenantId = tostring(customDimensions["TenantId"])
+| extend Department = tostring(customDimensions["Department"])
+| extend AgentRole = tostring(customDimensions["AgentRole"])
+| summarize
+    throttled429Count = count(),
+    firstBlockUtc = min(timestamp),
+    lastBlockUtc = max(timestamp)
+    by TenantId, Department, AgentRole
+| extend quotaAlert = throttled429Count >= 1
+| order by throttled429Count desc
+
+// 3) Agent Lifecycle Legacy v1 Traffic Drain to 0% Before Retirement
+requests
+| where timestamp > ago(24h)
+| extend AgentVersion = tostring(customDimensions["AgentVersion"])
+| summarize
+    v1Calls = countif(AgentVersion == "v1"),
+    v2Calls = countif(AgentVersion == "v2"),
+    totalCalls = count()
+    by bin(timestamp, 15m)
+| extend v1SharePct = iif(
+    totalCalls == 0, 0.0, round(100.0 * v1Calls / totalCalls, 2))
+| extend readyForRetirement = v1SharePct == 0.0
+| order by timestamp desc

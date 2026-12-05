@@ -1,0 +1,20 @@
+{
+  "lesson": "06-07-cost-governance-quotas-allocations-and-chargebacks",
+  "exam_objectives": "AI-500 D3.9 (Cost Governance) + Agent Lifecycle",
+  "foundry_project": "aif-meridian-ai500 / meridian-opsgrid-proj",
+  "apim_ai_gateway": "apim-meridian-ai500 (East US 2, BasicV2)",
+  "live_deployments": 4,
+  "live_metered_depts": "GridOperations, ReliabilityEng, SafetyCompliance",
+  "live_tokens_and_usd": "194 tok | $0.000576 USD",
+  "chargeback_reconciliation": "100.00% reconciled (0 unallocated tokens)",
+  "missing_header_guard": "HTTP 403 MISSING_COST_HEADERS",
+  "quota_soft_warn": "84.0% -> HTTP 200 SOFT_WARN_80PCT",
+  "quota_hard_block": "106.0% -> HTTP 429 QUOTA_EXCEEDED (0 extra tok)",
+  "agent_lifecycle_flow": "ACTIVE -> DEPRECATED -> DRAINING -> RETIRED",
+  "drain_and_retire_gate": "100/0 -> 20/80 -> 0/100 (0 in-flight) -> HTTP 410",
+  "retired_controls": "rbac_revoked=true | archive_retained=true",
+  "apim_xml_and_kql": "token-limit 12k TPM + 4 dims | 3 KQL queries",
+  "audit_leaks_found": 0,
+  "runtime_seconds": 11.75,
+  "verdict": "COST GOVERNANCE AND LIFECYCLE SUITE PASSED"
+}

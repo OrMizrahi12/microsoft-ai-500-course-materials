@@ -1,0 +1,53 @@
+# Meridian OpsGrid Cost Governance & Agent Lifecycle Contract
+# Exam AI-500: Domain 3 | D3.9 Cost Governance + Agent Lifecycle
+version: "1.0"
+lesson: "06-07-cost-governance-quotas-allocations-and-chargebacks"
+
+runtime_binding:
+  foundry_project: "aif-meridian-ai500 / meridian-opsgrid-proj (eastus2)"
+  apim_gateway: "apim-meridian-ai500 (East US 2, BasicV2)"
+  auth_mode: "Keyless DefaultAzureCredential (Microsoft Entra ID)"
+  models_metered: "gpt-4.1 (flagship) + gpt-4.1-mini (fast specialist)"
+  apim_policy_xml: "infra/apim-token-quota-chargeback-policy.xml"
+  kql_pack: "monitoring/kql/opsgrid_chargeback_queries.kql"
+  chargeback_report: "artifacts/opsgrid-chargeback-report.json"
+  audit_artifact: "artifacts/cost-governance-audit.json"
+
+cost_allocation_dimensions_d39:
+  required_tags: ["tenant_id", "department", "workflow", "agent_role", "agent_version"]
+  apim_headers: ["X-Tenant-Id", "X-Department", "X-Workflow", "X-Agent-Role"]
+  metric_namespace: "opsgrid-finops"
+  reconciliation_target_pct: 100.0
+  model_pricing_usd_per_1m:
+    gpt-4.1: {input_usd: 2.00, output_usd: 8.00}
+    gpt-4.1-mini: {input_usd: 0.40, output_usd: 1.60}
+
+quota_and_spend_ceilings_d39:
+  tokens_per_minute: 12000
+  burst_rpm: 30
+  daily_spend_ceiling_usd: 2.50
+  soft_warn_pct: 80
+  hard_block_pct: 100
+  hard_block_status: 429
+  hard_block_code: "QUOTA_EXCEEDED"
+
+agent_lifecycle_governance:
+  legacy_agent: "opsgrid-triage-v1"
+  successor_agent: "opsgrid-triage-v2"
+  states: ["ACTIVE", "DEPRECATED", "DRAINING", "RETIRED"]
+  deprecation_headers: {Deprecation: "true", Sunset: "Sun, 31 Jan 2027 00:00:00 GMT"}
+  drain_schedule_v1_v2: ["100/0", "20/80", "0/100"]
+  retired_http_status: 410
+  retired_error_code: "GONE"
+  rbac_revoked: true
+  archive_retained: true
+
+privacy_and_audit:
+  max_audit_lines: 22
+  leak_guard: "Zero InstrumentationKey, GUIDs, emails, or secret tokens"
+
+exam_ai500_d39_rules:
+  - "Propagate tenant, department, workflow, and agent tags across APIM & AppInsights."
+  - "Enforce per-tenant TPM limits and emit token metrics for 100% USD chargebacks."
+  - "Alert at 80% spend ceiling and hard-block at 100% with HTTP 429 QUOTA_EXCEEDED."
+  - "Retire agents via Deprecation/Sunset, 0/100 drain, HTTP 410, and RBAC revoke."

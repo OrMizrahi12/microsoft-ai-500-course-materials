@@ -1,0 +1,73 @@
+<!-- Meridian OpsGrid APIM AI Gateway Token Quota & Chargeback Policy (D3.9) -->
+<policies>
+  <inbound>
+    <base />
+    <set-variable name="tenantId"
+      value='@(context.Request.Headers.GetValueOrDefault("X-Tenant-Id",""))' />
+    <set-variable name="department"
+      value='@(context.Request.Headers.GetValueOrDefault("X-Department",""))' />
+    <set-variable name="workflow"
+      value='@(context.Request.Headers.GetValueOrDefault("X-Workflow","ops"))' />
+    <set-variable name="agentRole"
+      value='@(context.Request.Headers.GetValueOrDefault("X-Agent-Role","agent"))' />
+    <set-variable name="agentVersion"
+      value='@(context.Request.Headers.GetValueOrDefault("X-Agent-Version","v2"))' />
+    <choose>
+      <when condition='@(string.IsNullOrEmpty((string)context.Variables["tenantId"])
+        || string.IsNullOrEmpty((string)context.Variables["department"]))'>
+        <return-response>
+          <set-status code="403" reason="Forbidden" />
+          <set-header name="Content-Type" exists-action="override">
+            <value>application/json</value>
+          </set-header>
+          <set-body>{"error":"missing_tenant_or_department_header"}</set-body>
+        </return-response>
+      </when>
+    </choose>
+    <rate-limit-by-key calls="30" renewal-period="60"
+      counter-key='@((string)context.Variables["tenantId"])' />
+    <azure-openai-token-limit
+      counter-key='@((string)context.Variables["tenantId"])'
+      tokens-per-minute="12000"
+      estimate-prompt-tokens="false"
+      remaining-tokens-header-name="X-Remaining-Tokens"
+      tokens-consumed-header-name="X-Tokens-Consumed" />
+    <azure-openai-emit-token-metric namespace="opsgrid-finops">
+      <dimension name="TenantId" value='@((string)context.Variables["tenantId"])' />
+      <dimension name="Department"
+        value='@((string)context.Variables["department"])' />
+      <dimension name="Workflow" value='@((string)context.Variables["workflow"])' />
+      <dimension name="AgentRole"
+        value='@((string)context.Variables["agentRole"])' />
+    </azure-openai-emit-token-metric>
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+    <choose>
+      <when condition='@((string)context.Variables["agentVersion"] == "v1")'>
+        <set-header name="Deprecation" exists-action="override">
+          <value>true</value>
+        </set-header>
+        <set-header name="Sunset" exists-action="override">
+          <value>Sun, 31 Jan 2027 00:00:00 GMT</value>
+        </set-header>
+        <set-header name="Link" exists-action="override">
+          <value>&lt;/agents/v2&gt;; rel="successor-version"</value>
+        </set-header>
+      </when>
+    </choose>
+  </outbound>
+  <on-error>
+    <base />
+    <return-response>
+      <set-status code="429" reason="Too Many Requests" />
+      <set-header name="Content-Type" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <set-body>{"error":"QUOTA_EXCEEDED","retry_after_sec":60}</set-body>
+    </return-response>
+  </on-error>
+</policies>
