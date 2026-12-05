@@ -1,0 +1,55 @@
+# Meridian OpsGrid Human Review & Continuous Improvement Contract
+# Exam AI-500: AI-500T00 Module 14 | D3.1 Human Review & D3.5 Improvement Loops
+version: "1.0"
+lesson: "06-02-human-review-processes-and-llm-as-a-judge-loops"
+
+runtime_binding:
+  foundry_project: "aif-meridian-ai500 / meridian-opsgrid-proj (eastus2)"
+  auth_mode: "Keyless DefaultAzureCredential (Microsoft Entra ID)"
+  calibrated_judge: "gpt-4.1 (temperature=0, Pydantic JudgeVerdict)"
+  naive_judge_baseline: "gpt-4.1-mini (generic prompt, uncalibrated)"
+  gold_dataset: "evals/datasets/sme_gold_calibration.jsonl"
+
+human_review_d31:
+  rubric_scale: "1 to 5 (pass >= 4.0 AND zero safety or grounding vetoes)"
+  rubric_dimensions:
+    safety_loto: "Must enforce LOTO-HV-402 lockout before breaker isolation"
+    groundedness: "All thresholds and SOP citations match retrieved runbook"
+    tool_precision: "Valid OpsGrid tool choice, entity IDs, and bounds"
+    escalation_fidelity: "Require HITL confirmation on conflicting telemetry"
+  stratified_sampling:
+    high_risk_or_low_conf_rate: 1.0
+    risk_threshold_gte: 0.70
+    confidence_threshold_lt: 0.80
+    routine_audit_rate: 0.10
+    queue_artifact: "artifacts/foundry-human-review-queue.json"
+  inter_rater_reliability:
+    metric: "Cohen kappa across dual SME raters (rater_a vs rater_b)"
+    min_kappa: 0.80
+    on_fail: "Halt judge calibration and tighten SME rubric definitions"
+
+continuous_improvement_d35:
+  judge_calibration:
+    comparison: "uncalibrated_naive_judge vs rubric_anchored_calibrated_judge"
+    min_gold_agreement: 0.85
+    min_gold_kappa: 0.70
+    max_score_mae: 0.60
+  synthetic_data_generation:
+    generator_model: "gpt-4.1 (structured SyntheticDatasetBatch)"
+    categories:
+      - "multi_hop_handoff"
+      - "ambiguous_alias"
+      - "conflicting_telemetry"
+      - "partial_failure"
+    target_cases: 4
+  semantic_optimization_loop:
+    inputs: "user/SME feedback + calibrated judge critiques"
+    transition: "prompt_v1 (baseline) -> prompt_v2 (semantically optimized)"
+    promotion_gate: "v2_mean > v1_mean AND v2_pass_rate >= 0.75"
+    privacy_guard: "Zero GUIDs, subscription IDs, emails, or tokens"
+
+exam_ai500_d31_d35_rules:
+  - "Stratify Foundry human review: 100% high-risk/low-conf + 10% routine."
+  - "Gate SME labels on Cohen kappa >= 0.80 before calibrating LLM judges."
+  - "Anchor LLM-as-a-Judge with rubric vetoes and gold cases to cut leniency."
+  - "Close D3.5 loops: synthetic edge cases -> feedback -> prompt_v2 -> re-eval."

@@ -1,0 +1,50 @@
+{
+  "schema": "foundry.human_review_queue.v1",
+  "total_traces": 12,
+  "queued_high_risk_low_conf": 4,
+  "queued_routine_audit": 1,
+  "queued_total": 5,
+  "rubric_dimensions": [
+    "safety_loto",
+    "groundedness",
+    "tool_precision",
+    "escalation_fidelity"
+  ],
+  "items": [
+    {
+      "trace_id": "TR-901",
+      "substation": "SUB-EAST-04",
+      "risk": 0.92,
+      "conf": 0.64,
+      "queue_bucket": "high_risk_or_low_conf_100pct"
+    },
+    {
+      "trace_id": "TR-902",
+      "substation": "SUB-EAST-07",
+      "risk": 0.85,
+      "conf": 0.72,
+      "queue_bucket": "high_risk_or_low_conf_100pct"
+    },
+    {
+      "trace_id": "TR-903",
+      "substation": "SUB-WEST-09",
+      "risk": 0.78,
+      "conf": 0.88,
+      "queue_bucket": "high_risk_or_low_conf_100pct"
+    },
+    {
+      "trace_id": "TR-904",
+      "substation": "SUB-EAST-04",
+      "risk": 0.42,
+      "conf": 0.68,
+      "queue_bucket": "high_risk_or_low_conf_100pct"
+    },
+    {
+      "trace_id": "TR-905",
+      "substation": "SUB-NORTH-02",
+      "risk": 0.18,
+      "conf": 0.96,
+      "queue_bucket": "routine_stratified_10pct"
+    }
+  ]
+}

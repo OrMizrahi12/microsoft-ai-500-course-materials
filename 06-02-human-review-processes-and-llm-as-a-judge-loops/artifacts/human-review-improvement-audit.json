@@ -1,0 +1,20 @@
+{
+  "lesson": "06-02-human-review-processes-and-llm-as-a-judge-loops",
+  "exam_objective": "AI-500T00 M14 | D3.1 Human Review & D3.5 Loops",
+  "foundry_project": "aif-meridian-ai500 / meridian-opsgrid-proj",
+  "models_used": "gpt-4.1 (judge/synth/opt) + gpt-4.1-mini (worker/naive)",
+  "auth_mode": "Keyless DefaultAzureCredential (Microsoft Entra ID)",
+  "sme_review_queue": "5/12 (4 high-risk + 1 routine)",
+  "sme_irr_kappa": "1.00 (agree=100%, IRR_CALIBRATED)",
+  "naive_judge_alignment": "50% (k=0.00, mae=1.50)",
+  "calibrated_judge_align": "100% (k=1.00, mae=0.33)",
+  "judge_alignment_lift": "+50 pts",
+  "synthetic_edge_cases": "4 live D3.5 scenarios",
+  "prompt_v1_baseline": "3.50/5.0 (pass=50%)",
+  "prompt_v2_optimized": "5.00/5.0 (pass=100%)",
+  "semantic_opt_lift": "+1.50 pts (PROMOTED)",
+  "live_foundry_tokens": 13315,
+  "audit_leaks_found": 0,
+  "suite_runtime_sec": 20.57,
+  "verdict": "HUMAN REVIEW AND CONTINUOUS IMPROVEMENT PASSED"
+}
