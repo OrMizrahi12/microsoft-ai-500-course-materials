@@ -19,8 +19,10 @@
         </return-response>
       </when>
     </choose>
+    <!-- score-threshold is a distance: lower = stricter match. Start near 0.05;
+         values above 0.2 risk returning answers to different questions. -->
     <azure-openai-semantic-cache-lookup
-      score-threshold="0.92"
+      score-threshold="0.05"
       embeddings-backend-id="foundry-embeddings-backend"
       embeddings-backend-auth="system-assigned"
       ignore-system-messages="true"
