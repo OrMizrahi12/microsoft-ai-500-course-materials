@@ -1,0 +1,2348 @@
+{
+ "exam": "Microsoft Exam AI-500: Designing and Implementing Multi-Agent AI Solutions",
+ "simulation": "Simulation #2: Production Orchestration, A2A, Context Failures, Tracing & Zero Trust",
+ "skills_measured_as_of": "2026-07-16",
+ "note": "Original practice questions written for this course, in an exam style. They are not taken from any real exam, and Microsoft does not publish the real exam's question count or format. The 1000-point score in the simulator is a simple conversion of the raw score, not Microsoft's scaled scoring.",
+ "passing_score": 700,
+ "max_score": 1000,
+ "time_limit_minutes": 100,
+ "total_questions": 50,
+ "domain_weights": [
+  {
+   "domain": "D1",
+   "name": "Architect multi-agent solutions",
+   "weight": "15–20%",
+   "count": 10
+  },
+  {
+   "domain": "D2",
+   "name": "Develop multi-agent solutions in Azure",
+   "weight": "30–35%",
+   "count": 16
+  },
+  {
+   "domain": "D3",
+   "name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "weight": "20–25%",
+   "count": 12
+  },
+  {
+   "domain": "D4",
+   "name": "Secure, govern, and deploy multi-agent solutions",
+   "weight": "20–25%",
+   "count": 12
+  }
+ ],
+ "questions": [
+  {
+   "id": "Q01",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.12",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Corvane Robotics: an industrial robot maker is building ServiceForge, a multi-agent field-service platform on Microsoft Foundry. Requirements: (1) a defect-photo model Corvane fine-tuned from open weights on Hugging Face must run inside Corvane's network, and no customer data may leave it; (2) the warranty team's LangGraph investigation agent on AKS stays as it is, an investigation can take two days, and a warranty flag never rejects a claim on its own; (3) the parts agent orders parts for the signed-in technician, while the scheduling agent runs overnight with no user; (4) most defect photos are routine, but uncertain ones must get a closer look before a technician acts on them.",
+   "prompt": "Requirement 1 covers the defect-photo model. Where and how should ServiceForge host it?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "fine-tuned from open weights",
+    "inside Corvane's network"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Package it in a container on Azure Functions Flex Consumption with virtual network integration, so it scales to zero between jobs and only Corvane's own subnets can reach it."
+    },
+    {
+     "key": "B",
+     "text": "Call the public Hugging Face inference service with an access token stored in Azure Key Vault."
+    },
+    {
+     "key": "C",
+     "text": "Deploy it as a serverless API endpoint with pay-as-you-go billing, reached through the hub's private endpoint, so Corvane pays only for tokens and never manages GPU capacity, scaling, or patching."
+    },
+    {
+     "key": "D",
+     "text": "Deploy it to managed compute: a dedicated online endpoint on a GPU instance, with public network access disabled, a private endpoint, and Microsoft Entra token authentication."
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "Open and custom models, including Hugging Face weights Corvane fine-tuned itself, deploy to managed compute: a dedicated endpoint on VMs Corvane controls, so it can disable public access, reach it through a private endpoint, and require Entra tokens instead of keys.",
+   "distractor_eliminations": {
+    "A": "Functions instances have no GPU, and loading a large vision model on every cold start makes each job wait.",
+    "B": "A public third-party inference service sends customer photos outside Corvane's network, which requirement 1 forbids.",
+    "C": "Serverless API endpoints host a fixed set of catalog models billed per token; open and custom weights such as Corvane's own fine-tuned checkpoint deploy to managed compute."
+   },
+   "learn_topic": "Open-weight models on Foundry managed compute (D1.12; course L1.4, L5.5)",
+   "course_lessons": [
+    "L1.4",
+    "L5.5"
+   ]
+  },
+  {
+   "id": "Q02",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.5",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Corvane Robotics: an industrial robot maker is building ServiceForge, a multi-agent field-service platform on Microsoft Foundry. Requirements: (1) a defect-photo model Corvane fine-tuned from open weights on Hugging Face must run inside Corvane's network, and no customer data may leave it; (2) the warranty team's LangGraph investigation agent on AKS stays as it is, an investigation can take two days, and a warranty flag never rejects a claim on its own; (3) the parts agent orders parts for the signed-in technician, while the scheduling agent runs overnight with no user; (4) most defect photos are routine, but uncertain ones must get a closer look before a technician acts on them.",
+   "prompt": "The ServiceForge coordinator, built with Microsoft Agent Framework, must hand cases to the warranty team's LangGraph agent and get the verdict back. How should the two agents communicate?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "LangGraph agent",
+    "get the verdict back"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Rewrite the warranty graph in Microsoft Agent Framework so every agent runs in one process."
+    },
+    {
+     "key": "B",
+     "text": "Wrap the LangGraph graph as an MCP server tool, register it in the coordinator's tool list, and call it with tools/call, holding the HTTP request open until the investigation returns its verdict."
+    },
+    {
+     "key": "C",
+     "text": "Expose the LangGraph agent as an A2A server with an Agent Card; the coordinator sends a message that creates a task, registers a push notification webhook, and reads the result with tasks/get."
+    },
+    {
+     "key": "D",
+     "text": "Have both agents share one Cosmos DB work-order document: the coordinator writes a request field and polls the document every second until the warranty agent writes its verdict there."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "A2A is the protocol for delegating work to an independent agent built on another framework. A task tracks the long-running investigation, and push notifications tell the coordinator when its state changes, so nothing holds a connection open for two days.",
+   "distractor_eliminations": {
+    "A": "Requirement 2 says the LangGraph agent stays as it is; a rewrite adds cost and risk and is not needed for interoperability.",
+    "B": "An MCP tool call is a short request and response for a tool; a two-day investigation by an autonomous agent cannot sit behind one open HTTP request.",
+    "D": "One-second polling burns request units for two days and gives no task lifecycle, authentication contract, or cancellation."
+   },
+   "learn_topic": "Agent-to-agent protocol choice across frameworks: A2A tasks and push notifications (D1.5; course L1.4, L5.3, L5.4)",
+   "course_lessons": [
+    "L1.4",
+    "L5.3",
+    "L5.4"
+   ]
+  },
+  {
+   "id": "Q03",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.4",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Corvane Robotics: an industrial robot maker is building ServiceForge, a multi-agent field-service platform on Microsoft Foundry. Requirements: (1) a defect-photo model Corvane fine-tuned from open weights on Hugging Face must run inside Corvane's network, and no customer data may leave it; (2) the warranty team's LangGraph investigation agent on AKS stays as it is, an investigation can take two days, and a warranty flag never rejects a claim on its own; (3) the parts agent orders parts for the signed-in technician, while the scheduling agent runs overnight with no user; (4) most defect photos are routine, but uncertain ones must get a closer look before a technician acts on them.",
+   "prompt": "Requirement 3 describes two agents with different callers. Which identity and authentication design should you specify?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "two agents with different callers",
+    "Requirement 3"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "A separate Microsoft Entra agent identity for each agent: the parts agent uses on-behalf-of with the technician's token, and the scheduling agent uses its own identity with application permissions."
+    },
+    {
+     "key": "B",
+     "text": "On-behalf-of for both agents, with the scheduling agent reusing the last technician token it received during the day and refreshing it overnight as needed."
+    },
+    {
+     "key": "C",
+     "text": "Store each technician's refresh token so both agents can sign in as that technician at any time, day or night."
+    },
+    {
+     "key": "D",
+     "text": "One shared service principal for both agents, with a client secret in Azure Key Vault and every permission either agent might need, so both always authenticate the same way."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "Each agent gets its own identity so its actions are attributable and scoped. An agent working for a signed-in person delegates with on-behalf-of, and an agent with no user present acts as itself with only the application permissions it needs.",
+   "distractor_eliminations": {
+    "B": "There is no signed-in user overnight; reusing a stale token borrows someone else's permissions and breaks as soon as it expires.",
+    "C": "Signing in as the user with stored tokens is impersonation: broad, invisible in the audit trail, and a high-value secret to steal.",
+    "D": "A shared principal gives both agents every permission, hides which agent acted, and one leak exposes both."
+   },
+   "learn_topic": "Agent identity vs on-behalf-of vs impersonation per agent (D1.4; course L1.3, L7.1, L7.2)",
+   "course_lessons": [
+    "L1.3",
+    "L7.1",
+    "L7.2"
+   ]
+  },
+  {
+   "id": "Q04",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.3",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Corvane Robotics: an industrial robot maker is building ServiceForge, a multi-agent field-service platform on Microsoft Foundry. Requirements: (1) a defect-photo model Corvane fine-tuned from open weights on Hugging Face must run inside Corvane's network, and no customer data may leave it; (2) the warranty team's LangGraph investigation agent on AKS stays as it is, an investigation can take two days, and a warranty flag never rejects a claim on its own; (3) the parts agent orders parts for the signed-in technician, while the scheduling agent runs overnight with no user; (4) most defect photos are routine, but uncertain ones must get a closer look before a technician acts on them.",
+   "prompt": "ServiceForge has three agents: dispatch (assigns technicians), warranty (investigates claims), and parts (spends money; orders above $2,000 need a manager). Which autonomy assignment fits?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "three agents",
+    "orders above $2,000"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "No fixed tiers: each agent compares its own confidence score with a threshold at run time and asks a human only when the score is low, so autonomy adapts to every case automatically."
+    },
+    {
+     "key": "B",
+     "text": "Dispatch: bounded autonomous within scheduling rules. Warranty: advisory, it raises a flag and a person decides. Parts: autonomous under $2,000, human-in-the-loop above it."
+    },
+    {
+     "key": "C",
+     "text": "All three advisory, so a person clicks to confirm every assignment, flag, and parts order."
+    },
+    {
+     "key": "D",
+     "text": "All three agents fully autonomous inside their tool scopes, with every decision logged and a compliance team auditing a sample of the logged decisions each week."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Autonomy follows the risk of each agent's actions: routine scheduling can run on its own inside rules, a warranty flag must never reject a claim on its own, and spending above the limit waits for a manager.",
+   "distractor_eliminations": {
+    "A": "A model's self-reported confidence is not a control; autonomy levels must be fixed in the specification and reviewable.",
+    "C": "Making the low-risk dispatch work advisory wastes people's time without lowering any real risk.",
+    "D": "A weekly audit finds wrong rejections and large orders after the damage, breaking requirement 2 and the $2,000 rule."
+   },
+   "learn_topic": "Agent personas, scopes, and autonomy levels (D1.3; course L1.3)",
+   "course_lessons": [
+    "L1.3"
+   ]
+  },
+  {
+   "id": "Q05",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.2",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Corvane Robotics: an industrial robot maker is building ServiceForge, a multi-agent field-service platform on Microsoft Foundry. Requirements: (1) a defect-photo model Corvane fine-tuned from open weights on Hugging Face must run inside Corvane's network, and no customer data may leave it; (2) the warranty team's LangGraph investigation agent on AKS stays as it is, an investigation can take two days, and a warranty flag never rejects a claim on its own; (3) the parts agent orders parts for the signed-in technician, while the scheduling agent runs overnight with no user; (4) most defect photos are routine, but uncertain ones must get a closer look before a technician acts on them.",
+   "prompt": "How should ServiceForge's photo-assessment workflow meet requirement 4 without sending every photo to the most expensive path?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "requirement 4",
+    "most expensive path"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Run three different models on every photo and take a majority vote, so no single model's mistake can reach a technician, and log every disagreement between the models for the quality team to review."
+    },
+    {
+     "key": "B",
+     "text": "Run the fine-tuned model first; below a calibrated confidence threshold, escalate to a larger multimodal model, and if that is still unsure, to a human reviewer before the technician acts."
+    },
+    {
+     "key": "C",
+     "text": "Send every photo to the largest multimodal model available, since it is the most accurate, and skip the fine-tuned model entirely to keep the workflow simple."
+    },
+    {
+     "key": "D",
+     "text": "Ask the fine-tuned model to add the word 'uncertain' to its answer when it is unsure, and let each technician decide whether to act."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "A confidence-gated cascade sends the routine majority through the cheap specialized model, and only uncertain photos climb to a stronger model and then to a person, so the control loop matches effort to risk.",
+   "distractor_eliminations": {
+    "A": "Three models on every photo triples the cost for the routine cases, and a vote still has no human check for the hard ones.",
+    "C": "Routing every photo to the largest model pays the top price for the routine majority and ignores the model Corvane trained for this job.",
+    "D": "Self-described uncertainty in text is not calibrated, and nothing stops the technician from acting on an unchecked result."
+   },
+   "learn_topic": "Workflow control loops: confidence-gated escalation and human-in-the-loop (D1.2; course L1.3, L5.6)",
+   "course_lessons": [
+    "L1.3",
+    "L5.6"
+   ]
+  },
+  {
+   "id": "Q06",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.1",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A trip-planning coordinator must stay in charge of the conversation with the traveler. For visa questions it needs a specialist with its own instructions, tools, and model, and it must combine the specialist's answer with flight and hotel details in one reply. How should you compose the two agents?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "stay in charge of the conversation",
+    "combine the specialist's answer"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Hand the conversation off to the visa specialist whenever a visa question appears, and let the specialist keep talking with the traveler until the visa topic is closed, then hand it back."
+    },
+    {
+     "key": "B",
+     "text": "Expose the visa specialist to the coordinator as a function tool (agent as a tool), so the coordinator calls it, receives its answer, and writes the combined reply itself."
+    },
+    {
+     "key": "C",
+     "text": "Copy the specialist's instructions and visa tools into the coordinator's own prompt and tool list, and remove the separate visa agent so only one model runs per request."
+    },
+    {
+     "key": "D",
+     "text": "Run both agents in a group chat on every request, with a manager that picks the next speaker, so the visa specialist can add to every answer, including flight and hotel questions."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "An agent wrapped as a tool keeps its own instructions, tools, and model, yet the caller stays in control: the coordinator decides when to call it and composes the final answer. In Microsoft Agent Framework, as_tool() turns an agent into a function tool for another agent.",
+   "distractor_eliminations": {
+    "A": "A handoff transfers control of the conversation to the specialist, which breaks the rule that the coordinator stays in charge and writes one combined reply.",
+    "C": "Merging the prompts loses the specialist's own instructions and model, and grows one prompt and tool list with every new specialty.",
+    "D": "A group chat adds a manager and extra turns to every request, including the many that never touch visas."
+   },
+   "learn_topic": "Composing agents: agent as a tool versus handoff (D1.1; course L1.3, L5.2)",
+   "course_lessons": [
+    "L1.3",
+    "L5.2"
+   ]
+  },
+  {
+   "id": "Q07",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.7",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "A coordinator shares context with an internal specialist and with a partner's agent over A2A. The partner must receive only what its task needs, and the coordinator's internal memory must never be exposed. Which TWO designs fit?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "only what its task needs",
+    "never be exposed"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Expose internal memory to the partner through an MCP tool that runs with the coordinator's credentials and returns any record the partner asks for."
+    },
+    {
+     "key": "B",
+     "text": "Remove personal names from the coordinator's full context and send the rest of it to the partner with every task."
+    },
+    {
+     "key": "C",
+     "text": "Give the partner's agent read access to the shared memory container, filtered by a task ID field, so it can look up whatever context it needs."
+    },
+    {
+     "key": "D",
+     "text": "Define an outbound context contract for each partner skill, with an allow list of fields, and build every A2A message from that contract."
+    },
+    {
+     "key": "E",
+     "text": "Keep internal memory behind the coordinator: the partner receives task inputs and returns artifacts, and never gets a handle to the memory store."
+    }
+   ],
+   "correct_answers": [
+    "D",
+    "E"
+   ],
+   "why_correct": "Context sharing across a trust boundary should be explicit and minimal: a per-skill contract decides exactly which fields leave, and memory stays an internal tier that only the coordinator reads.",
+   "distractor_eliminations": {
+    "A": "A tool running with the coordinator's credentials hands the partner everything the coordinator can read.",
+    "B": "Stripping names still sends internal data the task never needed, and other identifiers remain.",
+    "C": "Direct read access exposes the whole store to the partner, and a task ID filter is the partner's own choice to respect."
+   },
+   "learn_topic": "Context sharing and memory boundaries between agents (D1.7; course L1.5, L5.3)",
+   "course_lessons": [
+    "L1.5",
+    "L5.3"
+   ]
+  },
+  {
+   "id": "Q08",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.8",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A phone-support agent must hold a natural spoken conversation, answer within about a second, and let callers interrupt it mid-sentence. Which model choice fits these task demands?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "natural spoken conversation",
+    "interrupt it mid-sentence"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Speech to text, then a reasoning model, then text to speech, called in sequence for every turn, with the reasoning model set to high effort for accuracy."
+    },
+    {
+     "key": "B",
+     "text": "An embedding model that matches each caller utterance to the closest prepared answer and plays its recording."
+    },
+    {
+     "key": "C",
+     "text": "A realtime speech model over a low-latency streaming connection (the Realtime API over WebRTC or WebSocket), with tools for lookups."
+    },
+    {
+     "key": "D",
+     "text": "A text model with a very large context window, so the whole call transcript always fits in every request."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "Realtime speech models take audio in and produce audio out over a streaming connection, which gives the low latency and interruption handling a spoken conversation needs.",
+   "distractor_eliminations": {
+    "A": "Three models in sequence add their latencies on every turn, and nothing in the chain handles a caller interrupting.",
+    "B": "Matching to prepared recordings cannot hold a natural conversation or handle new questions.",
+    "D": "A large window does not produce or understand speech, and latency is the constraint here."
+   },
+   "learn_topic": "Matching task demands to model families: realtime audio (D1.8; course L1.1, L1.3)",
+   "course_lessons": [
+    "L1.1",
+    "L1.3"
+   ]
+  },
+  {
+   "id": "Q09",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.9",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "Forty teams have built agents and MCP servers. Nobody can find what already exists, duplicates keep appearing, and security wants an inventory with owners and lifecycle status. Which integration component should you specify?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "Nobody can find what already exists",
+    "inventory with owners"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "A naming convention for agent and MCP server resources, so engineers can search for them in the Azure portal."
+    },
+    {
+     "key": "B",
+     "text": "A central registry in Azure API Center that catalogs the organization's MCP servers and agent APIs with owners, versions, and lifecycle stage, used for discovery and governance."
+    },
+    {
+     "key": "C",
+     "text": "A shared wiki page where each team lists its agents and MCP servers with an owner and status column, plus a reminder email every quarter asking owners to keep their entries up to date."
+    },
+    {
+     "key": "D",
+     "text": "One combined MCP server that merges every team's tools into a single endpoint, so there is only one place to look."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "A registry turns scattered endpoints into a governed catalog: teams discover and reuse what exists, and security sees every MCP server and agent API with its owner and stage.",
+   "distractor_eliminations": {
+    "A": "Naming conventions help searching but record no owners, versions, or lifecycle status.",
+    "C": "A hand-edited wiki goes stale and gives security no governed inventory or lifecycle data.",
+    "D": "Merging every tool into one server destroys ownership boundaries and creates one giant permission scope."
+   },
+   "learn_topic": "Integration components: registries for agents and MCP servers (D1.9; course L1.4, L4.3)",
+   "course_lessons": [
+    "L1.4",
+    "L4.3"
+   ]
+  },
+  {
+   "id": "Q10",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.15",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "Your repository has general Copilot instructions. You need extra rules that apply only when someone edits Python files under src/agents. Complete the path-specific instructions file.",
+   "code_snippet": "# .github/instructions/agents.instructions.md\n---\n<BLANK_1>: \"src/agents/**/*.py\"\n---\n- Every agent declares max turns and a token budget.\n- Tool inputs and outputs are Pydantic models.\n- No keys or endpoints in code; use DefaultAzureCredential.",
+   "constraint_keywords": [
+    "apply only",
+    "src/agents"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "globs"
+    },
+    {
+     "key": "B",
+     "text": "include"
+    },
+    {
+     "key": "C",
+     "text": "applyTo"
+    },
+    {
+     "key": "D",
+     "text": "paths"
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "Path-specific instruction files end in .instructions.md, live in .github/instructions, and start with front matter whose applyTo glob says which files they cover.",
+   "distractor_eliminations": {
+    "A": "globs is a front-matter key from another editor's rule files, not from Copilot instruction files.",
+    "B": "include is not a recognized key, so the rules would never be scoped to the agent files.",
+    "D": "paths is a GitHub Actions trigger filter, not an instructions key."
+   },
+   "learn_topic": "Developer environment and repository AI instructions (D1.15; course L1.2)",
+   "course_lessons": [
+    "L1.2"
+   ]
+  },
+  {
+   "id": "Q11",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.17",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "A LangGraph node must start one grading branch per photo, where the number of photos is known only at run time, and all grades must be merged into one list. Complete the routing function.",
+   "code_snippet": "class State(TypedDict):\n    photos: list[str]\n    grades: Annotated[list[dict], operator.add]\n\ndef fan_out(state: State):\n    return [<BLANK_1>(\"grade_photo\", {\"photo\": p})\n            for p in state[\"photos\"]]\n\nbuilder.add_conditional_edges(\"collect\", fan_out, [\"grade_photo\"])",
+   "constraint_keywords": [
+    "one grading branch per photo",
+    "known only at run time"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "interrupt"
+    },
+    {
+     "key": "B",
+     "text": "add_edge"
+    },
+    {
+     "key": "C",
+     "text": "Command"
+    },
+    {
+     "key": "D",
+     "text": "Send"
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "Returning a list of Send objects from a conditional edge starts one run of grade_photo per item, each with its own input, and the operator.add reducer merges every grade into the shared list.",
+   "distractor_eliminations": {
+    "A": "interrupt pauses the graph for human input; it does not start branches.",
+    "B": "add_edge is a builder method for static edges, not something a routing function returns.",
+    "C": "Command updates state and routes from inside a node; it does not create one branch per item with its own input."
+   },
+   "learn_topic": "Dynamic fan-out in LangGraph with Send and reducers (D2.17; course L5.4)",
+   "course_lessons": [
+    "L5.4"
+   ]
+  },
+  {
+   "id": "Q12",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.12",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "An underwriting peer review must end as soon as the three agents reach consensus, and must never run more than six rounds even if they never agree. Complete the Microsoft Agent Framework workflow.",
+   "code_snippet": "workflow = GroupChatBuilder(\n    participants=[underwriter, actuary, compliance],\n    selection_func=round_robin,\n    termination_condition=has_consensus,\n    <BLANK_1>=6,\n).build()",
+   "constraint_keywords": [
+    "reach consensus",
+    "never run more than six"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "max_rounds"
+    },
+    {
+     "key": "B",
+     "text": "max_iterations"
+    },
+    {
+     "key": "C",
+     "text": "timeout_seconds"
+    },
+    {
+     "key": "D",
+     "text": "recursion_limit"
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "In a group chat the termination condition ends the chat early on consensus, and max_rounds is the hard ceiling that stops a peer discussion that never converges.",
+   "distractor_eliminations": {
+    "B": "max_iterations is not a GroupChatBuilder argument.",
+    "C": "A time limit is not a round limit: fast agents could still run many rounds, and slow ones would be cut off mid-round.",
+    "D": "recursion_limit is a LangGraph run setting, not a GroupChatBuilder argument."
+   },
+   "learn_topic": "Peer-to-peer group chat orchestration in Agent Framework (D2.12; course L5.1)",
+   "course_lessons": [
+    "L5.1"
+   ]
+  },
+  {
+   "id": "Q13",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.17",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A LangGraph assistant with a persistent checkpointer sometimes shows one technician the draft another technician was writing. Every request is invoked with the config thread_id set to 'service-desk'. What should you change?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "shows one technician the draft",
+    "'service-desk'"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Use a unique thread ID per conversation, such as the user ID plus a conversation ID, because the checkpointer saves and resumes state per thread."
+    },
+    {
+     "key": "B",
+     "text": "Add the technician's name to the graph state, and instruct every node in its prompt to ignore any draft whose author field does not match the technician who sent the request."
+    },
+    {
+     "key": "C",
+     "text": "Clear the checkpoint after every step, so no draft remains for another technician to see."
+    },
+    {
+     "key": "D",
+     "text": "Switch to the in-memory checkpointer, which keeps each technician's state in the memory of the process that served them."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "A thread is LangGraph's unit of conversation state: one fixed thread ID means every user reads and writes the same checkpoint, so each conversation needs its own ID.",
+   "distractor_eliminations": {
+    "B": "A prompt asking nodes to ignore data is not isolation; the shared thread still mixes everyone's state.",
+    "C": "Clearing checkpoints after every step destroys resumability, the reason for having a checkpointer.",
+    "D": "The in-memory checkpointer still keys state by thread ID and also loses everything on restart."
+   },
+   "learn_topic": "LangGraph threads, checkpointers, and state isolation (D2.17; course L5.4)",
+   "course_lessons": [
+    "L5.4"
+   ]
+  },
+  {
+   "id": "Q14",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.18",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "An instruction-tuned open-weight model rambles because the role messages were joined into one plain string. Complete the call so the prompt uses the model's own role markers and ends where the assistant should start.",
+   "code_snippet": "tok = AutoTokenizer.from_pretrained(model_id)\nmodel = AutoModelForCausalLM.from_pretrained(model_id, device_map=\"auto\")\n\nmessages = [{\"role\": \"system\", \"content\": policy},\n            {\"role\": \"user\", \"content\": ticket_text}]\ninputs = tok.<BLANK_1>(messages, add_generation_prompt=True,\n                       return_dict=True, return_tensors=\"pt\").to(model.device)\nout = model.generate(**inputs, max_new_tokens=256)",
+   "constraint_keywords": [
+    "instruction-tuned",
+    "own role markers"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "batch_decode"
+    },
+    {
+     "key": "B",
+     "text": "encode"
+    },
+    {
+     "key": "C",
+     "text": "from_pretrained"
+    },
+    {
+     "key": "D",
+     "text": "apply_chat_template"
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "apply_chat_template formats the messages with the chat template stored with the model, and add_generation_prompt appends the assistant header so the model answers instead of continuing the user's text.",
+   "distractor_eliminations": {
+    "A": "batch_decode turns token IDs back into text, the opposite direction.",
+    "B": "encode tokenizes one plain string and knows nothing about roles or the model's template.",
+    "C": "from_pretrained loads a tokenizer or model; it does not format messages."
+   },
+   "learn_topic": "Hugging Face Transformers chat templates for open-weight agents (D2.18; course L5.5)",
+   "course_lessons": [
+    "L5.5"
+   ]
+  },
+  {
+   "id": "Q15",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.18",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "Eight agents call one open-weight model on managed compute. A small web app runs a Transformers pipeline per request, so requests queue while the GPU sits half idle. The agents expect an OpenAI-compatible chat route. What should you change?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "queue while the GPU sits half idle",
+    "OpenAI-compatible chat route"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Serve the model with vLLM or Text Generation Inference, which batch requests continuously, behind the managed online endpoint with an OpenAI-compatible chat route."
+    },
+    {
+     "key": "B",
+     "text": "Add a second web worker process on the same GPU that runs another pipeline copy, and put a round-robin load balancer in front so the two workers share the agents' requests."
+    },
+    {
+     "key": "C",
+     "text": "Move to CPU instances and scale out to twenty of them."
+    },
+    {
+     "key": "D",
+     "text": "Load a copy of the model inside each of the eight agent processes with device_map set to auto, so every agent gets its own model instance and never waits for the shared one."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "Serving engines batch many requests together on the GPU and manage the attention cache efficiently, which raises throughput and keeps the GPU busy, and they expose the OpenAI-style route the agents already speak.",
+   "distractor_eliminations": {
+    "B": "A second pipeline copy doubles memory use, and each worker still handles one request at a time.",
+    "C": "CPU generation for a large model is far slower per token than a GPU, whatever the instance count.",
+    "D": "Eight copies of the weights multiply memory use and cost, and agent processes rarely have a GPU at all."
+   },
+   "learn_topic": "Serving Hugging Face models for multi-agent workloads (D2.18; course L5.5)",
+   "course_lessons": [
+    "L5.5"
+   ]
+  },
+  {
+   "id": "Q16",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.16",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "A partner's Agent Card declares streaming: true. Your client must receive status updates and artifacts over one Server-Sent Events connection while the task runs. Complete the A2A request.",
+   "code_snippet": "payload = {\n    \"jsonrpc\": \"2.0\", \"id\": \"req-41\",\n    \"method\": \"<BLANK_1>\",\n    \"params\": {\"message\": {\"role\": \"user\", \"messageId\": \"m-41\",\n        \"parts\": [{\"kind\": \"text\", \"text\": \"Assess work order 7731\"}]}}\n}\nasync with client.stream(\"POST\", agent_url, json=payload,\n                         headers=auth_headers) as resp:\n    async for line in resp.aiter_lines():\n        handle_event(line)",
+   "constraint_keywords": [
+    "streaming: true",
+    "one Server-Sent Events connection"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "tools/call"
+    },
+    {
+     "key": "B",
+     "text": "tasks/get"
+    },
+    {
+     "key": "C",
+     "text": "message/send"
+    },
+    {
+     "key": "D",
+     "text": "message/stream"
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "message/stream sends the message and keeps one Server-Sent Events response open, delivering task status updates and artifact updates as the partner produces them.",
+   "distractor_eliminations": {
+    "A": "tools/call is an MCP method for invoking a tool, not an A2A method.",
+    "B": "tasks/get reads the state of an existing task by its ID; it does not send a message.",
+    "C": "message/send returns a single response; it does not stream events."
+   },
+   "learn_topic": "A2A streaming with message/stream (D2.16; course L5.3)",
+   "course_lessons": [
+    "L5.3"
+   ]
+  },
+  {
+   "id": "Q17",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.16",
+   "type": "order",
+   "case_study_brief": null,
+   "prompt": "A task you sent to a partner's A2A agent needs one extra detail from you before it can finish. Which sequence of task states and client actions is correct?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "needs one extra detail",
+    "task states"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "1. submitted → 2. working → 3. input-required: the client polls tasks/get until the task continues on its own → 4. completed"
+    },
+    {
+     "key": "B",
+     "text": "1. submitted → 2. working → 3. input-required: the client sends a message with the detail on the same task and context ID → 4. working, then completed with artifacts"
+    },
+    {
+     "key": "C",
+     "text": "1. working → 2. submitted → 3. completed → 4. input-required: the client sends the detail after the result"
+    },
+    {
+     "key": "D",
+     "text": "1. submitted → 2. input-required: the client cancels the task → 3. the client starts a new task with the detail → 4. completed"
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "In A2A, a task moves from submitted to working, pauses in input-required until the client replies on the same task, and then resumes to completed with its artifacts.",
+   "distractor_eliminations": {
+    "A": "An input-required task waits for the client's reply; polling never moves it forward.",
+    "C": "The states are out of order: a task is submitted before it works, and input comes before completion, not after.",
+    "D": "Cancelling and starting over throws away the partner's progress and duplicates its work."
+   },
+   "learn_topic": "A2A task lifecycle and multi-turn tasks (D2.16; course L5.3)",
+   "course_lessons": [
+    "L5.3"
+   ]
+  },
+  {
+   "id": "Q18",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.13",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "Firmware rollouts to a robot fleet need a site engineer's approval in Teams. An audit found two problems: an engineer approved a rollout they had requested themselves, and a rollout approved on Friday ran on Monday after the fleet inventory had changed. Which TWO changes fix these?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "approved a rollout they had requested",
+    "after the fleet inventory had changed"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Re-validate the target devices and versions when the rollout executes, and send it back for approval if anything changed after it was approved."
+    },
+    {
+     "key": "B",
+     "text": "Let the agent run each rollout the moment it is approved, skipping the execution queue, so the inventory cannot change in between."
+    },
+    {
+     "key": "C",
+     "text": "Enforce separation of duties in the workflow: the approver's identity must differ from the requester's, checked on the signed-in identities."
+    },
+    {
+     "key": "D",
+     "text": "Expire every approval after one hour, so stale approvals can never run, and ask the requester to resubmit through the same Teams card whenever the window passes."
+    },
+    {
+     "key": "E",
+     "text": "Add a line to the Teams card asking engineers not to approve their own requests, and log every approval for monthly review."
+    }
+   ],
+   "correct_answers": [
+    "A",
+    "C"
+   ],
+   "why_correct": "A human-in-the-loop gate needs a second, independent person, enforced by identity, and the action must still match what was approved at the moment it runs.",
+   "distractor_eliminations": {
+    "B": "Skipping the queue removes scheduling and still does not stop someone approving their own request.",
+    "D": "A one-hour window still lets inventory change in between, and it does nothing about self-approval.",
+    "E": "A request on the card is not a control, and a monthly review finds the self-approval long after it ran."
+   },
+   "learn_topic": "Human-in-the-loop approvals, overrides, and edge cases (D2.13; course L5.6)",
+   "course_lessons": [
+    "L5.6"
+   ]
+  },
+  {
+   "id": "Q19",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.15",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "A coordinator fans out to twelve specialists concurrently. When a user cancels or the coordinator times out, the specialists keep running and billing, and one slow specialist delays every answer. Which TWO controls fix this?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "keep running and billing",
+    "one slow specialist"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Run the specialists in a task group tied to the coordinator, so cancelling or timing out the coordinator cancels every child."
+    },
+    {
+     "key": "B",
+     "text": "Let each specialist decide for itself when to stop, based on how useful it thinks its work still is."
+    },
+    {
+     "key": "C",
+     "text": "Run the twelve specialists one after another, so only one can be running when a cancellation arrives."
+    },
+    {
+     "key": "D",
+     "text": "Raise every specialist's timeout to five minutes, so the slow specialist always finishes before the coordinator gives up and every answer includes all twelve results."
+    },
+    {
+     "key": "E",
+     "text": "Give each specialist a deadline, and let the fan-in continue with the results that arrived, marking missing specialists as unavailable in the answer."
+    }
+   ],
+   "correct_answers": [
+    "A",
+    "E"
+   ],
+   "why_correct": "Structured concurrency ties children to the parent's lifetime, so nothing runs or bills after a cancellation, and deadlines with partial fan-in keep one slow branch from setting the latency for everyone.",
+   "distractor_eliminations": {
+    "B": "A specialist cannot see that the user cancelled; only cancellation from the parent stops it reliably.",
+    "C": "Sequential runs make every answer as slow as the sum of all twelve.",
+    "D": "A longer timeout makes every answer wait for the slowest specialist."
+   },
+   "learn_topic": "Controlling concurrent execution, cancellation, and fan-in (D2.15; course L5.2)",
+   "course_lessons": [
+    "L5.2"
+   ]
+  },
+  {
+   "id": "Q20",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.7",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "Technicians ask compound questions such as: compare the torque spec for the R7 arm in the 2024 and 2025 manuals, and list the tools needed. A single hybrid query keeps missing parts of the answer. What should the knowledge layer use?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "compound questions",
+    "keeps missing parts"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Agentic retrieval in Azure AI Search, which plans focused subqueries from the question and chat history, runs them in parallel, and returns merged grounding data with references."
+    },
+    {
+     "key": "B",
+     "text": "Keyword-only search with the exact phrase of the question, since manuals use precise terms."
+    },
+    {
+     "key": "C",
+     "text": "The same hybrid query with top raised to 200 results and a larger semantic reranker window, so every part of the compound question is likely to be covered somewhere in the result set."
+    },
+    {
+     "key": "D",
+     "text": "A prompt asking technicians to split every question into separate simple questions before asking."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "Agentic retrieval breaks a complex question into subqueries, runs and reranks each, and combines the best results, so every part of a compound question gets its own targeted search.",
+   "distractor_eliminations": {
+    "B": "An exact-phrase keyword search misses paraphrases and still cannot cover three sub-questions at once.",
+    "C": "Two hundred results flood the context with noise, and one query still ranks for one blended intent.",
+    "D": "Pushing the decomposition onto users is a poor experience and does not fix the retrieval layer."
+   },
+   "learn_topic": "Knowledge integration with agentic retrieval (D2.7; course L3.3, L3.4)",
+   "course_lessons": [
+    "L3.3",
+    "L3.4"
+   ]
+  },
+  {
+   "id": "Q21",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.6",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "You must measure how much recall the HNSW vector index loses. For a labeled test set, you need the exact nearest neighbors as ground truth from the same index. Complete the Azure AI Search query.",
+   "code_snippet": "vq = VectorizedQuery(\n    vector=embed(question),\n    k_nearest_neighbors=10,\n    fields=\"contentVector\",\n    <BLANK_1>=True)\n\nexact = search_client.search(search_text=None,\n                             vector_queries=[vq], top=10)",
+   "constraint_keywords": [
+    "exact nearest neighbors",
+    "ground truth"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "weight"
+    },
+    {
+     "key": "B",
+     "text": "semantic_ranker"
+    },
+    {
+     "key": "C",
+     "text": "oversampling"
+    },
+    {
+     "key": "D",
+     "text": "exhaustive"
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "exhaustive=True runs an exhaustive k-nearest-neighbor search at query time even on an HNSW field, giving exact neighbors to compare against the approximate results.",
+   "distractor_eliminations": {
+    "A": "weight sets how much one vector query counts in a hybrid fusion; it does not change the algorithm.",
+    "B": "semantic_ranker is not a vector query argument, and reranking does not produce exact neighbors.",
+    "C": "oversampling widens the candidate set when rescoring compressed vectors; the search is still approximate."
+   },
+   "learn_topic": "Measuring retrieval precision in multi-agent RAG (D2.6; course L3.3)",
+   "course_lessons": [
+    "L3.3"
+   ]
+  },
+  {
+   "id": "Q22",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.4",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A troubleshooting session runs 300 turns over two days. Users refer back to details given hours earlier, such as a serial number. Carrying every turn exceeds the budget, and a rolling summary loses exact values. How should you manage context?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "refer back to details",
+    "loses exact values"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Carry all 300 turns and move to a model whose window fits them, enabling prompt caching on the repeated history to keep the cost down."
+    },
+    {
+     "key": "B",
+     "text": "Keep recent turns verbatim, index earlier turns in a session-scoped store with keyword and vector search, and retrieve the relevant turns when a request refers back."
+    },
+    {
+     "key": "C",
+     "text": "Keep only a rolling summary of everything older than the last ten turns, regenerated after every turn, and ask the model to preserve every number when it summarizes."
+    },
+    {
+     "key": "D",
+     "text": "Ask users to repeat any detail from earlier in the session whenever the agent needs it again."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Retrieval keeps the context small while exact earlier details stay reachable: keyword matching finds serial numbers and IDs, vector search finds paraphrased references.",
+   "distractor_eliminations": {
+    "A": "A window big enough for 300 turns makes every call slow and costly, and long contexts still lose details in the middle.",
+    "C": "Rolling summaries are where the exact values are lost, whatever the instruction says.",
+    "D": "Making users repeat themselves is a poor experience and still loses anything they forget."
+   },
+   "learn_topic": "Context retrieval and injection in long sessions (D2.4; course L2.5)",
+   "course_lessons": [
+    "L2.5"
+   ]
+  },
+  {
+   "id": "Q23",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.2",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "The same support agent runs in a voice channel, a web chat, and Microsoft Teams. Voice replies read tables aloud cell by cell, and Teams users get plain text where cards would help. How should the agent adapt?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "voice channel",
+    "cell by cell"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Let the model guess the channel from the user's wording and adjust its format to match."
+    },
+    {
+     "key": "B",
+     "text": "Use one format everywhere, Markdown with tables, since most channels can show it."
+    },
+    {
+     "key": "C",
+     "text": "Have each host pass the channel and its capabilities as runtime context, and select a channel-specific response profile (length, format, tables or cards) in the instructions."
+    },
+    {
+     "key": "D",
+     "text": "Build a separate agent with duplicated tools and memory for each channel, each with its own prompts, evaluation set, and release process."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "Context-aware behavior comes from facts the host knows for certain, injected at run time, so one agent can shape its output for each channel.",
+   "distractor_eliminations": {
+    "A": "Wording does not reveal the channel, so the model will guess wrong.",
+    "B": "One format is exactly what fails today: tables read aloud and no cards in Teams.",
+    "D": "Duplicated agents triple the maintenance and drift apart, when only the output profile differs."
+   },
+   "learn_topic": "Context-aware behavior from runtime context (D2.2; course L2.1, L2.2)",
+   "course_lessons": [
+    "L2.1",
+    "L2.2"
+   ]
+  },
+  {
+   "id": "Q24",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.1",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A letter-writing agent sometimes puts the customer name 'Dana Whitfield' and an order number from its few-shot examples into real customer letters. What is the best fix?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "from its few-shot examples",
+    "real customer letters"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Remove the instructions section and keep only the examples, so the model has a single, clear, consistent pattern to follow for every customer letter it writes."
+    },
+    {
+     "key": "B",
+     "text": "Add 'do not copy the examples' at the end of each user message, after the customer's request."
+    },
+    {
+     "key": "C",
+     "text": "Raise the temperature so the model copies the examples less literally."
+    },
+    {
+     "key": "D",
+     "text": "Mark the examples as illustrations in their own delimited section, use obvious placeholder values, vary them, and add an evaluation check that fails when example values appear."
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "Examples should teach the pattern, not supply data: clearly delimited, placeholder-valued, varied examples stop leakage, and an evaluation check proves it.",
+   "distractor_eliminations": {
+    "A": "Without instructions the model leans on the examples even more, making copying worse.",
+    "B": "A late instruction is weak, and nothing checks that copying actually stopped.",
+    "C": "More randomness changes wording at random and can still copy names, while hurting consistency."
+   },
+   "learn_topic": "Prompt engineering with few-shot examples (D2.1; course L2.2, L2.3)",
+   "course_lessons": [
+    "L2.2",
+    "L2.3"
+   ]
+  },
+  {
+   "id": "Q25",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.3",
+   "type": "order",
+   "case_study_brief": null,
+   "prompt": "You will use supervised fine-tuning in Microsoft Foundry to teach a model your incident-report format. In which order should the work happen?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "supervised fine-tuning",
+    "In which order"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "1. Save the training and validation JSONL files → 2. Deploy the fine-tuned model → 3. Create the fine-tuning job → 4. Monitor training and validation loss"
+    },
+    {
+     "key": "B",
+     "text": "1. Create the fine-tuning job on the base model → 2. Save the training and validation JSONL files → 3. Deploy the fine-tuned model → 4. Monitor training and validation loss"
+    },
+    {
+     "key": "C",
+     "text": "1. Save the training and validation sets as separate JSONL files, one conversation per line → 2. Create the fine-tuning job on a supported base model with both files → 3. Monitor training and validation loss, and compare the checkpoints → 4. Deploy the chosen model or checkpoint, and test it before it takes traffic"
+    },
+    {
+     "key": "D",
+     "text": "1. Deploy the base model → 2. Save one JSONL file that mixes training and validation examples → 3. Create the fine-tuning job → 4. Watch only the training loss"
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "Supervised fine-tuning starts with separate training and validation JSONL files. The job trains a supported base model, the training and validation metrics show whether it is learning or overfitting, and only then do you deploy the model or checkpoint you chose.",
+   "distractor_eliminations": {
+    "A": "There is no fine-tuned model to deploy until the job has run and you have checked its metrics.",
+    "B": "A job cannot start before its training and validation files exist, and the metrics should decide which model you deploy, not come after the deployment.",
+    "D": "Mixing the sets removes the separate validation signal, and training loss alone hides overfitting, which shows up as validation loss rising."
+   },
+   "learn_topic": "Fine-tuning workflow in Microsoft Foundry: data, job, metrics, deployment (D2.3; course L2.4)",
+   "course_lessons": [
+    "L2.4"
+   ]
+  },
+  {
+   "id": "Q26",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.8",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "The inventory team adds and retires tools on its MCP server every week. Your agent loads the server's tool list once at startup, so new tools stay invisible until a redeploy and retired tools fail when called. The server declares the listChanged capability. What should you change?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "once at startup",
+    "listChanged"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Copy the server's tool schemas into the agent's code at build time, and schedule a weekly redeploy right after the inventory team publishes its tool changes."
+    },
+    {
+     "key": "B",
+     "text": "Describe the current tools in the system prompt, and let the model send tools/call with any tool name it believes exists, treating unknown-tool errors as normal."
+    },
+    {
+     "key": "C",
+     "text": "Handle the server's tool-list-changed notification by calling tools/list again, and refresh the agent's tool set before its next turn."
+    },
+    {
+     "key": "D",
+     "text": "Restart the agent process every hour so it reloads the tool list, and retry any failed tool call three times before reporting the failure to the user."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "MCP supports dynamic tool use: a server that declares listChanged sends a notification when its tools change, and the client calls tools/list again, so the agent always works from the current tool set.",
+   "distractor_eliminations": {
+    "A": "Build-time copies go stale the moment the server changes, and weekly redeploys still leave a gap after every change.",
+    "B": "Guessed tool names produce failed calls and invented arguments; the model should only see the tools the server lists.",
+    "D": "Hourly restarts drop sessions and still miss changes between restarts, and retrying a retired tool only fails three times."
+   },
+   "learn_topic": "Dynamic tool use: MCP tool-list change notifications (D2.8; course L4.1, L4.2)",
+   "course_lessons": [
+    "L4.1",
+    "L4.2"
+   ]
+  },
+  {
+   "id": "Q27",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.4",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "Match each symptom to its context failure. (1) After 30 turns, the agent forgets a rule set in turn 1. (2) After three summarize-and-hand-off hops, 4.18 bar became about 4 bar. (3) A question about the 2023 policy wording retrieves the 2025 wording. (4) Two agents mean different accounts by 'the account'.",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "forgets a rule set in turn 1",
+    "about 4 bar"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "(1) summary drift  (2) sliding-window amnesia  (3) entity continuity breakdown  (4) vector-only recall"
+    },
+    {
+     "key": "B",
+     "text": "(1) entity continuity breakdown  (2) vector-only recall  (3) summary drift  (4) sliding-window amnesia"
+    },
+    {
+     "key": "C",
+     "text": "(1) sliding-window amnesia  (2) entity continuity breakdown  (3) vector-only recall  (4) summary drift"
+    },
+    {
+     "key": "D",
+     "text": "(1) sliding-window amnesia  (2) summary drift  (3) vector-only recall  (4) entity continuity breakdown"
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "Old turns falling out of the window cause amnesia, repeated prose summaries blur exact values, embeddings that look alike miss precise versions and dates, and unresolved references make agents disagree about which entity is meant.",
+   "distractor_eliminations": {
+    "A": "A forgotten first-turn rule is a window problem, not a summary problem, and an ambiguous reference is not a retrieval problem.",
+    "B": "Every pair is shifted: none of the four matches its symptom.",
+    "C": "Summary drift changes values across hops; it does not explain two agents meaning different accounts."
+   },
+   "learn_topic": "The four context-window failure modes (D3.4; course L6.3)",
+   "course_lessons": [
+    "L6.3"
+   ]
+  },
+  {
+   "id": "Q28",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.4",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A three-hop handoff chain re-summarizes the case in prose at each hop. By hop three, exact readings and IDs have changed. What fixes this failure?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "re-summarizes the case in prose",
+    "exact readings and IDs"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Shorten every summary to fifty words so there is less to change."
+    },
+    {
+     "key": "B",
+     "text": "Pass anchored structured state: exact values and IDs as typed fields copied unchanged at each hop, plus an immutable pointer to the source record; prose is only an extra."
+    },
+    {
+     "key": "C",
+     "text": "Use the largest available model for every summarization hop and lower its temperature to zero, so each re-summary is as precise and repeatable as the platform allows."
+    },
+    {
+     "key": "D",
+     "text": "Add an instruction at every hop to summarize carefully, keep all numbers and IDs exactly as written, and end each summary with a checklist of every value that was carried forward."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Summary drift comes from rewriting facts in prose at each hop; typed fields that are copied, never rewritten, plus a source pointer keep exact values intact however many hops follow.",
+   "distractor_eliminations": {
+    "A": "Shorter prose loses even more exact detail at each hop.",
+    "C": "Any prose rewrite can still change a value, whatever the model size or temperature.",
+    "D": "A careful instruction still rewrites the facts at every hop, so drift remains likely."
+   },
+   "learn_topic": "Diagnosing and fixing summary drift (D3.4; course L6.3)",
+   "course_lessons": [
+    "L6.3"
+   ]
+  },
+  {
+   "id": "Q29",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.4",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "You want automated checks that catch summary drift and vector-only recall in a multi-agent system before users notice. Which TWO checks should you add?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "summary drift",
+    "vector-only recall"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "The groundedness evaluator on every final answer, since an answer that is grounded in its retrieved context proves retrieval returned the right record."
+    },
+    {
+     "key": "B",
+     "text": "Model latency alerts per agent, since a context failure shows up as slower responses."
+    },
+    {
+     "key": "C",
+     "text": "A retrieval evaluation with exact-identifier queries (IDs, versions, dates) that measures whether the exact record appears in the top results."
+    },
+    {
+     "key": "D",
+     "text": "An exact-value retention check that compares typed facts (IDs, numbers, dates) after each handoff with the source record and alerts on any mismatch."
+    },
+    {
+     "key": "E",
+     "text": "A dashboard of average response length per agent, since drift makes answers longer."
+    }
+   ],
+   "correct_answers": [
+    "C",
+    "D"
+   ],
+   "why_correct": "Drift is visible only by comparing carried values with the source, and vector-only recall only by queries that need an exact match, so each failure gets a check built for it.",
+   "distractor_eliminations": {
+    "A": "An answer can be fully grounded in the wrong retrieved record, so groundedness alone cannot see recall failures.",
+    "B": "Context failures usually have normal latency; speed says nothing about which facts were kept.",
+    "E": "Response length has no reliable link to drift or recall."
+   },
+   "learn_topic": "Detecting context window failures (D3.4; course L6.3, L6.1)",
+   "course_lessons": [
+    "L6.3",
+    "L6.1"
+   ]
+  },
+  {
+   "id": "Q30",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.10",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "Foundry tracing views and your token-cost workbook read the OpenTelemetry generative AI semantic conventions. Complete the span attribute for the prompt token count.",
+   "code_snippet": "with tracer.start_as_current_span(\"chat ticket-triage\") as span:\n    resp = client.chat.completions.create(model=deployment,\n                                          messages=msgs)\n    span.set_attribute(\"gen_ai.operation.name\", \"chat\")\n    span.set_attribute(\"gen_ai.request.model\", deployment)\n    span.set_attribute(\"<BLANK_1>\", resp.usage.prompt_tokens)\n    span.set_attribute(\"gen_ai.usage.output_tokens\",\n                       resp.usage.completion_tokens)",
+   "constraint_keywords": [
+    "semantic conventions",
+    "prompt token count"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "gen_ai.usage.input_tokens"
+    },
+    {
+     "key": "B",
+     "text": "llm.token_count.prompt"
+    },
+    {
+     "key": "C",
+     "text": "http.request.body.size"
+    },
+    {
+     "key": "D",
+     "text": "gen_ai.usage.prompt_tokens"
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "The current OpenTelemetry generative AI conventions name prompt tokens gen_ai.usage.input_tokens, paired with gen_ai.usage.output_tokens, which is what tracing views and token queries expect.",
+   "distractor_eliminations": {
+    "B": "llm.token_count.prompt belongs to a different convention, so views built on the OpenTelemetry names would not find it.",
+    "C": "Request body size counts bytes on the wire, not model tokens.",
+    "D": "gen_ai.usage.prompt_tokens is the older name, deprecated and replaced by gen_ai.usage.input_tokens."
+   },
+   "learn_topic": "Tracing tokens with OpenTelemetry generative AI conventions (D3.10; course L6.5)",
+   "course_lessons": [
+    "L6.5"
+   ]
+  },
+  {
+   "id": "Q31",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.10",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "Every afternoon, traces stop appearing in Application Insights, and engineers cannot investigate evening incidents. The Log Analytics workspace reaches its daily cap around 15:00. Which TWO changes fix this without losing the traces you need?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "reaches its daily cap",
+    "traces you need"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Stop recording full prompt and completion content on spans in production, and keep only the attributes you query."
+    },
+    {
+     "key": "B",
+     "text": "Remove the daily cap entirely and record everything at full detail, so no trace is ever dropped."
+    },
+    {
+     "key": "C",
+     "text": "Sample high-volume successful traces, and set the daily cap above normal volume with an alert near it, so the cap is a safety net, not a daily cutoff."
+    },
+    {
+     "key": "D",
+     "text": "Log only failed requests at full detail and drop successful traces, since successful traces are never needed when engineers investigate an incident."
+    },
+    {
+     "key": "E",
+     "text": "Disable tracing for the three busiest agents, which produce most of the volume."
+    }
+   ],
+   "correct_answers": [
+    "A",
+    "C"
+   ],
+   "why_correct": "Once the daily cap is reached, ingestion stops for the rest of the day. Cutting bulky content and sampling routine traces keeps volume under the cap, and an alert near it warns before data is lost.",
+   "distractor_eliminations": {
+    "B": "No cap at all leaves ingestion cost unbounded; a runaway agent could produce a huge bill.",
+    "D": "Successful traces give the baseline for latency, cost, and before-and-after comparisons.",
+    "E": "The busiest agents are usually the ones you most need to investigate."
+   },
+   "learn_topic": "Tracing volume, sampling, and execution tracking (D3.10; course L6.5, L6.7)",
+   "course_lessons": [
+    "L6.5",
+    "L6.7"
+   ]
+  },
+  {
+   "id": "Q32",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.6",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A tool's final success rate is 99.9%, yet p95 latency has doubled and token cost is up 20%. Investigation shows most calls now succeed only on the second or third attempt. What should reliability monitoring add?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "final success rate is 99.9%",
+    "second or third attempt"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Raise the retry limit from three to five, so even more calls end in success."
+    },
+    {
+     "key": "B",
+     "text": "Add CPU and memory alerts to the tool's host, since resource pressure causes most retries."
+    },
+    {
+     "key": "C",
+     "text": "Record the attempt number and outcome on every tool span, and alert on first-attempt failure rate and retries per call, not only on final success."
+    },
+    {
+     "key": "D",
+     "text": "Keep alerting on the final tool success rate, but tighten the threshold from 99.5% to 99.95% and evaluate it every minute, so the alert fires as soon as success dips even slightly."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "Retries turn a failing dependency into slow, expensive success, so reliability monitoring must watch first-attempt health and retry volume to see the degradation before it becomes an outage.",
+   "distractor_eliminations": {
+    "A": "More retries add latency and cost and hide the degradation even better.",
+    "B": "Host metrics may look normal while a dependency behind the tool degrades.",
+    "D": "Final success hides the retries completely; any threshold on it stays green while users wait."
+   },
+   "learn_topic": "Monitoring reliability: tool health beyond final success (D3.6; course L6.6, L4.4)",
+   "course_lessons": [
+    "L6.6",
+    "L4.4"
+   ]
+  },
+  {
+   "id": "Q33",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.3",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A deep-research agent on a reasoning model takes 6 to 12 minutes per request, and requests fail when the gateway times out at 230 seconds. Quality must not drop. What should you change?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "6 to 12 minutes",
+    "Quality must not drop"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Lower the reasoning effort until each request finishes in under 230 seconds."
+    },
+    {
+     "key": "B",
+     "text": "Raise every timeout on the path (client, gateway, and load balancer) to 15 minutes, so the synchronous request can finish."
+    },
+    {
+     "key": "C",
+     "text": "Run the request in background mode with the Responses API, return the response ID at once, and poll or stream its status until it completes."
+    },
+    {
+     "key": "D",
+     "text": "Split the research into many small synchronous calls of under 230 seconds each, chained by the client, with each call re-sending all earlier results."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "Background mode runs a long reasoning task asynchronously: the caller gets an ID right away and checks back, so no connection has to stay open for minutes.",
+   "distractor_eliminations": {
+    "A": "Cutting reasoning effort to fit a timeout lowers quality, which the requirement forbids.",
+    "B": "Long synchronous requests tie up connections and still fail on any hop with a shorter limit.",
+    "D": "Chained calls re-send growing context every time and turn one task into a fragile client-side workflow."
+   },
+   "learn_topic": "Optimizing task duration for long-running agent work (D3.3; course L6.4)",
+   "course_lessons": [
+    "L6.4"
+   ]
+  },
+  {
+   "id": "Q34",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.8",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A planner on a reasoning model writes short visible answers, yet completion tokens are ten times the visible text and costs keep rising. Most steps are routine lookups. What should you do?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "ten times the visible text",
+    "routine lookups"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Raise the temperature so the model reaches an answer faster."
+    },
+    {
+     "key": "B",
+     "text": "Reasoning tokens are billed as output: use low reasoning effort for routine steps, cap max_completion_tokens, and route plain lookups to a non-reasoning model."
+    },
+    {
+     "key": "C",
+     "text": "Add an instruction to the planner's system prompt to think briefly, answer in at most three sentences, and skip any internal deliberation for questions that look like simple lookups."
+    },
+    {
+     "key": "D",
+     "text": "Lower max_tokens on every planner call to the length of a typical visible answer, so the model stops generating as soon as the visible text is complete and no extra output is billed."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Reasoning models spend reasoning tokens that never appear in the reply but count as output; effort controls how much they think, max_completion_tokens caps the total, and simple steps do not need a reasoning model.",
+   "distractor_eliminations": {
+    "A": "Reasoning models generally reject a temperature setting, and randomness does not reduce reasoning.",
+    "C": "A prompt request is not a budget; effort and token limits are.",
+    "D": "Reasoning models generally reject max_tokens; their limit is max_completion_tokens, which counts the reasoning too."
+   },
+   "learn_topic": "Optimizing token usage with reasoning models (D3.8; course L6.4)",
+   "course_lessons": [
+    "L6.4"
+   ]
+  },
+  {
+   "id": "Q35",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.2",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A support agent answers fluently and cites the right documents, yet it often misreads what the user actually wants and sometimes ignores rules in its system instructions. Which evaluators target these two problems?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "misreads what the user actually wants",
+    "ignores rules in its system instructions"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Fluency and coherence evaluators, which score how well each answer reads."
+    },
+    {
+     "key": "B",
+     "text": "Intent resolution and task adherence evaluators, run on the agent's conversations with its system instructions included."
+    },
+    {
+     "key": "C",
+     "text": "BLEU scores against a set of reference answers written by the support team."
+    },
+    {
+     "key": "D",
+     "text": "Groundedness and relevance evaluators, run on every answer together with the documents it cited, with a stricter passing threshold than the one the team uses today."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Intent resolution checks whether the agent understood what the user wanted, and task adherence checks whether its actions followed its assigned instructions and rules, which are exactly the two failures described.",
+   "distractor_eliminations": {
+    "A": "The answers are already fluent; reading quality is not the problem.",
+    "C": "Word overlap with reference answers cannot tell whether the intent or the rules were followed.",
+    "D": "The answers already cite the right documents; groundedness and relevance do not measure intent or rule-following."
+   },
+   "learn_topic": "Evaluating agents: intent resolution and task adherence (D3.2; course L6.1)",
+   "course_lessons": [
+    "L6.1"
+   ]
+  },
+  {
+   "id": "Q36",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.5",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "Only 2% of users ever click thumbs-down on a support assistant, so the improvement loop sees very little signal. Which TWO practices should the continuous-improvement loop add?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "Only 2% of users",
+    "very little signal"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Capture implicit signals linked to trace IDs, such as a user rephrasing the same question, abandoning the chat, or asking for a human."
+    },
+    {
+     "key": "B",
+     "text": "Show a feedback survey after every single answer until users respond, so explicit feedback reaches 50%."
+    },
+    {
+     "key": "C",
+     "text": "Let the LLM judge rewrite the system prompt each week and deploy it automatically whenever the judge's own score improves."
+    },
+    {
+     "key": "D",
+     "text": "Cluster the negative signals by meaning to find the largest failure themes, and prioritize fixes by how many users each theme affects."
+    },
+    {
+     "key": "E",
+     "text": "Fine-tune the model every night on all of that day's conversations that did not get a thumbs-down, treating silence as approval."
+    }
+   ],
+   "correct_answers": [
+    "A",
+    "D"
+   ],
+   "why_correct": "Behavior says more than buttons: rephrasing, abandonment, and escalation reveal failures users never rate, and grouping them by meaning shows which fixes help the most people.",
+   "distractor_eliminations": {
+    "B": "Constant surveys annoy users and produce low-quality, careless ratings.",
+    "C": "A judge grading its own rewrite has no independent check before production.",
+    "E": "Silence is not approval, and unreviewed training data teaches the model its own mistakes."
+   },
+   "learn_topic": "Continuous improvement with implicit and explicit feedback (D3.5; course L6.2)",
+   "course_lessons": [
+    "L6.2"
+   ]
+  },
+  {
+   "id": "Q37",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.7",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "The status page shows the service API as healthy while users in Asia cannot finish a request. The health endpoint returns 200 without checking any dependency. What should availability monitoring add?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "shows the service API as healthy",
+    "without checking any dependency"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Count HTTP 200 responses from the existing health endpoint per hour per region, and alert when the hourly count falls below the count for the same hour last week."
+    },
+    {
+     "key": "B",
+     "text": "A deep health endpoint that checks the model deployment, Cosmos DB, and search, probed by availability tests from several regions, with alerts on failed locations and a synthetic user journey."
+    },
+    {
+     "key": "C",
+     "text": "Lower the health check interval on the existing endpoint from five minutes to thirty seconds, and alert when three checks in a row fail, so outages are caught much faster."
+    },
+    {
+     "key": "D",
+     "text": "Add CPU, memory, and replica-count alerts on the API's container instances in every region, so any instance that becomes overloaded is flagged before users begin to notice slow or failed requests."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Availability must be measured the way users experience it: a check that exercises the dependencies, from the regions where users are, along a real journey.",
+   "distractor_eliminations": {
+    "A": "Counting 200s from an endpoint that always returns 200 measures nothing.",
+    "C": "Checking a shallow endpoint more often still checks nothing that matters.",
+    "D": "CPU usage can look normal while a dependency fails for one region."
+   },
+   "learn_topic": "Monitoring availability, performance, and SLA adherence (D3.7; course L6.6)",
+   "course_lessons": [
+    "L6.6"
+   ]
+  },
+  {
+   "id": "Q38",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.4",
+   "type": "order",
+   "case_study_brief": null,
+   "prompt": "An agent gave a wrong answer that looks like a context failure. Which diagnostic sequence is correct?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "looks like a context failure",
+    "diagnostic sequence"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "1. Pull the trace for the failing turn and read the exact prompt → 2. Compare what was in the window with what was dropped or retrieved → 3. Classify the mode → 4. Apply the fix and add a regression test"
+    },
+    {
+     "key": "B",
+     "text": "1. Switch to a larger model → 2. Pull the trace → 3. Classify → 4. Close the ticket"
+    },
+    {
+     "key": "C",
+     "text": "1. Classify the failure mode from the user's complaint → 2. Apply the matching fix to the prompt → 3. Pull the trace for the failing turn → 4. Compare the context window with the expected one"
+    },
+    {
+     "key": "D",
+     "text": "1. Rewrite the system prompt → 2. Raise the context limit → 3. Classify → 4. Pull the trace if it recurs"
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "Diagnosis starts from evidence: the exact prompt shows what the model actually saw, the comparison shows what went missing or changed, the mode follows from that, and the regression test keeps it fixed.",
+   "distractor_eliminations": {
+    "B": "Changing the model before reading the trace guesses at a cause and may hide it.",
+    "C": "Classifying from a complaint and fixing before looking at the trace skips the evidence entirely.",
+    "D": "Prompt and limit changes made blind can mask the real failure mode."
+   },
+   "learn_topic": "Diagnosing context window issues from traces (D3.4; course L6.3, L6.5)",
+   "course_lessons": [
+    "L6.3",
+    "L6.5"
+   ]
+  },
+  {
+   "id": "Q39",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.1",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A CI service principal must create and run agents and evaluations in one Foundry project. It must not change networking, manage deployments' capacity, or assign roles. Which role assignment fits?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "create and run agents",
+    "must not change networking"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Foundry Project Manager on the Foundry resource, so the principal can also manage the project and assign roles to other principals when needed."
+    },
+    {
+     "key": "B",
+     "text": "Foundry User (formerly Azure AI User), scoped to that Foundry project."
+    },
+    {
+     "key": "C",
+     "text": "Contributor on the resource group that holds the Foundry resource."
+    },
+    {
+     "key": "D",
+     "text": "Owner on the Foundry resource."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Foundry User is the least-privilege role for building and testing agents in a project, and scoping it to the one project keeps the principal out of everything else.",
+   "distractor_eliminations": {
+    "A": "Project Manager can also manage the project and assign the Foundry User role to others.",
+    "C": "Contributor is a broad management role: it can change networking and other resource settings across the group.",
+    "D": "Owner adds full management and the right to assign roles."
+   },
+   "learn_topic": "RBAC for Foundry projects (D4.1; course L7.1)",
+   "course_lessons": [
+    "L7.1"
+   ]
+  },
+  {
+   "id": "Q40",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.2",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "A partner's agent calls your parts API through Azure API Management with a key from its product subscription. The API keeps the default settings. Complete the request header.",
+   "code_snippet": "resp = httpx.post(\n    \"https://tools-gateway.azure-api.net/parts/v1/availability\",\n    headers={\"<BLANK_1>\": partner_subscription_key},\n    json={\"part_number\": \"RX-2210\", \"site\": \"north\"},\n    timeout=10)",
+   "constraint_keywords": [
+    "product subscription",
+    "default settings"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "api-key"
+    },
+    {
+     "key": "B",
+     "text": "Ocp-Apim-Subscription-Key"
+    },
+    {
+     "key": "C",
+     "text": "Authorization"
+    },
+    {
+     "key": "D",
+     "text": "x-functions-key"
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "API Management reads the subscription key from the Ocp-Apim-Subscription-Key header, or from the subscription-key query parameter when the header is missing. Both are default names that each API can change.",
+   "distractor_eliminations": {
+    "A": "api-key is the header for Azure OpenAI key authentication, not for API Management subscriptions.",
+    "C": "Authorization carries an OAuth 2.0 bearer token; a raw subscription key placed there is not checked as a subscription.",
+    "D": "x-functions-key sends an Azure Functions access key straight to a function app, not a gateway subscription key."
+   },
+   "learn_topic": "API keys at the gateway: API Management subscription keys (D4.2; course L7.2, L4.3)",
+   "course_lessons": [
+    "L7.2",
+    "L4.3"
+   ]
+  },
+  {
+   "id": "Q41",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.1",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Aerovale Airlines: an airline is building CrewDesk, a multi-agent assistant for crew schedulers on Microsoft Foundry and Azure Container Apps. Requirements: (1) no service may be reachable from the internet, and agent tools may call out only to approved destinations; (2) agents act for the signed-in scheduler, who must never see another crew base's records; (3) every release passes an adversarial safety scan and moves through dev, test, acceptance and production; (4) scheduler conversations span many turns, and a bad release must be reversible in minutes.",
+   "prompt": "Private endpoints with public network access disabled already keep CrewDesk's Foundry, Cosmos DB, and search services off the internet. What else does requirement 1 need?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "already keep",
+    "What else"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "The Foundry managed virtual network in allow-only-approved-outbound mode, with outbound rules for each approved destination."
+    },
+    {
+     "key": "B",
+     "text": "Nothing more: private endpoints already block outbound traffic from agent tools as well as inbound traffic."
+    },
+    {
+     "key": "C",
+     "text": "The managed virtual network in allow-internet-outbound mode, with a network security group that blocks a list of known malicious addresses and domains."
+    },
+    {
+     "key": "D",
+     "text": "A web application firewall in front of the agents' public endpoint, with rules that inspect every inbound request."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "Requirement 1 has an inbound half and an outbound half. Private endpoints cover inbound, and the allow-only-approved-outbound mode blocks every outbound destination that has no explicit rule.",
+   "distractor_eliminations": {
+    "B": "Private endpoints control how clients reach a service; they do not restrict where the agents' tools can call out.",
+    "C": "Internet outbound mode lets tools reach any destination; a block list cannot express 'approved destinations only'.",
+    "D": "A web application firewall filters inbound requests and does nothing about outbound calls."
+   },
+   "learn_topic": "Network boundaries for agents: managed network outbound rules (D4.1; course L7.1)",
+   "course_lessons": [
+    "L7.1"
+   ]
+  },
+  {
+   "id": "Q42",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.1",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Aerovale Airlines: an airline is building CrewDesk, a multi-agent assistant for crew schedulers on Microsoft Foundry and Azure Container Apps. Requirements: (1) no service may be reachable from the internet, and agent tools may call out only to approved destinations; (2) agents act for the signed-in scheduler, who must never see another crew base's records; (3) every release passes an adversarial safety scan and moves through dev, test, acceptance and production; (4) scheduler conversations span many turns, and a bad release must be reversible in minutes.",
+   "prompt": "A scheduler is moved from base A to base B at 10:00. At 10:20 the agent, still holding that scheduler's delegated token, returns base A crew records. Which control meets requirement 2?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "moved from base A to base B",
+    "requirement 2"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Wait for the token to expire, since a delegated token is valid by design until its expiry time."
+    },
+    {
+     "key": "B",
+     "text": "Tell the agent in its instructions to re-check the scheduler's base before answering, and to refuse when the base in the request looks different."
+    },
+    {
+     "key": "C",
+     "text": "Shorten access tokens to the minimum lifetime the platform allows, and force the agent to request a fresh delegated token from Microsoft Entra ID for every single call it makes."
+    },
+    {
+     "key": "D",
+     "text": "Authorize every data request against the scheduler's current base assignment, looked up at request time, rather than trusting base claims cached in the token."
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "Zero Trust means verifying explicitly on every request: checking current assignments at the data API removes access the moment it changes, whatever an older token says.",
+   "distractor_eliminations": {
+    "A": "Waiting for expiry is exactly how the scheduler saw base A records at 10:20.",
+    "B": "The model cannot enforce access; authorization belongs in the data service.",
+    "C": "A shorter lifetime narrows the window but still leaves one, and a fresh token can still carry the old claims."
+   },
+   "learn_topic": "Access control policies and per-request authorization (D4.1; course L7.1, L7.2)",
+   "course_lessons": [
+    "L7.1",
+    "L7.2"
+   ]
+  },
+  {
+   "id": "Q43",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.4",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Aerovale Airlines: an airline is building CrewDesk, a multi-agent assistant for crew schedulers on Microsoft Foundry and Azure Container Apps. Requirements: (1) no service may be reachable from the internet, and agent tools may call out only to approved destinations; (2) agents act for the signed-in scheduler, who must never see another crew base's records; (3) every release passes an adversarial safety scan and moves through dev, test, acceptance and production; (4) scheduler conversations span many turns, and a bad release must be reversible in minutes.",
+   "prompt": "CrewDesk's first adversarial scan for requirement 3 targeted the model deployment and passed, yet a later test made the agent call a tool it must never use. How should the scan be set up?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "targeted the model deployment",
+    "call a tool it must never use"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Point the AI Red Teaming Agent at a callback that sends each attack through the deployed agent in test, with its prompts, tools, and guardrails, including agentic risk categories."
+    },
+    {
+     "key": "B",
+     "text": "Replace the automated scan with a yearly manual penetration test of the agent."
+    },
+    {
+     "key": "C",
+     "text": "Rely on the deployment's content filters, which block harmful output at run time."
+    },
+    {
+     "key": "D",
+     "text": "Keep scanning the model deployment, but enable every attack strategy, raise the number of attack objectives per risk category, and run the scan twice as often."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "The risk lives in the whole agent: prompts, tools, and guardrails. Scanning through the agent itself, with agentic risk categories such as prohibited actions, measures what an attacker can actually make it do.",
+   "distractor_eliminations": {
+    "B": "A yearly test cannot gate releases that ship far more often.",
+    "C": "Content filters judge text; they do not stop the agent from calling a forbidden tool.",
+    "D": "The model alone has no tools, so no number of attacks on it can reveal a forbidden tool call."
+   },
+   "learn_topic": "Shift-left red teaming of the deployed agent (D4.4; course L7.4)",
+   "course_lessons": [
+    "L7.4"
+   ]
+  },
+  {
+   "id": "Q44",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.8",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Aerovale Airlines: an airline is building CrewDesk, a multi-agent assistant for crew schedulers on Microsoft Foundry and Azure Container Apps. Requirements: (1) no service may be reachable from the internet, and agent tools may call out only to approved destinations; (2) agents act for the signed-in scheduler, who must never see another crew base's records; (3) every release passes an adversarial safety scan and moves through dev, test, acceptance and production; (4) scheduler conversations span many turns, and a bad release must be reversible in minutes.",
+   "prompt": "A defect shows schedulers a wrong duty-time limit, and the fix must reach production today. Under requirement 3, how should the fix be released?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "must reach production today",
+    "requirement 3"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Apply the fix directly in production through the portal, since the defect is urgent, then back-port the same change into dev, test, and acceptance during the next regular release."
+    },
+    {
+     "key": "B",
+     "text": "Wait for the next scheduled release window, so the fix follows the normal timeline with full bake times at every stage, and ask schedulers to double-check duty limits until then."
+    },
+    {
+     "key": "C",
+     "text": "Use the emergency protocol agreed in advance: the same pipeline and stages, with faster approval by named approvers, accelerated tests, shorter bake times, and the adversarial scan still run."
+    },
+    {
+     "key": "D",
+     "text": "Send the fix through all four stages, but skip the adversarial safety scan this one time, because the change only touches how a duty-time limit is shown to schedulers."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "Safe deployment practice plans for hotfixes: an emergency protocol speeds up approval, testing, and bake time, but the change still flows through the same pipeline and its gates, and who may approve the acceleration is defined in advance.",
+   "distractor_eliminations": {
+    "A": "A manual change in production skips every gate, and the earlier stages drift from production until someone back-ports it.",
+    "B": "Leaving a known safety defect live for days ignores the risk; an emergency path exists to ship urgent fixes safely.",
+    "D": "Requirement 3 says every release passes the scan; an emergency can speed the gates up, but they still run."
+   },
+   "learn_topic": "Emergency hotfix path through DTAP (D4.8; course L7.8)",
+   "course_lessons": [
+    "L7.8"
+   ]
+  },
+  {
+   "id": "Q45",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.9",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Aerovale Airlines: an airline is building CrewDesk, a multi-agent assistant for crew schedulers on Microsoft Foundry and Azure Container Apps. Requirements: (1) no service may be reachable from the internet, and agent tools may call out only to approved destinations; (2) agents act for the signed-in scheduler, who must never see another crew base's records; (3) every release passes an adversarial safety scan and moves through dev, test, acceptance and production; (4) scheduler conversations span many turns, and a bad release must be reversible in minutes.",
+   "prompt": "Which rollout strategy meets requirement 4?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "rollout strategy",
+    "requirement 4"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "An in-place update of the single running revision."
+    },
+    {
+     "key": "B",
+     "text": "A canary to a small share of conversations, assigned by conversation ID so every turn stays on one version, with gates and automatic return to the stable label."
+    },
+    {
+     "key": "C",
+     "text": "A complete deployment of the new release during the night maintenance window, with a database and configuration backup taken first so the previous state can be restored if needed."
+    },
+    {
+     "key": "D",
+     "text": "A canary that sends a random 10% of requests to the new revision, chosen independently for each request, with error-rate gates and an automatic shift back to the stable revision."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Assigning by conversation keeps each multi-turn conversation on one version, and a gated canary limits the impact while letting traffic return to the stable label in minutes.",
+   "distractor_eliminations": {
+    "A": "An in-place update leaves no stable revision to send traffic back to.",
+    "C": "Restoring from backup takes hours, not minutes, and every user is affected until then.",
+    "D": "Per-request splitting bounces a conversation between versions with different prompts and state."
+   },
+   "learn_topic": "Multi-environment rollout and rollback (D4.9; course L7.8)",
+   "course_lessons": [
+    "L7.8"
+   ]
+  },
+  {
+   "id": "Q46",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.3",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "An agent must sign webhook payloads for partners. Security requires that the private signing key never leaves Azure Key Vault and never appears in the agent's memory. Which TWO steps meet this?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "never leaves Azure Key Vault",
+    "never appears in the agent's memory"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Create a certificate in Key Vault, and grant Key Vault Certificate User so the agent can download the PFX and sign each payload locally."
+    },
+    {
+     "key": "B",
+     "text": "Grant Key Vault Contributor so the agent can manage the key whenever it needs to."
+    },
+    {
+     "key": "C",
+     "text": "Create the signing key as a Key Vault key (RSA or EC), and have the agent call the vault's sign operation on the payload digest."
+    },
+    {
+     "key": "D",
+     "text": "Store the private key PEM as a Key Vault secret, and grant Key Vault Secrets User so the agent can load it and sign in process."
+    },
+    {
+     "key": "E",
+     "text": "Grant the agent's managed identity the Key Vault Crypto User role on that key only."
+    }
+   ],
+   "correct_answers": [
+    "C",
+    "E"
+   ],
+   "why_correct": "With a Key Vault key, signing happens inside the vault and only the signature comes back, and Crypto User on that single key is the least-privilege role for performing that operation.",
+   "distractor_eliminations": {
+    "A": "Downloading the PFX exports the private key out of the vault.",
+    "B": "Contributor manages the vault itself and grants no data access to keys; it is also far broader than needed.",
+    "D": "Reading a PEM secret puts the private key in the agent's memory."
+   },
+   "learn_topic": "Keys, cryptographic operations, and Key Vault RBAC (D4.3; course L7.3)",
+   "course_lessons": [
+    "L7.3"
+   ]
+  },
+  {
+   "id": "Q47",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.5",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A crew-rules agent answers from retrieved union agreements, and it must never state a duty-time limit that its sources do not support. Which guardrail fits this rule at the right intervention point?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "sources do not support",
+    "intervention point"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "An input-stage prompt-attack shield that scans every scheduler question and every retrieved agreement for jailbreak and injection attempts before the model is called, and blocks the request whenever an attack is detected."
+    },
+    {
+     "key": "B",
+     "text": "A blocklist that contains every number from 1 to 24, applied to all completions."
+    },
+    {
+     "key": "C",
+     "text": "An output-stage groundedness check that compares each answer with the retrieved source documents and blocks or corrects ungrounded statements before the scheduler sees them."
+    },
+    {
+     "key": "D",
+     "text": "A system prompt rule telling the model to use only its sources and to say so when it is unsure."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "Unsupported claims appear in the output, so the guard belongs at the output stage: groundedness detection compares the answer with its sources and can block or correct what they do not support.",
+   "distractor_eliminations": {
+    "A": "An input shield stops attacks in the question; the risk here is an unsupported statement in the answer.",
+    "B": "Blocking every number blocks the correct limits too and still lets unsupported wording through.",
+    "D": "An instruction lowers the risk but enforces nothing, and no check confirms the answer matches the sources."
+   },
+   "learn_topic": "Multi-intervention guardrails: output-stage groundedness (D4.5; course L7.5)",
+   "course_lessons": [
+    "L7.5"
+   ]
+  },
+  {
+   "id": "Q48",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.10",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "You are adding tests for a new A2A integration with a partner's agent that another company owns and changes on its own schedule. Which TWO testing practices should the strategy include?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "another company owns",
+    "changes on its own schedule"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Contract tests against the partner's Agent Card and message schemas that fail the build when a new partner version breaks the fields you use."
+    },
+    {
+     "key": "B",
+     "text": "A manual test of the happy path by a tester before each quarterly release."
+    },
+    {
+     "key": "C",
+     "text": "Fault-injection tests in which a partner stub times out, fails tasks, or returns malformed artifacts, checking that your workflow escalates or degrades as designed."
+    },
+    {
+     "key": "D",
+     "text": "Only end-to-end tests against the partner's production agent, run before each release, so the tests always reflect exactly what users will see."
+    },
+    {
+     "key": "E",
+     "text": "No tests for the partner path, since the partner is responsible for its own agent."
+    }
+   ],
+   "correct_answers": [
+    "A",
+    "C"
+   ],
+   "why_correct": "Contract tests catch partner changes that break you as soon as they appear, and fault injection proves your own failure handling, the part of the integration you own.",
+   "distractor_eliminations": {
+    "B": "A quarterly manual check misses changes the partner makes in between and never tests failures.",
+    "D": "Production-only tests depend on the partner's availability, can trigger real side effects, and miss failure paths.",
+    "E": "Your workflow's handling of partner failures is your responsibility, and untested paths fail in production."
+   },
+   "learn_topic": "Integration and contract testing for multi-agent systems (D4.10; course L7.7)",
+   "course_lessons": [
+    "L7.7"
+   ]
+  },
+  {
+   "id": "Q49",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.11",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "Resources deployed by the pipeline must not be changed or deleted by hand, while the pipeline's own identity can still update them. Complete the deployment stack command.",
+   "code_snippet": "az stack group create \\\n  --name crewdesk-infra \\\n  --resource-group rg-crewdesk-prod \\\n  --template-file infra/main.bicep \\\n  --action-on-unmanage detachAll \\\n  --deny-settings-mode <BLANK_1> \\\n  --deny-settings-excluded-principals $PIPELINE_PRINCIPAL_ID",
+   "constraint_keywords": [
+    "changed or deleted by hand",
+    "pipeline's own identity"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "readOnly"
+    },
+    {
+     "key": "B",
+     "text": "none"
+    },
+    {
+     "key": "C",
+     "text": "denyDelete"
+    },
+    {
+     "key": "D",
+     "text": "denyWriteAndDelete"
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "denyWriteAndDelete puts a deny assignment on the stack's resources that blocks both updates and deletes, and the excluded principal lets the pipeline keep managing them.",
+   "distractor_eliminations": {
+    "A": "readOnly is not a deny settings mode; the values are none, denyDelete, and denyWriteAndDelete.",
+    "B": "none applies no deny assignment, so anyone with access can change or delete the resources.",
+    "C": "denyDelete blocks deletion but still allows manual changes, so drift remains possible."
+   },
+   "learn_topic": "CI/CD for infrastructure as code with deployment stacks (D4.11; course L7.8)",
+   "course_lessons": [
+    "L7.8"
+   ]
+  },
+  {
+   "id": "Q50",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.8",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "The new revision is labeled green and has passed its tests on the green label's URL. Switch all production traffic from blue to green so you can switch back the same way. Complete the command.",
+   "code_snippet": "az containerapp ingress traffic set \\\n  --name crewdesk-api \\\n  --resource-group rg-crewdesk-prod \\\n  <BLANK_1> blue=0 green=100",
+   "constraint_keywords": [
+    "labeled green",
+    "switch back the same way"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "--min-replicas"
+    },
+    {
+     "key": "B",
+     "text": "--label-weight"
+    },
+    {
+     "key": "C",
+     "text": "--revision-weight"
+    },
+    {
+     "key": "D",
+     "text": "--traffic-weight"
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "--label-weight sets traffic by revision label, so blue=0 green=100 moves all traffic to green, and blue=100 green=0 switches it back.",
+   "distractor_eliminations": {
+    "A": "--min-replicas sets scaling, not traffic routing.",
+    "C": "--revision-weight expects revision names, and blue and green here are labels.",
+    "D": "--traffic-weight is not a parameter of this command."
+   },
+   "learn_topic": "Blue/green release with revision labels (D4.8; course L7.8)",
+   "course_lessons": [
+    "L7.8"
+   ]
+  }
+ ]
+}
