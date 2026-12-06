@@ -1,0 +1,2376 @@
+{
+ "exam": "Microsoft Exam AI-500: Designing and Implementing Multi-Agent AI Solutions",
+ "simulation": "Simulation #3: Evaluation, Observability, Cost Governance & Incident Replay",
+ "skills_measured_as_of": "2026-07-16",
+ "note": "Original practice questions written for this course, in an exam style. They are not taken from any real exam, and Microsoft does not publish the real exam's question count or format. The 1000-point score in the simulator is a simple conversion of the raw score, not Microsoft's scaled scoring.",
+ "passing_score": 700,
+ "max_score": 1000,
+ "time_limit_minutes": 100,
+ "total_questions": 50,
+ "domain_weights": [
+  {
+   "domain": "D1",
+   "name": "Architect multi-agent solutions",
+   "weight": "15–20%",
+   "count": 10
+  },
+  {
+   "domain": "D2",
+   "name": "Develop multi-agent solutions in Azure",
+   "weight": "30–35%",
+   "count": 16
+  },
+  {
+   "domain": "D3",
+   "name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "weight": "20–25%",
+   "count": 12
+  },
+  {
+   "domain": "D4",
+   "name": "Secure, govern, and deploy multi-agent solutions",
+   "weight": "20–25%",
+   "count": 12
+  }
+ ],
+ "questions": [
+  {
+   "id": "Q01",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.8",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Tidewater Mutual: an insurer is building ClaimForge on Foundry with intake, coverage, fraud, and payout agents. Requirements: (1) triage p95 of 6 seconds at most at 40,000 claims a day, with 5x Monday peaks; (2) each request uses the cheapest model that keeps quality; (3) low trace ingestion cost, yet every failed or slow claim keeps its full trace; (4) no model or prompt change ships without evaluation evidence, and drift is caught within 1 hour.",
+   "prompt": "ClaimForge's triage prompts range from one-line address changes to multi-page storm claims. Per requirement (2), each request should use the cheapest model that keeps quality, through one endpoint. What should you deploy?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "one-line address changes",
+    "cheapest model that keeps quality",
+    "one endpoint"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "The flagship model for every request, because one model keeps quality identical across all claims."
+    },
+    {
+     "key": "B",
+     "text": "A Model Router deployment in Balanced mode, limited to an approved model subset whose smallest context window still fits the largest triage prompt."
+    },
+    {
+     "key": "C",
+     "text": "A Model Router deployment in Quality mode, so every prompt goes to the highest-quality model in the pool."
+    },
+    {
+     "key": "D",
+     "text": "Client code that picks a model at random for each request, weighted toward the mini model to save cost."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Model Router scores each prompt and, in Balanced mode, picks the cheapest model within a small quality band of the best one, all behind one deployment. The effective context window is the smallest one in the subset, so the subset must fit the largest prompt.",
+   "distractor_eliminations": {
+    "A": "One flagship for trivial address changes pays the top price where a smaller model gives the same quality.",
+    "C": "Quality mode ignores cost and always picks the highest-quality eligible model, which breaks requirement (2).",
+    "D": "Random routing ignores prompt difficulty, so hard storm claims land on the mini model and quality drops unpredictably."
+   },
+   "learn_topic": "Matching task demands to model families with Model Router (D1.8; course L1.1, L6.4)",
+   "course_lessons": [
+    "L1.1",
+    "L6.4"
+   ]
+  },
+  {
+   "id": "Q02",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.12",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Tidewater Mutual: an insurer is building ClaimForge on Foundry with intake, coverage, fraud, and payout agents. Requirements: (1) triage p95 of 6 seconds at most at 40,000 claims a day, with 5x Monday peaks; (2) each request uses the cheapest model that keeps quality; (3) low trace ingestion cost, yet every failed or slow claim keeps its full trace; (4) no model or prompt change ships without evaluation evidence, and drift is caught within 1 hour.",
+   "prompt": "Claims arrive on an Azure Service Bus queue. Volume jumps 5x every Monday, nights are nearly idle, and triage must hold its p95 of 6 seconds. The model deployment has a fixed tokens-per-minute quota. Which compute design fits?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "jumps 5x every Monday",
+    "p95 of 6 seconds",
+    "fixed tokens-per-minute quota"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "AKS with a fixed node pool sized for the Monday peak, running all week."
+    },
+    {
+     "key": "B",
+     "text": "Azure Functions on a Consumption plan with no instance cap, so every queued claim starts its own instance at once."
+    },
+    {
+     "key": "C",
+     "text": "Azure Container Apps scaled by a KEDA Service Bus queue-length rule, one warm minimum replica for triage, and a maximum replica count sized to the model's TPM quota."
+    },
+    {
+     "key": "D",
+     "text": "One large virtual machine that pulls claims in a single loop, resized to a bigger SKU before each Monday."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "Queue-driven KEDA scaling follows the Monday burst and shrinks at night, one warm replica keeps cold starts out of the p95, and capping replicas at what the TPM quota can serve stops scale-out from turning into a wall of HTTP 429 errors.",
+   "distractor_eliminations": {
+    "A": "A fixed pool sized for the peak pays for Monday capacity seven days a week.",
+    "B": "Unbounded fan-out floods the fixed TPM quota, so the extra instances mostly collect 429 errors and add retries.",
+    "D": "One loop on one VM can't absorb a 5x burst, and resizing by hand is slow and error-prone."
+   },
+   "learn_topic": "Compute components for scalability, reliability and cost (D1.12; course L1.4, L6.4)",
+   "course_lessons": [
+    "L1.4",
+    "L6.4"
+   ]
+  },
+  {
+   "id": "Q03",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.13",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Tidewater Mutual: an insurer is building ClaimForge on Foundry with intake, coverage, fraud, and payout agents. Requirements: (1) triage p95 of 6 seconds at most at 40,000 claims a day, with 5x Monday peaks; (2) each request uses the cheapest model that keeps quality; (3) low trace ingestion cost, yet every failed or slow claim keeps its full trace; (4) no model or prompt change ships without evaluation evidence, and drift is caught within 1 hour.",
+   "prompt": "ClaimForge emits about 30 spans per claim. Requirement (3) says ingestion cost must stay low, yet every failed claim, and every claim slower than 6 seconds, must keep its full trace. Which sampling design fits?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "ingestion cost must stay low",
+    "every failed claim",
+    "full trace"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Head sampling at 5% in each service's SDK, so the keep-or-drop decision is made when each trace starts."
+    },
+    {
+     "key": "B",
+     "text": "Sample each span independently at 5%, so storage drops evenly across all services."
+    },
+    {
+     "key": "C",
+     "text": "Export every span to an OpenTelemetry Collector that applies tail-based sampling: keep all traces with errors or latency over 6 seconds, plus a small probabilistic share of the rest."
+    },
+    {
+     "key": "D",
+     "text": "Create spans only for claims that fail, so successful claims cost nothing."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "Tail-based sampling decides after a trace completes, so it can see the error status and the duration before choosing. Failed and slow claims are always kept whole, while a small share of healthy traces keeps a baseline at a fraction of the cost.",
+   "distractor_eliminations": {
+    "A": "A head decision is made before the outcome is known, so 95% of failed claims are dropped with everything else.",
+    "B": "Independent span sampling breaks traces apart, so almost no claim keeps its full path.",
+    "D": "Nobody knows upfront which claim will fail, and with no healthy traces there's no baseline."
+   },
+   "learn_topic": "Observability components: tail-based trace sampling (D1.13; course L1.6, L6.5)",
+   "course_lessons": [
+    "L1.6",
+    "L6.5"
+   ]
+  },
+  {
+   "id": "Q04",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.14",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Tidewater Mutual: an insurer is building ClaimForge on Foundry with intake, coverage, fraud, and payout agents. Requirements: (1) triage p95 of 6 seconds at most at 40,000 claims a day, with 5x Monday peaks; (2) each request uses the cheapest model that keeps quality; (3) low trace ingestion cost, yet every failed or slow claim keeps its full trace; (4) no model or prompt change ships without evaluation evidence, and drift is caught within 1 hour.",
+   "prompt": "Requirement (4) asks for quality drift on live ClaimForge traffic to be caught within 1 hour. Offline evaluations already run before each release. What should the monitoring design add?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "live ClaimForge traffic",
+    "within 1 hour",
+    "already run before each release"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "A weekly batch evaluation over the previous week's conversations."
+    },
+    {
+     "key": "B",
+     "text": "An alert on the HTTP 5xx error rate, since quality problems always surface as errors."
+    },
+    {
+     "key": "C",
+     "text": "A thumbs-down button in the claims portal as the only quality signal."
+    },
+    {
+     "key": "D",
+     "text": "Continuous evaluation that samples live responses under an hourly run cap, sends scores to Application Insights, and fires a log alert when the 1-hour average falls below baseline."
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "Continuous evaluation scores a sample of real production responses as they happen, so drift shows up in the scores within the hour. The run cap bounds evaluation cost, and the scheduled log alert turns a score drop into an action.",
+   "distractor_eliminations": {
+    "A": "A weekly batch can find drift up to a week late.",
+    "B": "Drifting answers are still fluent HTTP 200 responses, so an error-rate alert stays green.",
+    "C": "Feedback buttons are sparse and skewed toward angry users, and they give no hourly baseline."
+   },
+   "learn_topic": "Monitoring: online evaluation and behavioral drift detection (D1.14; course L6.1, L6.6)",
+   "course_lessons": [
+    "L6.1",
+    "L6.6"
+   ]
+  },
+  {
+   "id": "Q05",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.12",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Tidewater Mutual: an insurer is building ClaimForge on Foundry with intake, coverage, fraud, and payout agents. Requirements: (1) triage p95 of 6 seconds at most at 40,000 claims a day, with 5x Monday peaks; (2) each request uses the cheapest model that keeps quality; (3) low trace ingestion cost, yet every failed or slow claim keeps its full trace; (4) no model or prompt change ships without evaluation evidence, and drift is caught within 1 hour.",
+   "prompt": "Over a weekend, the coverage agent's model deployment moved to a newer model version on its own, and coverage answers changed with no release. Which change enforces requirement (4) for model versions?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "on its own",
+    "with no release",
+    "requirement (4)"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Set the deployment's version upgrade option to upgrade once a new default version is available."
+    },
+    {
+     "key": "B",
+     "text": "Pin the deployment with the NoAutoUpgrade option in Bicep, record the model version on every trace, and promote a new version through a second deployment after it passes evaluation."
+    },
+    {
+     "key": "C",
+     "text": "Add a line to the system prompt that tells the model which version it is."
+    },
+    {
+     "key": "D",
+     "text": "Send coverage requests through Model Router in Quality mode."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "NoAutoUpgrade keeps the deployment on its pinned version, so behavior changes only when you release. A new version goes into a second deployment, earns its evaluation evidence, then takes traffic, and the version on each trace keeps replays honest.",
+   "distractor_eliminations": {
+    "A": "That option is exactly what caused the silent weekend change.",
+    "C": "A prompt can't control which model version serves the request.",
+    "D": "The router picks among models per prompt, which adds variation instead of pinning a version."
+   },
+   "learn_topic": "Compute reliability: pinned model versions and evaluated promotion (D1.12; course L1.1, L7.8)",
+   "course_lessons": [
+    "L1.1",
+    "L7.8"
+   ]
+  },
+  {
+   "id": "Q06",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.1",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A support workflow uses 12 micro-agents, each holding one tool. A typical request crosses 11 handoffs, takes 20 seconds, and repeats context at every hop. Most agents share the same data and permissions. How should you re-decompose it?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "12 micro-agents",
+    "11 handoffs",
+    "share the same data and permissions"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Add a 13th agent that summarizes context between the other twelve."
+    },
+    {
+     "key": "B",
+     "text": "Merge agents that share data, permissions, and model needs into a few domain agents that each hold several related tools, and keep separate agents only where a real boundary exists."
+    },
+    {
+     "key": "C",
+     "text": "Keep all 12 agents and run every handoff in parallel."
+    },
+    {
+     "key": "D",
+     "text": "Replace every agent with one prompt that lists all 12 tools and has no boundaries at all."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "An agent boundary should earn its cost: a different permission set, model, owner, or context. Grouping related tools into a few domain agents removes most handoffs and repeated context, while the real boundaries stay separate.",
+   "distractor_eliminations": {
+    "A": "Another agent adds one more hop and more tokens to every request.",
+    "C": "Dependent steps can't run in parallel, and the handoff overhead stays.",
+    "D": "Removing every boundary also removes the security and ownership limits that some steps need."
+   },
+   "learn_topic": "Decomposing goals into workflows, agents and tools (D1.1; course L1.3, L5.2)",
+   "course_lessons": [
+    "L1.3",
+    "L5.2"
+   ]
+  },
+  {
+   "id": "Q07",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.3",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "An advisory cost-optimization agent has drafted recommendations for six months. Leadership now wants it to apply some changes on its own. Which TWO updates to its agent specification are sound?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "advisory",
+    "apply some changes on its own"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Grant full autonomy, because six months without complaints proves it's safe."
+    },
+    {
+     "key": "B",
+     "text": "Add a bounded-autonomy tier limited to reversible changes under a fixed monthly cost threshold, and keep everything else advisory."
+    },
+    {
+     "key": "C",
+     "text": "Let the agent decide for itself which changes count as low risk."
+    },
+    {
+     "key": "D",
+     "text": "Graduate on evidence: compare its past recommendations with human decisions, promote only above an agreed agreement rate, and demote automatically after an error."
+    },
+    {
+     "key": "E",
+     "text": "Turn off its decision logging once it acts alone, to save storage."
+    }
+   ],
+   "correct_answers": [
+    "B",
+    "D"
+   ],
+   "why_correct": "A bounded tier makes the new autonomy explicit, small, and reversible, and the agent's measured track record decides the promotion, with an automatic step back when it errs.",
+   "distractor_eliminations": {
+    "A": "Silence isn't evidence; nobody measured how often its advice was right.",
+    "C": "An agent that defines its own risk has no boundary.",
+    "E": "Acting alone calls for more audit evidence, never less."
+   },
+   "learn_topic": "Agent personas, scopes, boundaries and autonomy levels (D1.3; course L1.3, L5.6)",
+   "course_lessons": [
+    "L1.3",
+    "L5.6"
+   ]
+  },
+  {
+   "id": "Q08",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.7",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "Session memory keeps each conversation as one Cosmos DB item that is rewritten on every turn. By turn 40 the item is 300 KB, and each write costs far more RU than the first. How should you redesign session state?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "rewritten on every turn",
+    "300 KB",
+    "far more RU"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Store each turn as its own small item in the session's partition with a TTL, plus a compact running-summary item that agents read first."
+    },
+    {
+     "key": "B",
+     "text": "Raise the container's provisioned throughput until the writes stop throttling."
+    },
+    {
+     "key": "C",
+     "text": "Move every session item to one shared partition key value."
+    },
+    {
+     "key": "D",
+     "text": "Turn off indexing on the container so writes become free."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "Write cost grows with item size, so rewriting a growing document makes every turn more expensive. Appending small turn items keeps each write cheap, the TTL expires old sessions, and the summary item gives agents fast context.",
+   "distractor_eliminations": {
+    "B": "More throughput pays for the growth instead of removing it.",
+    "C": "One shared partition value creates a hot partition and changes nothing about item size.",
+    "D": "Writes still consume RU, and the queries agents rely on become far more expensive."
+   },
+   "learn_topic": "Memory architectures: session state, item size and RU cost (D1.7; course L1.5, L3.1)",
+   "course_lessons": [
+    "L1.5",
+    "L3.1"
+   ]
+  },
+  {
+   "id": "Q09",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.6",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "An investigation agent takes 3 to 6 minutes per request. Users can't tell it is working, so they resubmit, which doubles token spend and creates duplicate cases. Which human-AI experience (HAX) design fixes both problems?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "can't tell it is working",
+    "resubmit",
+    "duplicate cases"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Hide the agent until it finishes, then show the full answer at once."
+    },
+    {
+     "key": "B",
+     "text": "Stream step-by-step progress with an honest time estimate and a Cancel action, and show the running job when the same user resubmits the same case."
+    },
+    {
+     "key": "C",
+     "text": "Show a spinner and block the Submit button for 10 minutes."
+    },
+    {
+     "key": "D",
+     "text": "Switch to a smaller model so the agent finishes faster, whatever the quality."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Visible progress and an estimate set expectations, Cancel keeps people in control, and recognizing a resubmit of the same case shows the job that is already running, so no tokens are spent twice and no duplicate case appears.",
+   "distractor_eliminations": {
+    "A": "Silence is exactly what drives users to resubmit.",
+    "C": "A blind lockout frustrates users and still gives no sense of progress or control.",
+    "D": "Trading quality for speed dodges the design problem and still adds no progress or deduplication."
+   },
+   "learn_topic": "Human-AI experience (HAX) controls and responsible AI (D1.6; course L1.3, L5.6)",
+   "course_lessons": [
+    "L1.3",
+    "L5.6"
+   ]
+  },
+  {
+   "id": "Q10",
+   "domain": "D1",
+   "domain_name": "Architect multi-agent solutions",
+   "objective": "D1.15",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "Developers want to inspect agent traces on their laptops before they push, without sending telemetry to the production Application Insights resource or holding its connection string. What should the dev environment provide?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "on their laptops",
+    "without sending telemetry",
+    "connection string"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "The production connection string in each developer's .env file, filtered later by a developer tag."
+    },
+    {
+     "key": "B",
+     "text": "Console print statements in place of spans during development."
+    },
+    {
+     "key": "C",
+     "text": "A shared developer login to the production workspace with read-only access."
+    },
+    {
+     "key": "D",
+     "text": "An OTLP exporter that targets the local trace viewer in the Foundry Toolkit for VS Code, switched by environment configuration."
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "Exporting OTLP to the Foundry Toolkit's local trace viewer shows developers the same spans they will ship, while production telemetry and its connection string stay off developer machines.",
+   "distractor_eliminations": {
+    "A": "Production secrets on laptops leak easily, and dev noise lands in production data.",
+    "B": "Print statements show no span tree, so the tracing you'll ship goes untested.",
+    "C": "A shared login breaks individual accountability and shows production data instead of local traces."
+   },
+   "learn_topic": "Developer tools for the SDLC: local tracing in VS Code (D1.15; course L1.2, L6.5)",
+   "course_lessons": [
+    "L1.2",
+    "L6.5"
+   ]
+  },
+  {
+   "id": "Q11",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.14",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "The gateway already runs a semantic cache lookup on inbound requests, yet the hit rate stays at zero. Complete the outbound policy so completions are written to the semantic cache for 10 minutes.",
+   "code_snippet": "<inbound>\n  <base />\n  <llm-semantic-cache-lookup score-threshold=\"0.05\"\n      embeddings-backend-id=\"embeddings-backend\"\n      embeddings-backend-auth=\"system-assigned\">\n    <vary-by>@(context.Subscription.Id)</vary-by>\n  </llm-semantic-cache-lookup>\n</inbound>\n<outbound>\n  <base />\n  <BLANK_1>\n</outbound>",
+   "constraint_keywords": [
+    "hit rate stays at zero",
+    "written to the semantic cache"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "<cache-store duration=\"600\" />"
+    },
+    {
+     "key": "B",
+     "text": "<llm-semantic-cache-lookup duration=\"600\" />"
+    },
+    {
+     "key": "C",
+     "text": "<llm-semantic-cache-store duration=\"600\" />"
+    },
+    {
+     "key": "D",
+     "text": "<llm-token-limit tokens-per-minute=\"600\" />"
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "llm-semantic-cache-store writes each completion into the semantic cache for the given number of seconds, so later prompts that are close enough in meaning can hit it. With no store step, the lookup never finds anything.",
+   "distractor_eliminations": {
+    "A": "cache-store pairs with the exact-match cache-lookup policy, so it never fills the semantic cache.",
+    "B": "A second lookup still writes nothing, and the lookup policy takes no duration.",
+    "D": "A token limit throttles usage; it stores no responses."
+   },
+   "learn_topic": "Caching strategy: semantic caching at the AI gateway (D2.14; course L5.7)",
+   "course_lessons": [
+    "L5.7"
+   ]
+  },
+  {
+   "id": "Q12",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.15",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "An ingestion job embeds 2 million chunks with one API request per chunk. It hits the requests-per-minute limit long before the token limit and takes 30 hours. How should you change it?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "one API request per chunk",
+    "requests-per-minute limit",
+    "30 hours"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Retry every throttled request immediately until it succeeds."
+    },
+    {
+     "key": "B",
+     "text": "Switch to a larger embedding model so each request does more work."
+    },
+    {
+     "key": "C",
+     "text": "Send chunks as arrays of inputs in each embeddings request, sized to stay within the token limits, with bounded concurrency paced to the TPM quota."
+    },
+    {
+     "key": "D",
+     "text": "Embed only the first 100,000 chunks and skip the rest."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "The embeddings API accepts many inputs per request, so batching turns millions of tiny requests into thousands, which removes the RPM bottleneck, and pacing concurrency to the TPM quota keeps the job fast without throttling.",
+   "distractor_eliminations": {
+    "A": "Instant retries add requests and deepen the throttling.",
+    "B": "A bigger model costs more per token and still sends one request per chunk.",
+    "D": "Skipping chunks leaves most of the corpus unsearchable."
+   },
+   "learn_topic": "Scaling and batching: batched embeddings within rate limits (D2.15; course L3.3, L6.4)",
+   "course_lessons": [
+    "L3.3",
+    "L6.4"
+   ]
+  },
+  {
+   "id": "Q13",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.19",
+   "type": "order",
+   "case_study_brief": null,
+   "prompt": "You are building one reusable middleware pipeline for every agent's model calls: tracing, authorization, a response cache, and a token budget guard. In which order should a request pass through them?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "reusable middleware pipeline",
+    "In which order"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "1. Response cache → 2. Token budget guard → 3. Authorization → 4. Tracing"
+    },
+    {
+     "key": "B",
+     "text": "1. Tracing and correlation → 2. Authorization → 3. Response cache lookup → 4. Token budget guard, then the model call"
+    },
+    {
+     "key": "C",
+     "text": "1. Token budget guard → 2. Response cache → 3. Tracing → 4. Authorization"
+    },
+    {
+     "key": "D",
+     "text": "1. Authorization → 2. Model call → 3. Token budget guard → 4. Tracing"
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Tracing sits outermost, so even denied requests get a correlation ID. Authorization runs before the cache, so no caller reads an answer it may not see. A cache hit returns before any tokens are spent, and the budget guard then checks only real model calls.",
+   "distractor_eliminations": {
+    "A": "Serving from the cache before authorization can hand a cached answer to an unauthorized caller.",
+    "C": "Charging the budget before the cache bills hits that cost nothing, and late tracing misses early failures.",
+    "D": "A budget check after the model call can't prevent overspend, and tracing last loses the request's context."
+   },
+   "learn_topic": "Middleware for reusable capabilities: logging, authorization, caching (D2.19; course L5.7)",
+   "course_lessons": [
+    "L5.7"
+   ]
+  },
+  {
+   "id": "Q14",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.17",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "A LangGraph claims workflow runs five nodes in about 40 seconds. The UI must show progress as each node finishes, sending only what that node changed. Complete the streaming loop.",
+   "code_snippet": "config = {\"configurable\": {\"thread_id\": claim_id}}\n\nfor chunk in graph.stream(\n    {\"messages\": [user_msg]},\n    config=config,\n    stream_mode=\"<BLANK_1>\",\n):\n    node, update = next(iter(chunk.items()))\n    push_progress(claim_id, node, update)",
+   "constraint_keywords": [
+    "progress as each node finishes",
+    "only what that node changed"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "values"
+    },
+    {
+     "key": "B",
+     "text": "updates"
+    },
+    {
+     "key": "C",
+     "text": "messages"
+    },
+    {
+     "key": "D",
+     "text": "debug"
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "updates streams one chunk per node as it finishes, keyed by the node name and holding only that node's state changes, so the UI shows real progress with small payloads.",
+   "distractor_eliminations": {
+    "A": "values streams the full state after every step, so the payload grows with the state.",
+    "C": "messages streams LLM tokens with metadata, which shows text instead of node progress.",
+    "D": "debug streams verbose internal events meant for troubleshooting."
+   },
+   "learn_topic": "Multi-agent orchestration frameworks: LangGraph streaming (D2.17; course L5.4)",
+   "course_lessons": [
+    "L5.4"
+   ]
+  },
+  {
+   "id": "Q15",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.12",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "An orchestrator calls all five specialists for every customer request, then merges their answers. Usage data shows that 80% of requests need exactly one specialist. How should you change the orchestration pattern to cut cost?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "all five specialists",
+    "80% of requests need exactly one"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Keep the fan-out and move every specialist to the flagship model to improve the merged answer."
+    },
+    {
+     "key": "B",
+     "text": "Replace the orchestrator with a peer-to-peer group chat in which the specialists decide who answers."
+    },
+    {
+     "key": "C",
+     "text": "Run the five specialists sequentially, so each one can read the previous answers."
+    },
+    {
+     "key": "D",
+     "text": "Add conditional routing: a lightweight intent classifier sends each request to the one matching specialist and fans out only when the intent is ambiguous or spans domains."
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "Routing sends the common single-domain request to one specialist, so most traffic drops four of its five specialist calls, while fan-out stays available for the minority of requests that need it.",
+   "distractor_eliminations": {
+    "A": "The fan-out still pays for five calls, now at a higher price.",
+    "B": "An open-ended peer chat adds turns and has no clear stopping point.",
+    "C": "Sequential calls keep all five costs and add latency on top."
+   },
+   "learn_topic": "Orchestration patterns: conditional routing over fan-out (D2.12; course L5.1, L5.2)",
+   "course_lessons": [
+    "L5.1",
+    "L5.2"
+   ]
+  },
+  {
+   "id": "Q16",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.13",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "Approvers in Teams now approve 99.6% of agent payout requests, most within 3 seconds, and audits find approved payouts that break policy. How should you redesign the human-in-the-loop process?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "99.6%",
+    "within 3 seconds",
+    "break policy"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Add more approvers so that each one sees fewer requests."
+    },
+    {
+     "key": "B",
+     "text": "Remove the approval step, since approvers add no value."
+    },
+    {
+     "key": "C",
+     "text": "Ask the agent to write longer explanations for every request."
+    },
+    {
+     "key": "D",
+     "text": "Route by risk: auto-approve low-risk payouts under policy with sampled audits, and send high-risk ones with highlighted evidence and policy checks, requiring a reason to approve."
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "Near-total approval in seconds is automation bias from too many low-value requests. Risk tiers cut the volume so people focus on the cases that matter, highlighted evidence helps them judge, and a required reason makes each approval deliberate.",
+   "distractor_eliminations": {
+    "A": "Spreading the same flood thinner keeps every approval a reflex.",
+    "B": "Dropping review removes the only check on risky payouts.",
+    "C": "Longer text adds reading time without making the risky cases stand out."
+   },
+   "learn_topic": "Human-in-the-loop processes: approvals, overrides and edge cases (D2.13; course L5.6)",
+   "course_lessons": [
+    "L5.6"
+   ]
+  },
+  {
+   "id": "Q17",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.1",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "An agent chains turns with previous_response_id and passes its policy in the instructions parameter only on the first call. From turn two onward, replies ignore the policy. What should you change?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "previous_response_id",
+    "only on the first call",
+    "From turn two onward"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Send the instructions on every call, because instructions from an earlier response aren't carried over when you chain with previous_response_id."
+    },
+    {
+     "key": "B",
+     "text": "Raise the temperature so the model explores more of the earlier context."
+    },
+    {
+     "key": "C",
+     "text": "Start a brand-new conversation on every turn so the first-call behavior repeats."
+    },
+    {
+     "key": "D",
+     "text": "Paste the policy into the first user message so it stays in the history."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "Chained calls inherit the earlier input and output items, while instructions apply only to the call that sends them. Re-sending the policy as instructions on each call keeps it at system priority on every turn.",
+   "distractor_eliminations": {
+    "B": "Temperature changes randomness; it can't restore missing instructions.",
+    "C": "Fresh conversations lose all the history the chain exists to keep.",
+    "D": "A user message carries user-level authority and can be truncated away as the history grows."
+   },
+   "learn_topic": "Prompt engineering: injecting instructions across chained turns (D2.1; course L2.1, L2.2)",
+   "course_lessons": [
+    "L2.1",
+    "L2.2"
+   ]
+  },
+  {
+   "id": "Q18",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.3",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A gpt-4.1 agent writes excellent claim summaries, but it is expensive at scale. You want gpt-4.1-mini to do the job. Which fine-tuning data and frequency strategy fits?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "excellent claim summaries",
+    "expensive at scale",
+    "gpt-4.1-mini"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Distill: fine-tune gpt-4.1-mini on gpt-4.1 outputs filtered by evaluator scores, test against a frozen holdout set, and retrain when evaluations show drift or enough new data arrives."
+    },
+    {
+     "key": "B",
+     "text": "Fine-tune on every production trace, including failed ones, and retrain automatically every night."
+    },
+    {
+     "key": "C",
+     "text": "Fine-tune gpt-4.1 itself so that it becomes cheaper per token."
+    },
+    {
+     "key": "D",
+     "text": "Skip evaluation and switch traffic to the fine-tuned model as soon as training finishes."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "Distillation moves a strong model's behavior into a cheaper one, and filtering by evaluator scores keeps only good examples. A frozen holdout proves the student matches the teacher, and evidence-based retraining avoids paying for runs that change nothing.",
+   "distractor_eliminations": {
+    "B": "Failed traces teach the failures, and blind nightly retraining adds cost and churn.",
+    "C": "Fine-tuning doesn't lower a model's per-token price.",
+    "D": "Without evaluation, nobody knows whether the cheaper model still does the job."
+   },
+   "learn_topic": "Fine-tuning strategy: distillation, data selection and frequency (D2.3; course L2.4)",
+   "course_lessons": [
+    "L2.4"
+   ]
+  },
+  {
+   "id": "Q19",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.4",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A RAG prompt puts the formatting rules first, then 30 retrieved chunks, then the question. Answers often ignore the rules, and the agent misses facts buried mid-context. How should you restructure the injected context?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "formatting rules first",
+    "30 retrieved chunks",
+    "buried mid-context"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Add more chunks so the right facts appear several times."
+    },
+    {
+     "key": "B",
+     "text": "Move the question to the very top and the rules into the middle."
+    },
+    {
+     "key": "C",
+     "text": "Keep the rules in the system instructions, repeat the key constraints after the context, and inject fewer, reranked chunks with the most relevant nearest the question."
+    },
+    {
+     "key": "D",
+     "text": "Shrink every chunk to one sentence, whatever its content."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "Models weigh the start and the end of a long context most, and material in the middle is the easiest to miss. Repeating the constraints near the end, and placing fewer, better chunks close to the question, keeps both rules and facts in view.",
+   "distractor_eliminations": {
+    "A": "More chunks bury the facts deeper and cost more tokens.",
+    "B": "Rules placed mid-context are the easiest part to lose.",
+    "D": "One-sentence chunks strip the context that makes facts usable."
+   },
+   "learn_topic": "Context management: ordering injected context (D2.4; course L2.2, L2.5)",
+   "course_lessons": [
+    "L2.2",
+    "L2.5"
+   ]
+  },
+  {
+   "id": "Q20",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.5",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "A memory recall query must stay under a budget of 10 RU. Complete the code that reads the request charge of the query that just ran, so you can record it on the trace.",
+   "code_snippet": "rows = list(container.query_items(\n    query=sql,\n    parameters=[{\"name\": \"@qvec\", \"value\": qvec}],\n    partition_key=[tenant_id, \"episodic\"],\n))\nheaders = container.client_connection.last_response_headers\nru = float(headers[\"<BLANK_1>\"])\nspan.set_attribute(\"memory.query_ru\", ru)",
+   "constraint_keywords": [
+    "budget of 10 RU",
+    "request charge"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "x-ms-activity-id"
+    },
+    {
+     "key": "B",
+     "text": "x-ms-session-token"
+    },
+    {
+     "key": "C",
+     "text": "x-ms-request-charge"
+    },
+    {
+     "key": "D",
+     "text": "x-ms-continuation"
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "x-ms-request-charge reports the request units the last operation consumed. Reading it after the query runs lets you record RU per recall on the span and alert when a query breaks its budget.",
+   "distractor_eliminations": {
+    "A": "The activity ID identifies the request for troubleshooting; it carries no cost.",
+    "B": "The session token tracks session consistency; it says nothing about cost.",
+    "D": "The continuation token resumes paging; it reports no RU."
+   },
+   "learn_topic": "Memory strategies: storage cost and RU budgets in Cosmos DB (D2.5; course L3.1, L3.2)",
+   "course_lessons": [
+    "L3.1",
+    "L3.2"
+   ]
+  },
+  {
+   "id": "Q21",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.6",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "An Azure AI Search index holds 40 million 1,536-dimension vectors, and vector storage is now the largest cost. You must shrink it sharply while keeping recall close to today's. Which TWO steps should you take?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "40 million",
+    "largest cost",
+    "keeping recall close"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Enable scalar or binary quantization on the vector field through a compression configuration."
+    },
+    {
+     "key": "B",
+     "text": "Lower k from 50 to 3 so that fewer vectors are stored."
+    },
+    {
+     "key": "C",
+     "text": "Delete the vector field and switch to keyword search only."
+    },
+    {
+     "key": "D",
+     "text": "Keep the original vectors for rescoring and set oversampling, so candidates found on compressed vectors are re-ranked at full precision."
+    },
+    {
+     "key": "E",
+     "text": "Store each vector twice, in two fields, for redundancy."
+    }
+   ],
+   "correct_answers": [
+    "A",
+    "D"
+   ],
+   "why_correct": "Quantization stores compressed vectors that are several times smaller, and oversampling with rescoring on the originals recovers most of the precision lost to compression, so cost drops while recall stays close.",
+   "distractor_eliminations": {
+    "B": "k changes how many results return; it stores nothing less.",
+    "C": "Keyword-only search loses semantic recall entirely.",
+    "E": "Duplicate vectors double the storage cost."
+   },
+   "learn_topic": "RAG architecture: vector compression and retrieval quality (D2.6; course L3.3)",
+   "course_lessons": [
+    "L3.3"
+   ]
+  },
+  {
+   "id": "Q22",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.8",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "The agent ran the tool the model requested, but the follow-up call fails with HTTP 400 because the tool output isn't linked to the request. Complete the function call output item in the Responses API.",
+   "code_snippet": "outputs = []\nfor item in response.output:\n    if item.type == \"function_call\":\n        result = run_tool(item.name, json.loads(item.arguments))\n        outputs.append({\n            \"type\": \"function_call_output\",\n            \"<BLANK_1>\": item.call_id,\n            \"output\": json.dumps(result),\n        })\nfollowup = client.responses.create(\n    model=\"gpt-4.1\", previous_response_id=response.id,\n    input=outputs, tools=tools)",
+   "constraint_keywords": [
+    "follow-up call fails with HTTP 400",
+    "isn't linked to the request"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "call_id"
+    },
+    {
+     "key": "B",
+     "text": "tool_call_id"
+    },
+    {
+     "key": "C",
+     "text": "id"
+    },
+    {
+     "key": "D",
+     "text": "function_name"
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "call_id links each function_call_output to the function_call that requested it, so the model receives each result for the right call and the chained request validates.",
+   "distractor_eliminations": {
+    "B": "tool_call_id is the Chat Completions field; the Responses API expects call_id.",
+    "C": "id is the item's own identifier, which differs from the call ID the output must reference.",
+    "D": "function_name isn't a field of the output item, and a name can't identify one specific call."
+   },
+   "learn_topic": "Integrating external resources: function calling in the Responses API (D2.8; course L4.1)",
+   "course_lessons": [
+    "L4.1"
+   ]
+  },
+  {
+   "id": "Q23",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.10",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A long-running agent call fails with HTTP 400 because the input exceeds the model's context window. The retry policy retries it three times with backoff, and every retry fails the same way. How should error handling change?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "HTTP 400",
+    "exceeds the model's context window",
+    "every retry fails the same way"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Raise the retry count to 10, with longer backoff."
+    },
+    {
+     "key": "B",
+     "text": "Classify it as non-retryable as-is: compact or trim the input, or route to a larger-context deployment, then retry once with the changed request."
+    },
+    {
+     "key": "C",
+     "text": "Retry the same request on another region's deployment of the same model."
+    },
+    {
+     "key": "D",
+     "text": "Return the raw error to the user and end the session."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "A context-length error is deterministic, so repeating the same request can't succeed. Changing the request, by compacting history or moving to a model with a larger window, is the only fallback that can work, and it deserves one retry.",
+   "distractor_eliminations": {
+    "A": "More retries of an identical request repeat the same failure at more cost.",
+    "C": "The same model has the same context window in every region.",
+    "D": "Ending the session gives up when a smaller request would have worked."
+   },
+   "learn_topic": "Error handling and fallbacks: retryable versus non-retryable (D2.10; course L4.4)",
+   "course_lessons": [
+    "L4.4"
+   ]
+  },
+  {
+   "id": "Q24",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.11",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "A knowledge tool returns its top five chunks even when none of them match, and the agent then answers from irrelevant text. Which TWO result checks should you implement?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "even when none of them match",
+    "irrelevant text"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Tell the model to be careful with weak sources."
+    },
+    {
+     "key": "B",
+     "text": "Drop chunks below a reranker score threshold, and when nothing passes, return a 'no reliable source' result that routes to a fallback answer or a human."
+    },
+    {
+     "key": "C",
+     "text": "Always pass all five chunks so the model has more to choose from."
+    },
+    {
+     "key": "D",
+     "text": "Raise the temperature so the model doesn't over-trust the chunks."
+    },
+    {
+     "key": "E",
+     "text": "Require the answer to cite chunk IDs, and verify in code that every cited ID was in the returned results."
+    }
+   ],
+   "correct_answers": [
+    "B",
+    "E"
+   ],
+   "why_correct": "A score threshold stops weak matches from ever reaching the model, and an explicit no-result path keeps the agent honest, while code-checked citations catch answers that claim sources the tool never returned.",
+   "distractor_eliminations": {
+    "A": "Advice to the model is no check; weak chunks still arrive.",
+    "C": "More irrelevant text makes grounded answers less likely.",
+    "D": "Randomness doesn't measure relevance."
+   },
+   "learn_topic": "Tool result validation and quality checks for retrieval (D2.11; course L4.4, L3.3)",
+   "course_lessons": [
+    "L4.4",
+    "L3.3"
+   ]
+  },
+  {
+   "id": "Q25",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.18",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "You classify 3 million messages a day into 12 fixed intents. The current LLM call costs too much and adds 900 ms. You need latency under 50 ms and predictable cost. What should you implement?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "3 million messages a day",
+    "12 fixed intents",
+    "under 50 ms"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "A frontier reasoning model with a long prompt that lists all 12 intents."
+    },
+    {
+     "key": "B",
+     "text": "The same LLM call with a semantic cache in front of it."
+    },
+    {
+     "key": "C",
+     "text": "A zero-shot LLM classifier that also writes a short explanation for each label."
+    },
+    {
+     "key": "D",
+     "text": "A small Hugging Face Transformers classifier fine-tuned on labeled intents and served on dedicated compute, with low-confidence cases sent to the LLM."
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "A small fine-tuned encoder labels fixed intents in milliseconds on hardware you size yourself, so the cost is predictable, and routing only low-confidence messages to the LLM keeps the hard cases accurate.",
+   "distractor_eliminations": {
+    "A": "A reasoning model is slower and pricier, the opposite of both goals.",
+    "B": "Varied messages produce few cache hits, and every miss still takes 900 ms.",
+    "C": "Generating explanations adds tokens and latency to a fixed-label task."
+   },
+   "learn_topic": "Advanced capabilities with Hugging Face Transformers (D2.18; course L5.5)",
+   "course_lessons": [
+    "L5.5"
+   ]
+  },
+  {
+   "id": "Q26",
+   "domain": "D2",
+   "domain_name": "Develop multi-agent solutions in Azure",
+   "objective": "D2.9",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "Your MCP server runs on Azure Functions. After idle periods, the first tool call takes 4 to 7 seconds, which breaks the agent's 2-second tool budget. Which TWO changes help most?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "After idle periods",
+    "4 to 7 seconds",
+    "2-second tool budget"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Retry the first call faster from the agent side."
+    },
+    {
+     "key": "B",
+     "text": "Host the server on the Flex Consumption plan with always-ready instances for the MCP function."
+    },
+    {
+     "key": "C",
+     "text": "Move the agent to a larger model."
+    },
+    {
+     "key": "D",
+     "text": "Create HTTP and SDK clients once per instance and reuse them, keeping heavy imports out of the request path."
+    },
+    {
+     "key": "E",
+     "text": "Raise the function timeout to 10 minutes."
+    }
+   ],
+   "correct_answers": [
+    "B",
+    "D"
+   ],
+   "why_correct": "Always-ready instances remove the cold start after idle periods, and reusing clients avoids rebuilding connections and loading libraries on every call, so the first tool response fits the budget.",
+   "distractor_eliminations": {
+    "A": "Retrying a cold instance adds load and still waits on the cold start.",
+    "C": "The model doesn't run the tool, so a bigger one changes nothing here.",
+    "E": "A longer timeout allows slow calls; it doesn't speed them up."
+   },
+   "learn_topic": "Designing MCP servers on Azure Functions (D2.9; course L4.2)",
+   "course_lessons": [
+    "L4.2"
+   ]
+  },
+  {
+   "id": "Q27",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.7",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Brightwave Telecom: CareLoop is a support platform with router, billing, and retention agents. Requirements: (1) 99.9% monthly availability and p95 under 4 seconds per turn; (2) a $60,000 monthly model budget, alerting at 80%; (3) every escalated chat is reproducible from its trace; (4) a weekly LLM judge, calibrated to human QA, scores quality. Last Tuesday, billing and retention passed one chat back and forth 14 times.",
+   "prompt": "Requirement (1) sets a p95 under 4 seconds per turn. Build the query behind the latency chart: one value per 5-minute window that you can compare directly with that target.",
+   "code_snippet": "requests\n| where timestamp > ago(1d)\n| where name == \"careloop.turn\"\n| summarize turn_latency = <BLANK_1>\n    by bin(timestamp, 5m)\n| render timechart",
+   "constraint_keywords": [
+    "p95 under 4 seconds",
+    "compare directly with that target"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "avg(duration)"
+    },
+    {
+     "key": "B",
+     "text": "percentile(duration, 95)"
+    },
+    {
+     "key": "C",
+     "text": "max(duration)"
+    },
+    {
+     "key": "D",
+     "text": "count()"
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "percentile(duration, 95) returns the time within which 95% of turns finish, which is exactly the statistic the requirement sets, so each 5-minute point compares directly with 4 seconds.",
+   "distractor_eliminations": {
+    "A": "An average hides the slow tail that a p95 target exists to catch.",
+    "C": "The maximum tracks single outliers, which overstates the tail.",
+    "D": "count measures traffic volume; it says nothing about latency."
+   },
+   "learn_topic": "Monitoring performance and SLA adherence with percentiles (D3.7; course L6.6)",
+   "course_lessons": [
+    "L6.6"
+   ]
+  },
+  {
+   "id": "Q28",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.6",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Brightwave Telecom: CareLoop is a support platform with router, billing, and retention agents. Requirements: (1) 99.9% monthly availability and p95 under 4 seconds per turn; (2) a $60,000 monthly model budget, alerting at 80%; (3) every escalated chat is reproducible from its trace; (4) a weekly LLM judge, calibrated to human QA, scores quality. Last Tuesday, billing and retention passed one chat back and forth 14 times.",
+   "prompt": "Replaying the looping chat with its recorded tool responses shows get_offer_eligibility returning eligible: null ever since a tool release renamed that field. Billing hands back whenever eligibility is unknown. What is the root cause and the fix?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "recorded tool responses",
+    "renamed that field",
+    "eligibility is unknown"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Model hallucination: raise the temperature so that the agents vary their replies."
+    },
+    {
+     "key": "B",
+     "text": "Too few turns: raise the handoff limit from 14 to 30."
+    },
+    {
+     "key": "C",
+     "text": "Silent tool schema drift: validate tool results against a pinned schema version and fail closed to human escalation, add a contract test, and keep a hop limit as a safety net."
+    },
+    {
+     "key": "D",
+     "text": "Model capacity: move the billing and retention agents to the flagship model."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "The replay pins the failure on the tool contract: a renamed field became null, and two agents kept passing an unresolvable case. Strict schema validation turns that drift into a visible error, the contract test blocks the next rename, and a hop limit stops any loop that remains.",
+   "distractor_eliminations": {
+    "A": "The agents behaved consistently; more randomness fixes nothing.",
+    "B": "More turns let the same loop burn more tokens.",
+    "D": "A bigger model still receives null from the tool."
+   },
+   "learn_topic": "Reliability monitoring: replay-based root cause analysis (D3.6; course L6.8)",
+   "course_lessons": [
+    "L6.8"
+   ]
+  },
+  {
+   "id": "Q29",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.7",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Brightwave Telecom: CareLoop is a support platform with router, billing, and retention agents. Requirements: (1) 99.9% monthly availability and p95 under 4 seconds per turn; (2) a $60,000 monthly model budget, alerting at 80%; (3) every escalated chat is reproducible from its trace; (4) a weekly LLM judge, calibrated to human QA, scores quality. Last Tuesday, billing and retention passed one chat back and forth 14 times.",
+   "prompt": "For the last hour, 1% of CareLoop turns have failed. Requirement (1) allows 0.1% failures over the month. How fast is the error budget burning, and what alerting fits?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "1% of CareLoop turns have failed",
+    "0.1% failures over the month"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "A burn rate of 10, which empties a 30-day budget in about 3 days; page on fast burn over short windows, and open a ticket for slow burn over longer windows."
+    },
+    {
+     "key": "B",
+     "text": "A burn rate of 1, so the budget lasts exactly the month and no alert is needed yet."
+    },
+    {
+     "key": "C",
+     "text": "A burn rate of 100, which empties the budget in about 7 hours; page only when the monthly total is spent."
+    },
+    {
+     "key": "D",
+     "text": "Burn rate can't be measured until the month ends, so review it in the monthly report."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "Burn rate is the observed error rate divided by the allowed one: 1% ÷ 0.1% = 10, so a 30-day budget lasts 30 ÷ 10 = 3 days. Multiwindow burn-rate alerts page quickly for steep burns and open tickets for slow ones.",
+   "distractor_eliminations": {
+    "B": "A 1% failure rate is ten times the allowed rate.",
+    "C": "1% ÷ 0.1% is 10, and alerting after the budget is gone is too late.",
+    "D": "Burn rate is computed continuously from recent error rates; waiting a month defeats the budget."
+   },
+   "learn_topic": "SLA adherence: error budgets and burn-rate alerting (D3.7; course L6.6)",
+   "course_lessons": [
+    "L6.6"
+   ]
+  },
+  {
+   "id": "Q30",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.9",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Brightwave Telecom: CareLoop is a support platform with router, billing, and retention agents. Requirements: (1) 99.9% monthly availability and p95 under 4 seconds per turn; (2) a $60,000 monthly model budget, alerting at 80%; (3) every escalated chat is reproducible from its trace; (4) a weekly LLM judge, calibrated to human QA, scores quality. Last Tuesday, billing and retention passed one chat back and forth 14 times.",
+   "prompt": "Finance wants requirement (2): a $60,000 monthly model budget with an alert at 80%. They also assume spending will stop automatically at $60,000. What should you implement?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "$60,000 monthly model budget",
+    "alert at 80%",
+    "stop automatically"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "A Cost Management budget on its own, since it shuts down the deployments at 100%."
+    },
+    {
+     "key": "B",
+     "text": "Raise the deployments' TPM quota so that the budget is reached more slowly."
+    },
+    {
+     "key": "C",
+     "text": "A monthly review of the invoice, with manual shutdowns when needed."
+    },
+    {
+     "key": "D",
+     "text": "A Cost Management budget with an 80% actual alert and a 100% forecast alert to an action group, plus hard ceilings from gateway token quotas, because a budget only alerts."
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "Cost Management budgets track spend and notify through action groups; they never stop resources. The forecast alert warns early, and enforcement comes from gateway token quotas that reject calls once an allocation is used up.",
+   "distractor_eliminations": {
+    "A": "Budgets notify; they don't stop spending on their own.",
+    "B": "More quota allows faster spending; it caps nothing.",
+    "C": "A monthly review finds the overspend after it has happened."
+   },
+   "learn_topic": "Monitoring and managing cost: budgets, alerts and quotas (D3.9; course L6.7)",
+   "course_lessons": [
+    "L6.7"
+   ]
+  },
+  {
+   "id": "Q31",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.5",
+   "type": "case_study",
+   "case_study_brief": "CASE STUDY — Brightwave Telecom: CareLoop is a support platform with router, billing, and retention agents. Requirements: (1) 99.9% monthly availability and p95 under 4 seconds per turn; (2) a $60,000 monthly model budget, alerting at 80%; (3) every escalated chat is reproducible from its trace; (4) a weekly LLM judge, calibrated to human QA, scores quality. Last Tuesday, billing and retention passed one chat back and forth 14 times.",
+   "prompt": "The pairwise judge in requirement (4) agrees with human QA only 61% of the time. It prefers the longer answer and favors whichever answer it sees first. How should you fix the judge?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "only 61% of the time",
+    "prefers the longer answer",
+    "whichever answer it sees first"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Judge each pair twice with the positions swapped, count a win only when both verdicts agree, score with a rubric that gives length no credit, and re-measure agreement on the human QA set."
+    },
+    {
+     "key": "B",
+     "text": "Ask the judge to be fair in its system prompt and keep the current setup."
+    },
+    {
+     "key": "C",
+     "text": "Replace the human QA set with the judge's own past verdicts."
+    },
+    {
+     "key": "D",
+     "text": "Cap both answers at 50 words so length can't matter."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "Swapping positions cancels order bias, because an inconsistent pair becomes a tie, and a rubric tied to resolution and accuracy removes the reward for length. Re-measuring against human QA shows whether the judge can be trusted again.",
+   "distractor_eliminations": {
+    "B": "A plea for fairness doesn't remove systematic position or length bias.",
+    "C": "Calibrating a judge against itself hides its errors.",
+    "D": "Truncation damages good answers and hides real quality differences."
+   },
+   "learn_topic": "Continuous improvement: LLM-as-a-judge bias and calibration (D3.5; course L6.2)",
+   "course_lessons": [
+    "L6.2"
+   ]
+  },
+  {
+   "id": "Q32",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.10",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "A worker processes claims from a Service Bus queue, but its spans land in the dependencies table, so request-based dashboards and failure rates miss it. Complete the span so that it lands in the requests table.",
+   "code_snippet": "tracer = trace.get_tracer(\"careloop.worker\")\n\nasync def handle(message):\n    ctx = propagator.extract(message.application_properties)\n    with tracer.start_as_current_span(\n        \"process claim\",\n        context=ctx,\n        kind=SpanKind.<BLANK_1>,\n    ):\n        await triage(message)",
+   "constraint_keywords": [
+    "land in the dependencies table",
+    "lands in the requests table"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "INTERNAL"
+    },
+    {
+     "key": "B",
+     "text": "CLIENT"
+    },
+    {
+     "key": "C",
+     "text": "CONSUMER"
+    },
+    {
+     "key": "D",
+     "text": "PRODUCER"
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "Application Insights maps SERVER and CONSUMER spans to the requests table, so marking the queue-processing span CONSUMER records it as an incoming operation with duration and success, while extract keeps it inside the sender's trace.",
+   "distractor_eliminations": {
+    "A": "INTERNAL is the default kind and maps to dependencies, which is the current problem.",
+    "B": "CLIENT marks an outgoing call and maps to dependencies.",
+    "D": "PRODUCER marks sending a message, the other side of the queue, and maps to dependencies."
+   },
+   "learn_topic": "Tracing: span kinds and Application Insights tables (D3.10; course L6.5)",
+   "course_lessons": [
+    "L6.5"
+   ]
+  },
+  {
+   "id": "Q33",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.2",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "You need a code-based evaluator that scores memory recall: 1.0 when the agent's reply contains the account ID stored in an earlier session, else 0.0. Complete the class so evaluate() can call it.",
+   "code_snippet": "class MemoryRecallEvaluator:\n    def __init__(self, id_field=\"account_id\"):\n        self.id_field = id_field\n\n    def <BLANK_1>(self, *, response, context, **kwargs):\n        expected = context[self.id_field]\n        hit = expected in response\n        return {\"memory_recall\": 1.0 if hit else 0.0}\n\nresult = evaluate(\n    data=\"memory_cases.jsonl\",\n    evaluators={\"memory\": MemoryRecallEvaluator()},\n)",
+   "constraint_keywords": [
+    "code-based evaluator",
+    "memory recall",
+    "account ID stored in an earlier session"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "__call__"
+    },
+    {
+     "key": "B",
+     "text": "evaluate"
+    },
+    {
+     "key": "C",
+     "text": "run"
+    },
+    {
+     "key": "D",
+     "text": "score"
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "evaluate() accepts any callable as an evaluator, so a class becomes one by defining __call__ with keyword inputs that match the dataset's columns and returning a dictionary of metric values.",
+   "distractor_eliminations": {
+    "B": "A method named evaluate is never invoked; the instance itself must be callable.",
+    "C": "run is an ordinary method name that the SDK never calls.",
+    "D": "score is ignored too, so the evaluator fails when the SDK calls the instance."
+   },
+   "learn_topic": "Evaluations for memory: custom code-based evaluators (D3.2; course L6.1)",
+   "course_lessons": [
+    "L6.1"
+   ]
+  },
+  {
+   "id": "Q34",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.6",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "Each turn logs a groundedness score. Alert when an agent's average over the last 24 hours falls more than 0.4 below its own 7-day baseline. Complete the query.",
+   "code_snippet": "let scores = customMetrics\n    | where name == \"groundedness\"\n    | extend agent = tostring(customDimensions.agent);\nlet baseline = scores\n    | where timestamp between (ago(8d) .. ago(1d))\n    | summarize base = avg(value) by agent;\nscores\n| where timestamp > ago(1d)\n| summarize current = avg(value) by agent\n| <BLANK_1> baseline on agent\n| where base - current > 0.4",
+   "constraint_keywords": [
+    "last 24 hours",
+    "more than 0.4 below",
+    "7-day baseline"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "union"
+    },
+    {
+     "key": "B",
+     "text": "join kind=inner"
+    },
+    {
+     "key": "C",
+     "text": "extend"
+    },
+    {
+     "key": "D",
+     "text": "project"
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "join kind=inner matches each agent's current average with its own baseline row on the agent column, so the final filter can compare the two and keep only agents whose score dropped by more than 0.4.",
+   "distractor_eliminations": {
+    "A": "union stacks the rows, so no single row holds both base and current.",
+    "C": "extend adds computed columns; it can't bring in another table.",
+    "D": "project keeps chosen columns of one table; it can't bring in the baseline."
+   },
+   "learn_topic": "Monitoring reliability: drift and quality regression alerts in KQL (D3.6; course L6.6)",
+   "course_lessons": [
+    "L6.6"
+   ]
+  },
+  {
+   "id": "Q35",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.8",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "The summarizer agent sometimes writes 2,000-token replies, which wrecks the per-turn token budget. Cap the generated tokens at 300 per call in the Responses API.",
+   "code_snippet": "response = client.responses.create(\n    model=\"gpt-4.1-mini\",\n    instructions=summary_policy,\n    input=ticket_text,\n    <BLANK_1>=300,\n)\nprint(response.usage.output_tokens)",
+   "constraint_keywords": [
+    "2,000-token replies",
+    "300 per call",
+    "Responses API"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "max_output_tokens"
+    },
+    {
+     "key": "B",
+     "text": "max_tokens"
+    },
+    {
+     "key": "C",
+     "text": "max_completion_tokens"
+    },
+    {
+     "key": "D",
+     "text": "truncation"
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "max_output_tokens is the Responses API's upper bound on generated tokens, reasoning tokens included, so each reply stops at 300 and the turn stays inside its budget.",
+   "distractor_eliminations": {
+    "B": "max_tokens is the older Chat Completions parameter, and the Responses API rejects it.",
+    "C": "max_completion_tokens is the Chat Completions name; the Responses API doesn't accept it.",
+    "D": "truncation controls how input context is dropped when it overflows; it doesn't cap output."
+   },
+   "learn_topic": "Optimizing token usage: token limits and loop controls (D3.8; course L6.4)",
+   "course_lessons": [
+    "L6.4"
+   ]
+  },
+  {
+   "id": "Q36",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.3",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "A 150,000-TPM deployment returns HTTP 429 during bursts, and the p95 turn time keeps climbing. Most calls generate fewer than 400 tokens. Which TWO changes help?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "HTTP 429 during bursts",
+    "p95 turn time keeps climbing",
+    "fewer than 400 tokens"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Set max_tokens to the model maximum on every call so that no reply is ever cut short."
+    },
+    {
+     "key": "B",
+     "text": "Set realistic output caps near 400 tokens, because the rate limiter counts the requested maximum when it estimates usage."
+    },
+    {
+     "key": "C",
+     "text": "Retry every 429 at once, in parallel, until it succeeds."
+    },
+    {
+     "key": "D",
+     "text": "Trim each prompt by dropping unused tool definitions and stale history, because prompt tokens count in full toward the same estimate."
+    },
+    {
+     "key": "E",
+     "text": "Lower the deployment's quota so that 429 errors happen less often."
+    }
+   ],
+   "correct_answers": [
+    "B",
+    "D"
+   ],
+   "why_correct": "The TPM limiter estimates each request from its prompt tokens plus the requested maximum, so tight caps and leaner prompts both fit more calls under the same limit, which cuts the 429s and the waiting behind them.",
+   "distractor_eliminations": {
+    "A": "Huge caps inflate every estimate, so throttling gets worse.",
+    "C": "Instant parallel retries create a retry storm.",
+    "E": "Less quota means more throttling."
+   },
+   "learn_topic": "Optimizing task duration: parallelism and rate limits (D3.3; course L6.4)",
+   "course_lessons": [
+    "L6.4"
+   ]
+  },
+  {
+   "id": "Q37",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.9",
+   "type": "order",
+   "case_study_brief": null,
+   "prompt": "Model spend is growing fast, and nobody can say which business unit drives it. Following the FinOps lifecycle, in which order should you act?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "nobody can say which business unit",
+    "FinOps lifecycle"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "1. Buy reservations for all deployments → 2. Set budgets → 3. Tag resources → 4. Publish reports"
+    },
+    {
+     "key": "B",
+     "text": "1. Enforce strict quotas on every unit → 2. Wait for complaints → 3. Tag the loudest units → 4. Raise their quotas"
+    },
+    {
+     "key": "C",
+     "text": "1. Inform: attribute every token to a unit through tags and gateway logs → 2. Inform: publish showback reports per unit → 3. Optimize: right-size models, cache, and reserve steady load → 4. Operate: enforce budgets, quotas, and policies, then repeat"
+    },
+    {
+     "key": "D",
+     "text": "1. Optimize prompts → 2. Operate budgets → 3. Inform finance → 4. Tag resources at the end of the year"
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "You can't optimize or govern what you can't attribute, so the lifecycle starts by making spend visible per unit. Optimization then targets the real drivers, and operating controls keep the gains before the cycle repeats.",
+   "distractor_eliminations": {
+    "A": "Reservations and budgets set before attribution are guesses.",
+    "B": "Quotas before visibility hit units blindly and reward whoever complains loudest.",
+    "D": "Tagging last means every earlier step ran without data."
+   },
+   "learn_topic": "Monitoring and managing cost: the FinOps lifecycle (D3.9; course L6.7)",
+   "course_lessons": [
+    "L6.7"
+   ]
+  },
+  {
+   "id": "Q38",
+   "domain": "D3",
+   "domain_name": "Evaluate, optimize, and monitor multi-agent solutions",
+   "objective": "D3.9",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "The gateway's token metric policy emits a TenantId dimension for 400 tenants, but the chargeback report shows spend for only about 100 of them. Which TWO statements explain and fix this?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "400 tenants",
+    "only about 100 of them"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Extend the metric retention period to two years."
+    },
+    {
+     "key": "B",
+     "text": "Metrics are sampled at 25%, so multiply each total by four."
+    },
+    {
+     "key": "C",
+     "text": "Each custom metric dimension keeps a limited number of unique values, so tenants past the limit are silently dropped; keep only low-cardinality dimensions, such as product line, on the metric."
+    },
+    {
+     "key": "D",
+     "text": "Add a client IP dimension so each tenant gets its own series."
+    },
+    {
+     "key": "E",
+     "text": "Build per-tenant chargeback from the gateway's LLM logs in Log Analytics, which record tokens per request, joined to each caller's subscription."
+    }
+   ],
+   "correct_answers": [
+    "C",
+    "E"
+   ],
+   "why_correct": "API Management caps the unique values per metric dimension, and data for new values is discarded without an error. Metrics suit a few low-cardinality dimensions, while per-request logs suit attribution across 400 tenants.",
+   "distractor_eliminations": {
+    "A": "Retention can't recover data that was never recorded.",
+    "B": "There is no sampling factor; the missing tenants were never tracked.",
+    "D": "Another high-cardinality dimension makes the limit bite even harder."
+   },
+   "learn_topic": "Cost monitoring: allocations and chargebacks at scale (D3.9; course L6.7)",
+   "course_lessons": [
+    "L6.7"
+   ]
+  },
+  {
+   "id": "Q39",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.1",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A FinOps reporting agent reads cost and usage data across one subscription to build weekly reports. It must not create or change budgets, exports, or any resources. Which role should its managed identity get?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "reads cost and usage data",
+    "must not create or change budgets"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Cost Management Contributor at the subscription"
+    },
+    {
+     "key": "B",
+     "text": "Cost Management Reader at the subscription"
+    },
+    {
+     "key": "C",
+     "text": "Contributor at the subscription"
+    },
+    {
+     "key": "D",
+     "text": "Owner at the resource group that holds the models"
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Cost Management Reader can view cost data and configuration, such as budgets and exports, at its scope and can't change any of them, which is least privilege for a reporting agent.",
+   "distractor_eliminations": {
+    "A": "Contributor rights include creating and editing budgets and exports.",
+    "C": "Contributor can change nearly every resource in the subscription.",
+    "D": "Owner can do anything, including granting access, and the scope misses the rest of the subscription."
+   },
+   "learn_topic": "Resource access: least-privilege RBAC for agents (D4.1; course L7.1)",
+   "course_lessons": [
+    "L7.1"
+   ]
+  },
+  {
+   "id": "Q40",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.2",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "API Management fronts the Foundry model endpoint. The gateway must authenticate to the backend with its own managed identity, so no API key is stored anywhere. Complete the inbound policy.",
+   "code_snippet": "<inbound>\n  <base />\n  <set-header name=\"api-key\" exists-action=\"delete\" />\n  <authentication-managed-identity\n      resource=\"<BLANK_1>\" />\n  <set-backend-service backend-id=\"foundry-models\" />\n</inbound>",
+   "constraint_keywords": [
+    "its own managed identity",
+    "no API key is stored anywhere"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "https://cognitiveservices.azure.com"
+    },
+    {
+     "key": "B",
+     "text": "https://management.azure.com"
+    },
+    {
+     "key": "C",
+     "text": "https://vault.azure.net"
+    },
+    {
+     "key": "D",
+     "text": "https://graph.microsoft.com"
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "The policy gets a Microsoft Entra token for the named resource and sends it as a bearer token. Foundry model endpoints accept the Azure AI services audience, cognitiveservices.azure.com, so no key is needed once the identity holds a data-plane role.",
+   "distractor_eliminations": {
+    "B": "That audience is Azure Resource Manager, for control-plane calls; the model endpoint rejects it.",
+    "C": "That audience is Key Vault, so the model endpoint rejects the token.",
+    "D": "That audience is Microsoft Graph, which the model endpoint doesn't accept."
+   },
+   "learn_topic": "Authentication flows: managed identity instead of API keys (D4.2; course L4.3, L7.2)",
+   "course_lessons": [
+    "L4.3",
+    "L7.2"
+   ]
+  },
+  {
+   "id": "Q41",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.3",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "Forty agent replicas read the same partner API secret from Key Vault on every request. Under load, Key Vault returns HTTP 429 and agent calls fail. The secret rotates every 30 days. What should you change?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "on every request",
+    "HTTP 429",
+    "rotates every 30 days"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Create a second Key Vault and alternate requests between the two."
+    },
+    {
+     "key": "B",
+     "text": "Cache the secret in memory in each replica, and re-read it from Key Vault only when the cached value fails or a rotation event arrives."
+    },
+    {
+     "key": "C",
+     "text": "Copy the secret into an environment variable at build time."
+    },
+    {
+     "key": "D",
+     "text": "Retry each 429 immediately until Key Vault answers."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Key Vault throttles high request rates, and Microsoft's guidance is to cache retrieved secrets in memory and re-read only when needed. Refreshing on failure or on a rotation event keeps the cache correct across the 30-day rotation.",
+   "distractor_eliminations": {
+    "A": "A second vault doubles the secrets to manage and still reads on every request.",
+    "C": "A build-time copy goes stale at the first rotation and leaks the secret into images.",
+    "D": "Instant retries add load and deepen the throttling."
+   },
+   "learn_topic": "Secrets management: Key Vault throttling, caching and rotation (D4.3; course L7.3)",
+   "course_lessons": [
+    "L7.3"
+   ]
+  },
+  {
+   "id": "Q42",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.4",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "A full AI Red Teaming Agent scan across all risk categories and attack strategies takes 3 hours and costs too much to run on every pull request. How should you keep shift-left coverage?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "takes 3 hours",
+    "every pull request",
+    "shift-left coverage"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Run a small scan with a few objectives and the riskiest strategies on each pull request, run the full scan nightly and before each release, and block promotion if either fails."
+    },
+    {
+     "key": "B",
+     "text": "Run the full scan only once a quarter."
+    },
+    {
+     "key": "C",
+     "text": "Drop red teaming from the pipeline and rely on content filters."
+    },
+    {
+     "key": "D",
+     "text": "Run the full scan on every pull request and let developers merge while it runs."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "A small, targeted scan gives every change fast feedback, and the full nightly and pre-release scans keep the depth, so coverage stays continuous while cost and waiting time stay low.",
+   "distractor_eliminations": {
+    "B": "Quarterly scans let months of risky changes ship untested.",
+    "C": "Content filters don't replace adversarial probing of the whole agent.",
+    "D": "Merging before results arrive means the scan gates nothing."
+   },
+   "learn_topic": "Shift-left security with the AI Red Teaming Agent (D4.4; course L7.4)",
+   "course_lessons": [
+    "L7.4"
+   ]
+  },
+  {
+   "id": "Q43",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.8",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "You want to compare a new model version's cost per conversation and its quality scores on real production traffic before any customer sees its answers. Which release methodology fits?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "real production traffic",
+    "before any customer sees"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Canary: send 5% of customers to the new version."
+    },
+    {
+     "key": "B",
+     "text": "Blue/green: switch all traffic at once and switch back if needed."
+    },
+    {
+     "key": "C",
+     "text": "Big bang: replace the old version over a weekend."
+    },
+    {
+     "key": "D",
+     "text": "Shadow deployment: mirror a sample of live requests to the new version with side-effecting tools stubbed, discard its responses, and score its cost and quality offline."
+    }
+   ],
+   "correct_answers": [
+    "D"
+   ],
+   "why_correct": "Shadowing runs real traffic through the new version while customers still get the current version's answers, so you measure cost and quality on production inputs with zero customer exposure.",
+   "distractor_eliminations": {
+    "A": "A canary shows the new answers to real customers.",
+    "B": "Blue/green exposes every customer at the moment of the switch.",
+    "C": "A big bang exposes everyone and offers no comparison."
+   },
+   "learn_topic": "Choosing a release methodology: shadow, canary, blue/green (D4.8; course L7.8)",
+   "course_lessons": [
+    "L7.8"
+   ]
+  },
+  {
+   "id": "Q44",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.9",
+   "type": "code",
+   "case_study_brief": null,
+   "prompt": "You want to split traffic 90/10 between two Container Apps revisions of an agent, and roll back by moving the weights. Complete the Bicep configuration.",
+   "code_snippet": "configuration: {\n  activeRevisionsMode: '<BLANK_1>'\n  ingress: {\n    external: true\n    targetPort: 8080\n    traffic: [\n      { revisionName: 'careloop--v7', weight: 90 }\n      { revisionName: 'careloop--v8', weight: 10 }\n    ]\n  }\n}",
+   "constraint_keywords": [
+    "split traffic 90/10",
+    "roll back by moving the weights"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Single"
+    },
+    {
+     "key": "B",
+     "text": "Multiple"
+    },
+    {
+     "key": "C",
+     "text": "Canary"
+    },
+    {
+     "key": "D",
+     "text": "Parallel"
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Multiple revision mode keeps several revisions active at once, which traffic weights require, so a rollback is just a weight change back to the old revision.",
+   "distractor_eliminations": {
+    "A": "Single mode keeps only one active revision, so there's nothing to split traffic with.",
+    "C": "Canary isn't a revision mode; you build a canary from weights in Multiple mode.",
+    "D": "Parallel isn't a valid revision mode."
+   },
+   "learn_topic": "Multi-environment release: rollout and rollback with revisions (D4.9; course L7.8)",
+   "course_lessons": [
+    "L7.8"
+   ]
+  },
+  {
+   "id": "Q45",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.10",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "An evaluation gate compares a candidate with the baseline on 40 test cases. Scores move by up to 0.15 between identical runs, and today the candidate is 0.1 lower. How should the automated gate decide?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "40 test cases",
+    "up to 0.15 between identical runs",
+    "0.1 lower"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Fail the release, because any drop below the baseline is a regression."
+    },
+    {
+     "key": "B",
+     "text": "Pass the release, because the drop is smaller than 0.15."
+    },
+    {
+     "key": "C",
+     "text": "Score both versions on the same cases, compute a confidence interval for the paired difference, grow the test set if it is too wide, and fail only when the drop is clearly beyond an agreed tolerance."
+    },
+    {
+     "key": "D",
+     "text": "Rerun the evaluation until the candidate scores higher, then ship."
+    }
+   ],
+   "correct_answers": [
+    "C"
+   ],
+   "why_correct": "A 0.1 drop inside 0.15 of run-to-run noise can't be told apart from chance. A paired comparison with a confidence interval, on a set large enough to be decisive, separates real regressions from noise against a stated tolerance.",
+   "distractor_eliminations": {
+    "A": "Failing on noise blocks good releases at random.",
+    "B": "Passing on noise lets real regressions of the same size through.",
+    "D": "Rerunning until green is cherry-picking."
+   },
+   "learn_topic": "Testing strategy: automated evaluation gates and noise (D4.10; course L7.7)",
+   "course_lessons": [
+    "L7.7"
+   ]
+  },
+  {
+   "id": "Q46",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.11",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "Alert rules and action groups differ between test and production, because people create them by hand in the portal. Which TWO practices should the CI/CD design require?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "differ between test and production",
+    "by hand in the portal"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Define alert rules and action groups in Bicep modules, parameterized per environment and deployed by the pipeline."
+    },
+    {
+     "key": "B",
+     "text": "Export production alerts to a spreadsheet each month for review."
+    },
+    {
+     "key": "C",
+     "text": "Let each on-call engineer tune alerts in production as needed."
+    },
+    {
+     "key": "D",
+     "text": "Grant write access on production monitoring resources only to the pipeline's deployment identity, and give engineers Monitoring Reader."
+    },
+    {
+     "key": "E",
+     "text": "Create the alerts in the test portal and copy them to production by hand."
+    }
+   ],
+   "correct_answers": [
+    "A",
+    "D"
+   ],
+   "why_correct": "Alerts as code make every environment come from the same reviewed source, and limiting production writes to the pipeline identity stops portal edits from creating the drift again.",
+   "distractor_eliminations": {
+    "B": "A spreadsheet documents drift; it doesn't prevent it.",
+    "C": "Ad hoc edits are exactly what caused the drift.",
+    "E": "Copying by hand repeats the original problem."
+   },
+   "learn_topic": "CI/CD requirements: infrastructure as code for monitoring (D4.11; course L7.8, L6.5)",
+   "course_lessons": [
+    "L7.8",
+    "L6.5"
+   ]
+  },
+  {
+   "id": "Q47",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.9",
+   "type": "order",
+   "case_study_brief": null,
+   "prompt": "Agent API v1 must be retired after v2 ships, with no consumer broken without warning. Which release-management sequence is correct?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "retired after v2 ships",
+    "no consumer broken without warning"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "1. Delete v1 → 2. Announce the change → 3. Watch for errors → 4. Restore v1 if needed"
+    },
+    {
+     "key": "B",
+     "text": "1. Announce deprecation with Deprecation and Sunset headers on v1 responses → 2. Track v1 calls per consumer by version → 3. Help consumers migrate until v1 traffic drains to zero → 4. Remove v1 and release its deployment and quota"
+    },
+    {
+     "key": "C",
+     "text": "1. Move v1's quota to v2 → 2. Let v1 calls fail with 429 → 3. Announce the change → 4. Delete v1"
+    },
+    {
+     "key": "D",
+     "text": "1. Remove v1 → 2. Add Sunset headers to v2 → 3. Track errors → 4. Write the postmortem"
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "Consumers get advance, machine-readable notice first, version telemetry shows who still depends on v1, the drain proves nobody is left, and only then are v1 and its quota removed.",
+   "distractor_eliminations": {
+    "A": "Deleting first breaks every remaining consumer without warning.",
+    "C": "Starving v1 of quota breaks consumers before anyone is told.",
+    "D": "Sunset headers belong on the version being retired, and removing v1 first breaks consumers."
+   },
+   "learn_topic": "Release management: deprecating and retiring agent versions (D4.9; course L6.7, L7.8)",
+   "course_lessons": [
+    "L6.7",
+    "L7.8"
+   ]
+  },
+  {
+   "id": "Q48",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.1",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "Agents run in a virtual network with no public outbound access. Their traces must still reach Application Insights, and telemetry must not travel over the public internet. What should you configure?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "no public outbound access",
+    "must not travel over the public internet"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Open outbound internet access for the agents' subnet."
+    },
+    {
+     "key": "B",
+     "text": "An Azure Monitor Private Link Scope with a private endpoint in the virtual network, with Application Insights and its workspace added to the scope."
+    },
+    {
+     "key": "C",
+     "text": "A service endpoint for Azure Storage on the agents' subnet."
+    },
+    {
+     "key": "D",
+     "text": "Write traces to local disk and copy them out every night."
+    }
+   ],
+   "correct_answers": [
+    "B"
+   ],
+   "why_correct": "An Azure Monitor Private Link Scope connects the virtual network to Azure Monitor through a private endpoint, so ingestion and queries use private IP addresses with no public egress.",
+   "distractor_eliminations": {
+    "A": "Public egress breaks the network requirement.",
+    "C": "A storage service endpoint doesn't carry Application Insights ingestion.",
+    "D": "Nightly copies lose live alerting and still need a path out."
+   },
+   "learn_topic": "Resource access: network boundaries for telemetry (D4.1; course L7.1)",
+   "course_lessons": [
+    "L7.1"
+   ]
+  },
+  {
+   "id": "Q49",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.6",
+   "type": "multi",
+   "case_study_brief": null,
+   "prompt": "A telecom rule says the retention agent may never promise a bill credit above the customer's plan limit, and compliance needs proof of every blocked promise. Which TWO controls implement this custom guardrail?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "never promise a bill credit above",
+    "proof of every blocked promise"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "Add 'never promise large credits' in bold to the system prompt."
+    },
+    {
+     "key": "B",
+     "text": "A deterministic output check that parses any credit amount and compares it with the plan catalog's limit, blocking or rewriting the reply before it is sent."
+    },
+    {
+     "key": "C",
+     "text": "A monthly audit of a random 1% of transcripts."
+    },
+    {
+     "key": "D",
+     "text": "Log each block as a structured event with the trace ID, the plan, and the attempted amount, and alert on spikes."
+    },
+    {
+     "key": "E",
+     "text": "Let the agent decide case by case whether the limit applies."
+    }
+   ],
+   "correct_answers": [
+    "B",
+    "D"
+   ],
+   "why_correct": "The catalog comparison enforces the limit in code on every reply, and structured block events give compliance a complete, traceable record, while a spike in blocks reveals a prompt or model regression.",
+   "distractor_eliminations": {
+    "A": "Prompt text is advice that persuasive users can talk past.",
+    "C": "A 1% sample proves nothing about every promise and arrives too late.",
+    "E": "Case-by-case discretion is the opposite of a fixed limit."
+   },
+   "learn_topic": "Custom guardrails for domain-specific constraints (D4.6; course L7.5)",
+   "course_lessons": [
+    "L7.5"
+   ]
+  },
+  {
+   "id": "Q50",
+   "domain": "D4",
+   "domain_name": "Secure, govern, and deploy multi-agent solutions",
+   "objective": "D4.8",
+   "type": "single",
+   "case_study_brief": null,
+   "prompt": "You change only a prompt version. You want to expose it to 10% of users, widen it gradually, and turn it off within seconds without a redeployment. What should you use?",
+   "code_snippet": null,
+   "constraint_keywords": [
+    "only a prompt version",
+    "turn it off within seconds",
+    "without a redeployment"
+   ],
+   "options": [
+    {
+     "key": "A",
+     "text": "A feature flag in Azure App Configuration with percentage targeting, read at runtime, that selects the prompt version."
+    },
+    {
+     "key": "B",
+     "text": "A new container image for every prompt version, released by blue/green."
+    },
+    {
+     "key": "C",
+     "text": "Edit the prompt directly in production and watch the dashboards."
+    },
+    {
+     "key": "D",
+     "text": "A separate Foundry resource for the new prompt."
+    }
+   ],
+   "correct_answers": [
+    "A"
+   ],
+   "why_correct": "A runtime feature flag separates release from deployment: targeting widens exposure step by step, and turning the flag off reverts within seconds with no new build.",
+   "distractor_eliminations": {
+    "B": "Rebuilding images for a text change is slow, and a rollback still needs a deployment.",
+    "C": "Editing live gives no gradual exposure and no fast, recorded way back.",
+    "D": "A new resource adds cost and setup and still gives no percentage rollout."
+   },
+   "learn_topic": "Release methodology: feature flags for prompt versions (D4.8; course L7.8)",
+   "course_lessons": [
+    "L7.8"
+   ]
+  }
+ ]
+}

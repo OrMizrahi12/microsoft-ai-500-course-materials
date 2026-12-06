@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam AI-500 Simulation #3: Evaluation, Observability, Cost Governance &amp; Incident Replay (50 Questions)</title>
+<style>
+  :root {
+    --bg: #0b1018;
+    --panel: #111824;
+    --panel-deep: #090e17;
+    --border: #253348;
+    --text: #f0f6fc;
+    --muted: #9fb0c7;
+    --blue: #58a6ff;
+    --blue-bg: #142847;
+    --green: #3fb950;
+    --green-bright: #56d364;
+    --green-bg: #0e291b;
+    --red: #f85149;
+    --red-bg: #2e1418;
+    --amber: #e3b341;
+    --amber-bg: #2c220c;
+    --purple: #bc8cff;
+    --purple-bg: #221738;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100vw; height: 100vh; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Ubuntu Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  .screen { display: none; width: 100%; height: 100%; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ============ START SCREEN ============ */
+  #screen-start {
+    justify-content: center; align-items: center; padding: 40px 64px;
+    background: radial-gradient(circle at 20% 20%, #13223a 0%, #0b1018 55%);
+  }
+  .start-card {
+    width: 100%; max-width: 1460px; background: var(--panel);
+    border: 1.5px solid #2b3d59; border-radius: 18px; padding: 44px 52px;
+    display: flex; flex-direction: column; gap: 26px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .brand-row { display: flex; justify-content: space-between; align-items: center; }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--green-bg); border: 1px solid var(--green); color: var(--green-bright);
+    padding: 8px 18px; border-radius: 999px; font-weight: 700; font-size: 18px;
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+  }
+  .exam-tag {
+    background: var(--blue-bg); border: 1px solid var(--blue); color: #8cc4ff;
+    padding: 8px 18px; border-radius: 999px; font-weight: 700; font-size: 18px;
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+  }
+  .start-title { font-size: 46px; font-weight: 800; line-height: 1.15; color: #ffffff; }
+  .start-title span { color: var(--blue); }
+  .start-sub { font-size: 22px; color: var(--muted); line-height: 1.45; max-width: 1180px; }
+  .start-kpis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+  }
+  .start-kpi {
+    background: var(--panel-deep); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 22px;
+  }
+  .start-kpi .kv {
+    font-size: 30px; font-weight: 800; color: var(--green-bright);
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+  }
+  .start-kpi .kl { font-size: 17px; color: var(--muted); margin-top: 4px; }
+  .blueprint-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  }
+  .bp-tile {
+    background: var(--panel-deep); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .bp-tile .bd { font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace; font-size: 17px; font-weight: 800; color: var(--blue); }
+  .bp-tile .bn { font-size: 16px; color: #e2eaf4; font-weight: 600; line-height: 1.3; }
+  .bp-tile .bw { font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace; font-size: 16px; color: var(--green-bright); margin-top: auto; }
+  .start-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .start-note { font-size: 18px; color: var(--muted); }
+  .btn-primary {
+    background: linear-gradient(135deg, #2ea043, #238636); color: #ffffff;
+    border: 1.5px solid #56d364; border-radius: 12px; padding: 16px 36px;
+    font-size: 22px; font-weight: 800; letter-spacing: 0.2px;
+    transition: transform 0.1s, filter 0.15s;
+  }
+  .btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
+  /* ============ EXAM SCREEN ============ */
+  #screen-exam { padding: 14px 24px 16px; gap: 10px; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    padding-bottom: 10px; border-bottom: 1.5px solid #1f2b3d; flex-shrink: 0;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0; }
+  .tb-brand { font-size: 21px; font-weight: 800; color: var(--blue); white-space: nowrap; }
+  .pill {
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-size: 16px; font-weight: 700; padding: 5px 12px; border-radius: 8px;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .pill-q { background: var(--green-bg); border: 1px solid var(--green); color: var(--green-bright); }
+  .pill-dom { background: var(--blue-bg); border: 1px solid var(--blue); color: #9cd0ff; }
+  .pill-obj { background: var(--purple-bg); border: 1px solid var(--purple); color: #d9b8ff; }
+  .pill-type { background: var(--amber-bg); border: 1px solid var(--amber); color: #f4cc6a; }
+  .tb-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .timer-box {
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-size: 18px; font-weight: 800; color: #f0f6fc;
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 5px 14px; border-radius: 8px;
+  }
+  .tb-btn {
+    background: var(--panel); border: 1px solid #354762; color: #dce6f2;
+    font-size: 16px; font-weight: 700; padding: 6px 14px; border-radius: 8px;
+  }
+  .tb-btn:hover { border-color: var(--blue); color: #ffffff; }
+  .tb-btn.flagged { background: var(--amber-bg); border-color: var(--amber); color: #f4cc6a; }
+
+  .progress-wrap {
+    width: 100%; height: 7px; background: #161f2f; border-radius: 999px;
+    overflow: hidden; flex-shrink: 0;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, #58a6ff, #3fb950);
+    transition: width 0.25s ease;
+  }
+
+  .case-banner {
+    display: none; background: #131c33; border: 1.5px solid #4d78cc;
+    border-left: 6px solid var(--blue); border-radius: 10px;
+    padding: 9px 16px; font-size: 16.5px; line-height: 1.32; color: #dceaff;
+    flex-shrink: 0;
+  }
+  .case-banner.show { display: block; }
+  .case-banner strong { color: #79c0ff; }
+
+  .main-grid {
+    display: grid; grid-template-columns: 1.24fr 0.76fr; gap: 18px;
+    flex: 1; min-height: 0;
+  }
+
+  .q-col {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 18px 22px; display: flex; flex-direction: column; gap: 11px;
+    min-height: 0; overflow: hidden;
+  }
+  .q-prompt {
+    font-size: 21px; font-weight: 600; line-height: 1.34; color: #ffffff;
+    flex-shrink: 0;
+  }
+  .q-prompt.compact { font-size: 19.5px; line-height: 1.3; }
+  .constraints-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+  }
+  .c-lbl {
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-size: 14.5px; font-weight: 800; color: var(--amber); letter-spacing: 0.4px;
+  }
+  .c-chip {
+    background: var(--amber-bg); border: 1px solid #8a691e; color: #f5d073;
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-size: 15px; font-weight: 700; padding: 3px 10px; border-radius: 6px;
+  }
+
+  .code-box {
+    display: none; background: #070b12; border: 1.5px solid #2b4266;
+    border-left: 5px solid var(--blue); border-radius: 10px;
+    padding: 11px 16px; flex-shrink: 0;
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-size: 16.5px; line-height: 1.38; color: #e6edf3;
+    white-space: pre; overflow: hidden;
+  }
+  .code-box.show { display: block; }
+  .code-blank {
+    background: #3d2c09; color: #ffd66b; border: 1px solid #d29922;
+    padding: 0 5px; border-radius: 4px; font-weight: 800;
+  }
+
+  .options-list {
+    display: flex; flex-direction: column; gap: 9px;
+    flex: 1; min-height: 0; justify-content: center;
+  }
+  .opt-card {
+    width: 100%; text-align: left;
+    background: var(--panel-deep); border: 1.5px solid #29384e; border-radius: 11px;
+    padding: 12px 16px; display: flex; align-items: center; gap: 14px;
+    color: #e6edf3; transition: border-color 0.14s, background 0.14s, opacity 0.18s;
+  }
+  .opt-card.dense { padding: 9px 14px; gap: 12px; }
+  .opt-card:hover:not(:disabled) { border-color: var(--blue); background: #111d30; }
+  .opt-card.selected {
+    background: var(--blue-bg); border: 2px solid var(--blue); color: #ffffff;
+  }
+  .opt-card.correct {
+    background: var(--green-bg); border: 2px solid var(--green-bright); color: #ffffff;
+  }
+  .opt-card.wrong-picked {
+    background: var(--red-bg); border: 2px solid var(--red); color: #ffd7d5;
+  }
+  .opt-card.eliminated {
+    opacity: 0.46; border-color: #3a2328; background: #0c0f16;
+  }
+  .opt-key {
+    width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #1a2436; border: 1px solid #384c6b; color: #a9c7ea;
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-size: 19px; font-weight: 800;
+  }
+  .opt-card.selected .opt-key { background: var(--blue); border-color: #9cd0ff; color: #061120; }
+  .opt-card.correct .opt-key { background: var(--green-bright); border-color: #8df09b; color: #051c0d; }
+  .opt-card.wrong-picked .opt-key { background: var(--red); border-color: #ff9a95; color: #240606; }
+  .opt-text {
+    font-size: 18.5px; line-height: 1.3; font-weight: 500; flex: 1;
+  }
+  .opt-card.dense .opt-text { font-size: 17px; line-height: 1.25; }
+  .opt-badge {
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-size: 13.5px; font-weight: 800; padding: 4px 10px; border-radius: 6px;
+    white-space: nowrap; flex-shrink: 0; display: none;
+  }
+  .opt-card.selected .opt-badge { display: inline-block; background: #1e3f6e; color: #9cd0ff; }
+  .opt-card.correct .opt-badge { display: inline-block; background: #1b5e2e; color: #8df09b; }
+  .opt-card.wrong-picked .opt-badge { display: inline-block; background: #6b1d20; color: #ffb3b0; }
+  .opt-card.eliminated .opt-badge { display: inline-block; background: #26181c; color: #d68582; }
+
+  .action-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 8px; border-top: 1px solid #1f2b3d; flex-shrink: 0;
+  }
+  .act-left { display: flex; align-items: center; gap: 12px; }
+  .select-hint { font-size: 16.5px; color: var(--muted); font-weight: 600; }
+  .act-right { display: flex; align-items: center; gap: 12px; }
+  .btn-sec {
+    background: #162030; border: 1.5px solid #32445e; color: #dce6f2;
+    border-radius: 10px; padding: 10px 20px; font-size: 18px; font-weight: 700;
+  }
+  .btn-sec:hover:not(:disabled) { border-color: var(--blue); color: #ffffff; }
+  .btn-sec:disabled { opacity: 0.4; cursor: default; }
+  .btn-check {
+    background: linear-gradient(135deg, #2f81f7, #1f6feb); border: 1.5px solid #79c0ff;
+    color: #ffffff; border-radius: 10px; padding: 10px 26px; font-size: 19px; font-weight: 800;
+  }
+  .btn-check:disabled { opacity: 0.4; cursor: default; }
+  .btn-next {
+    background: linear-gradient(135deg, #2ea043, #238636); border: 1.5px solid #56d364;
+    color: #ffffff; border-radius: 10px; padding: 10px 26px; font-size: 19px; font-weight: 800;
+    display: none;
+  }
+  .btn-next.show { display: inline-block; }
+
+  /* ============ RIGHT PANEL (COACH / RATIONALE) ============ */
+  .r-col {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
+    min-height: 0; overflow: hidden;
+  }
+  .r-panel { display: none; flex-direction: column; gap: 12px; height: 100%; }
+  .r-panel.active { display: flex; }
+  .r-head {
+    font-size: 20px; font-weight: 800; color: var(--blue);
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 8px; border-bottom: 1px solid #1f2b3d;
+  }
+  .r-card {
+    background: var(--panel-deep); border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px 15px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .r-card.win { border-left: 5px solid var(--green-bright); background: #0c1d15; }
+  .r-card.elim { border-left: 5px solid var(--red); background: #191015; flex: 1; min-height: 0; }
+  .r-card.info { border-left: 5px solid var(--blue); }
+  .r-card.purple { border-left: 5px solid var(--purple); }
+  .r-lbl {
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-size: 15px; font-weight: 800; letter-spacing: 0.4px;
+  }
+  .r-lbl.green { color: var(--green-bright); }
+  .r-lbl.red { color: #ff8c86; }
+  .r-lbl.blue { color: #79c0ff; }
+  .r-lbl.purple { color: #d2a8ff; }
+  .r-body { font-size: 17.5px; line-height: 1.38; color: #e8f0fa; }
+  .elim-list { display: flex; flex-direction: column; gap: 8px; }
+  .elim-item { font-size: 16.5px; line-height: 1.32; color: #e2d8dc; }
+  .elim-item strong {
+    color: #ff948f; font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+  }
+  .verdict-banner {
+    padding: 12px 16px; border-radius: 10px; font-size: 20px; font-weight: 800;
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .verdict-banner.pass { background: var(--green-bg); border: 1.5px solid var(--green-bright); color: var(--green-bright); }
+  .verdict-banner.miss { background: var(--red-bg); border: 1.5px solid var(--red); color: #ff9c97; }
+  .coach-steps { display: flex; flex-direction: column; gap: 9px; font-size: 17.5px; color: #dce6f2; line-height: 1.35; }
+  .coach-step { display: flex; gap: 10px; align-items: flex-start; }
+  .coach-num {
+    width: 26px; height: 26px; border-radius: 6px; background: var(--blue-bg);
+    color: #79c0ff; font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .mini-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: auto; }
+  .mkpi {
+    background: var(--panel-deep); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; text-align: center;
+  }
+  .mkpi .mv { font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace; font-size: 22px; font-weight: 800; color: var(--green-bright); }
+  .mkpi .ml { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .learn-foot {
+    margin-top: auto; background: #0d1626; border: 1px solid #263956; border-radius: 9px;
+    padding: 10px 14px; font-size: 15.5px; color: #a7c6ea;
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+  }
+
+  /* ============ NAVIGATOR MODAL ============ */
+  #nav-modal {
+    display: none; position: fixed; inset: 0; background: rgba(5, 9, 16, 0.84);
+    z-index: 50; justify-content: center; align-items: center; padding: 40px;
+  }
+  #nav-modal.open { display: flex; }
+  .nav-box {
+    background: var(--panel); border: 1.5px solid var(--blue); border-radius: 16px;
+    padding: 26px 30px; width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 18px;
+  }
+  .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px; }
+  .nav-cell {
+    background: var(--panel-deep); border: 1.5px solid var(--border); color: #dce6f2;
+    border-radius: 8px; padding: 12px 6px; font-weight: 800; font-size: 17px;
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+  }
+  .nav-cell.done-ok { background: var(--green-bg); border-color: var(--green); color: var(--green-bright); }
+  .nav-cell.done-bad { background: var(--red-bg); border-color: var(--red); color: #ff9c97; }
+  .nav-cell.curr { border-color: var(--blue); box-shadow: 0 0 0 2px #58a6ff; }
+  .nav-cell.flagged { border-color: var(--amber); }
+
+  /* ============ FINAL SCORE REPORT SCREEN ============ */
+  #screen-report {
+    padding: 26px 40px 28px; gap: 18px;
+    background: radial-gradient(circle at 80% 15%, #112922 0%, #0b1018 55%);
+  }
+  .rep-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 14px; border-bottom: 1.5px solid #223247;
+  }
+  .rep-title { font-size: 36px; font-weight: 800; color: #ffffff; }
+  .rep-title span { color: var(--green-bright); }
+  .rep-sub { font-size: 19px; color: var(--muted); margin-top: 4px; }
+  .pass-badge {
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-size: 26px; font-weight: 900; padding: 12px 28px; border-radius: 12px;
+    background: var(--green-bg); border: 2px solid var(--green-bright); color: var(--green-bright);
+    box-shadow: 0 0 28px rgba(63, 185, 80, 0.28);
+  }
+  .pass-badge.fail {
+    background: var(--red-bg); border-color: var(--red); color: #ff948f; box-shadow: none;
+  }
+  .rep-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .rep-kpi {
+    background: var(--panel); border: 1.5px solid #263850; border-radius: 14px;
+    padding: 18px 22px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .rep-kpi.hl { border-color: var(--green); background: #0e1e19; }
+  .rep-kpi .rv {
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-size: 36px; font-weight: 900; color: var(--green-bright);
+  }
+  .rep-kpi .rl { font-size: 17px; color: var(--muted); font-weight: 600; }
+  .rep-body { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 20px; flex: 1; min-height: 0; }
+  .rep-card {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 22px 26px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .rep-card h2 { font-size: 23px; font-weight: 800; color: var(--blue); }
+  .dom-rows { display: flex; flex-direction: column; gap: 14px; flex: 1; justify-content: center; }
+  .dom-row {
+    background: var(--panel-deep); border: 1px solid #223045; border-radius: 10px;
+    padding: 13px 16px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .dom-top { display: flex; justify-content: space-between; align-items: center; }
+  .dom-name { font-size: 18.5px; font-weight: 700; color: #f0f6fc; }
+  .dom-score {
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-size: 18px; font-weight: 800; color: var(--green-bright);
+  }
+  .dom-track { width: 100%; height: 12px; background: #192436; border-radius: 999px; overflow: hidden; }
+  .dom-fill { height: 100%; background: linear-gradient(90deg, #58a6ff, #3fb950); border-radius: 999px; }
+  .habit-list { display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: center; }
+  .habit-item {
+    background: var(--panel-deep); border: 1px solid #233349; border-left: 4px solid var(--green);
+    border-radius: 10px; padding: 12px 15px; font-size: 17.5px; line-height: 1.35; color: #e2ecf8;
+  }
+  .habit-item strong { color: #79c0ff; }
+  .rep-footer { display: flex; justify-content: space-between; align-items: center; }
+  .rep-foot-note {
+    font-family: "JetBrains Mono", "Ubuntu Sans Mono", monospace;
+    font-size: 17px; color: var(--green-bright); font-weight: 700;
+  }
+  .rep-btns { display: flex; gap: 14px; }
+
+  /* Responsive compact density for 135% DPI (1422x800 CSS viewport -> 1920x1080 physical) & laptops */
+  @media (max-height: 860px), (max-width: 1520px) {
+    #screen-start { padding: 20px 36px; }
+    .start-card { padding: 26px 34px; gap: 16px; }
+    .brand-pill, .exam-tag { font-size: 14px; padding: 6px 14px; }
+    .start-title { font-size: 34px; }
+    .start-sub { font-size: 16px; }
+    .start-kpis { gap: 12px; }
+    .start-kpi { padding: 12px 16px; }
+    .start-kpi .kv { font-size: 24px; }
+    .start-kpi .kl { font-size: 13.5px; }
+    .blueprint-grid { gap: 10px; }
+    .bp-tile { padding: 11px 13px; gap: 4px; }
+    .bp-tile .bd, .bp-tile .bw { font-size: 13.5px; }
+    .bp-tile .bn { font-size: 13.5px; }
+    .start-note { font-size: 14.5px; }
+    .btn-primary { font-size: 17px; padding: 12px 26px; }
+
+    #screen-exam { padding: 10px 18px 11px; gap: 7px; }
+    .topbar { padding-bottom: 7px; gap: 8px; }
+    .tb-brand { font-size: 16.5px; }
+    .pill { font-size: 13px; padding: 4px 9px; }
+    .timer-box { font-size: 14.5px; padding: 4px 11px; }
+    .tb-btn { font-size: 13px; padding: 4px 11px; }
+    .progress-wrap { height: 5px; }
+    .case-banner { padding: 6px 12px; font-size: 13px; line-height: 1.26; }
+    .main-grid { gap: 13px; }
+    .q-col { padding: 12px 16px; gap: 8px; }
+    .q-prompt { font-size: 16.5px; line-height: 1.3; }
+    .q-prompt.compact { font-size: 15.2px; line-height: 1.25; }
+    .c-lbl { font-size: 12px; }
+    .c-chip { font-size: 12.2px; padding: 2px 8px; }
+    .code-box { padding: 8px 12px; font-size: 13.2px; line-height: 1.32; }
+    .options-list { gap: 7px; }
+    .opt-card { padding: 9px 12px; gap: 11px; border-radius: 9px; }
+    .opt-card.dense { padding: 6.5px 11px; gap: 10px; }
+    .opt-key { width: 28px; height: 28px; font-size: 15px; border-radius: 6px; }
+    .opt-text { font-size: 14.8px; line-height: 1.25; }
+    .opt-card.dense .opt-text { font-size: 13.4px; line-height: 1.22; }
+    .opt-badge { font-size: 11px; padding: 3px 7px; }
+    .action-bar { padding-top: 6px; }
+    .select-hint { font-size: 13.5px; }
+    .btn-sec, .btn-check, .btn-next { font-size: 14.5px; padding: 7px 18px; border-radius: 8px; }
+
+    .r-col { padding: 12px 15px; gap: 9px; }
+    .r-panel { gap: 9px; }
+    .r-head { font-size: 16px; padding-bottom: 6px; }
+    .r-card { padding: 9px 12px; gap: 5px; }
+    .r-lbl { font-size: 12px; }
+    .r-body { font-size: 13.8px; line-height: 1.32; }
+    .elim-list { gap: 5px; }
+    .elim-item { font-size: 13px; line-height: 1.27; }
+    .verdict-banner { padding: 8px 12px; font-size: 15.5px; }
+    .coach-steps { gap: 7px; font-size: 13.8px; }
+    .coach-num { width: 22px; height: 22px; font-size: 12.5px; }
+    .mkpi { padding: 7px 9px; }
+    .mkpi .mv { font-size: 17px; }
+    .mkpi .ml { font-size: 11.5px; }
+    .learn-foot { padding: 7px 10px; font-size: 12.2px; }
+
+    #screen-report { padding: 16px 26px 18px; gap: 12px; }
+    .rep-header { padding-bottom: 10px; }
+    .rep-title { font-size: 27px; }
+    .rep-sub { font-size: 14.5px; }
+    .pass-badge { font-size: 20px; padding: 9px 20px; }
+    .rep-kpis { gap: 12px; }
+    .rep-kpi { padding: 12px 16px; }
+    .rep-kpi .rv { font-size: 27px; }
+    .rep-kpi .rl { font-size: 13.5px; }
+    .rep-body { gap: 14px; }
+    .rep-card { padding: 15px 18px; gap: 10px; }
+    .rep-card h2 { font-size: 18px; }
+    .dom-rows { gap: 9px; }
+    .dom-row { padding: 9px 12px; gap: 6px; }
+    .dom-name { font-size: 14.5px; }
+    .dom-score { font-size: 14px; }
+    .dom-track { height: 9px; }
+    .habit-list { gap: 8px; }
+    .habit-item { padding: 8px 11px; font-size: 13.4px; line-height: 1.28; }
+    .rep-foot-note { font-size: 13.5px; }
+  }
+
+  /* High-DPI 2.025x viewport (949x533 CSS -> 1920x1080 physical; 1 CSS px = 2.025 physical px!) */
+  @media (max-height: 620px), (max-width: 1050px) {
+    #screen-start { padding: 12px 18px; }
+    .start-card { padding: 18px 24px; gap: 11px; border-radius: 10px; }
+    .brand-pill, .exam-tag { font-size: 10.5px; padding: 3.5px 10px; }
+    .start-title { font-size: 24px; line-height: 1.15; }
+    .start-sub { font-size: 11.8px; line-height: 1.35; }
+    .start-kpis { gap: 9px; }
+    .start-kpi { padding: 8px 11px; border-radius: 7px; }
+    .start-kpi .kv { font-size: 18px; }
+    .start-kpi .kl { font-size: 9.8px; margin-top: 2px; }
+    .blueprint-grid { gap: 8px; }
+    .bp-tile { padding: 8px 10px; gap: 3px; border-radius: 7px; }
+    .bp-tile .bd, .bp-tile .bw { font-size: 10px; }
+    .bp-tile .bn { font-size: 10px; line-height: 1.24; }
+    .start-actions { margin-top: 2px; }
+    .start-note { font-size: 10.5px; }
+    .btn-primary { font-size: 12.5px; padding: 9px 20px; border-radius: 7px; }
+
+    #screen-exam { padding: 6px 10px 7px; gap: 4.5px; }
+    .topbar { padding-bottom: 4px; gap: 6px; border-bottom-width: 1px; }
+    .tb-left { gap: 5px; }
+    .tb-brand { font-size: 12px; }
+    .pill { font-size: 9px; padding: 2.5px 6.5px; border-radius: 5px; }
+    .tb-right { gap: 5px; }
+    .timer-box { font-size: 10px; padding: 2.5px 7px; border-radius: 5px; }
+    .tb-btn { font-size: 9px; padding: 2.5px 7px; border-radius: 5px; }
+    .progress-wrap { height: 3.5px; }
+    .case-banner { padding: 4px 8px; font-size: 9px; line-height: 1.24; border-radius: 6px; border-left-width: 4px; }
+    .main-grid { grid-template-columns: 1.22fr 0.78fr; gap: 8px; }
+
+    .q-col { padding: 8px 10px; gap: 5px; border-radius: 8px; border-width: 1px; }
+    .q-prompt { font-size: 11.6px; line-height: 1.26; }
+    .q-prompt.compact { font-size: 10.5px; line-height: 1.22; }
+    .constraints-row { gap: 4px; }
+    .c-lbl { font-size: 8.4px; }
+    .c-chip { font-size: 8.8px; padding: 1.5px 6px; border-radius: 4px; }
+    .code-box { padding: 5.5px 8px; font-size: 9.2px; line-height: 1.26; border-radius: 6px; border-left-width: 3px; }
+    .options-list { gap: 5px; justify-content: flex-start; }
+    .opt-card { padding: 6px 8.5px; gap: 7.5px; border-radius: 6px; border-width: 1px; }
+    .opt-card.dense { padding: 4.5px 7.5px; gap: 6.5px; }
+    .opt-key { width: 20px; height: 20px; font-size: 10.5px; border-radius: 4px; }
+    .opt-text { font-size: 10.4px; line-height: 1.24; }
+    .opt-card.dense .opt-text { font-size: 9.4px; line-height: 1.2; }
+    .opt-badge { font-size: 7.8px; padding: 1.5px 5px; border-radius: 4px; }
+    .action-bar { padding-top: 4px; margin-top: auto; }
+    .act-left, .act-right { gap: 6px; }
+    .select-hint { font-size: 9.2px; }
+    .btn-sec, .btn-check, .btn-next { font-size: 10.2px; padding: 4.5px 12px; border-radius: 6px; border-width: 1px; }
+
+    .r-col { padding: 8px 9.5px; gap: 6px; border-radius: 8px; border-width: 1px; }
+    .r-panel { gap: 6px; }
+    .r-head { font-size: 11.5px; padding-bottom: 4px; }
+    .r-card { padding: 6.5px 8.5px; gap: 3.5px; border-radius: 6px; }
+    .r-card.win, .r-card.elim, .r-card.info, .r-card.purple { border-left-width: 3px; }
+    .r-lbl { font-size: 8.5px; }
+    .r-body { font-size: 9.8px; line-height: 1.28; }
+    .elim-list { gap: 4.5px; }
+    .elim-item { font-size: 9.2px; line-height: 1.24; }
+    .verdict-banner { padding: 5.5px 9px; font-size: 10.8px; border-radius: 6px; border-width: 1px; }
+    .coach-steps { gap: 5.5px; font-size: 9.8px; line-height: 1.28; }
+    .coach-step { gap: 6px; }
+    .coach-num { width: 16px; height: 16px; font-size: 8.8px; border-radius: 4px; }
+    .mini-kpis { gap: 6px; }
+    .mkpi { padding: 6px 7px; border-radius: 6px; }
+    .mkpi .mv { font-size: 13px; }
+    .mkpi .ml { font-size: 8.4px; }
+    .learn-foot { padding: 5.5px 8px; font-size: 8.6px; border-radius: 5px; }
+
+    #screen-report { padding: 11px 16px 12px; gap: 8px; }
+    .rep-header { padding-bottom: 7px; border-bottom-width: 1px; }
+    .rep-title { font-size: 20px; }
+    .rep-sub { font-size: 10.5px; margin-top: 2px; }
+    .pass-badge { font-size: 14.5px; padding: 6px 15px; border-radius: 8px; border-width: 1.5px; }
+    .rep-kpis { gap: 8px; }
+    .rep-kpi { padding: 8px 12px; border-radius: 8px; border-width: 1px; }
+    .rep-kpi .rv { font-size: 20px; }
+    .rep-kpi .rl { font-size: 9.6px; }
+    .rep-body { gap: 10px; }
+    .rep-card { padding: 10px 13px; gap: 7px; border-radius: 8px; border-width: 1px; }
+    .rep-card h2 { font-size: 13.5px; }
+    .dom-rows { gap: 7px; }
+    .dom-row { padding: 7px 10px; gap: 4.5px; border-radius: 6px; }
+    .dom-name { font-size: 10.5px; }
+    .dom-score { font-size: 10.2px; }
+    .dom-track { height: 7px; }
+    .habit-list { gap: 6px; }
+    .habit-item { padding: 6px 9px; font-size: 9.5px; line-height: 1.25; border-radius: 6px; border-left-width: 3px; }
+    .rep-foot-note { font-size: 10px; }
+    .rep-btns { gap: 8px; }
+    #btn-retake { padding: 5.5px 13px !important; font-size: 10.2px !important; }
+  }
+  .rep-footer { justify-content: flex-start; gap: 28px; }
+</style>
+</head>
+<body>
+
+<!-- SCREEN 0: TITLE / LAUNCH -->
+<section id="screen-start" class="screen active">
+  <div class="start-card">
+    <div class="brand-row">
+      <div class="brand-pill">SUPERPOSITION · EXAM AI-500 SIMULATOR</div>
+      <div class="exam-tag">SKILLS MEASURED AS OF JULY 16, 2026</div>
+    </div>
+    <div class="start-title">Full Exam AI-500 Simulation #3:<br><span>Evaluation, Observability, Cost Governance &amp; Incident Replay</span></div>
+    <div class="start-sub">50 original exam-style questions across all four skill domains: two multi-question case studies, Python, KQL, Bicep and gateway-policy code completions, choose-two items, and ordering problems on evaluations, LLM judges, tracing, drift alerts, Model Router, semantic caching, cost governance, incident replay, and release.</div>
+    <div class="start-kpis">
+      <div class="start-kpi"><div class="kv">50 Qs</div><div class="kl">Weighted to the 4 skill domains</div></div>
+      <div class="start-kpi"><div class="kv">100 Min</div><div class="kl">Practice timer</div></div>
+      <div class="start-kpi"><div class="kv">700</div><div class="kl">Pass mark used for the practice score</div></div>
+      <div class="start-kpi"><div class="kv">5 Types</div><div class="kl">Case · Code · Choose 2 · Order · Scenario</div></div>
+    </div>
+    <div class="blueprint-grid">
+      <div class="bp-tile"><div class="bd">DOMAIN 1</div><div class="bn">Architect multi-agent solutions</div><div class="bw">10 Qs · 15–20%</div></div>
+      <div class="bp-tile"><div class="bd">DOMAIN 2</div><div class="bn">Develop multi-agent solutions in Azure</div><div class="bw">16 Qs · 30–35%</div></div>
+      <div class="bp-tile"><div class="bd">DOMAIN 3</div><div class="bn">Evaluate, optimize &amp; monitor</div><div class="bw">12 Qs · 20–25%</div></div>
+      <div class="bp-tile"><div class="bd">DOMAIN 4</div><div class="bn">Secure, govern &amp; deploy</div><div class="bw">12 Qs · 20–25%</div></div>
+    </div>
+    <div class="start-actions">
+      <div class="start-note">Self-test mode: pick your answer, then click Check Answer to see why it wins and why every distractor fails.</div>
+      <button id="btn-start" class="btn-primary" type="button">Start Exam Simulation #3 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 1: ACTIVE EXAM QUESTION -->
+<section id="screen-exam" class="screen">
+  <header class="topbar">
+    <div class="tb-left">
+      <span class="tb-brand">Exam AI-500 Simulation #3</span>
+      <span id="pill-q" class="pill pill-q">Q01 / 50</span>
+      <span id="pill-dom" class="pill pill-dom">D1 · Architect (15–20%)</span>
+      <span id="pill-obj" class="pill pill-obj">Obj D1.2</span>
+      <span id="pill-type" class="pill pill-type">CASE STUDY</span>
+    </div>
+    <div class="tb-right">
+      <div id="timer-display" class="timer-box">100:00</div>
+      <button id="btn-flag" class="tb-btn" type="button">Flag</button>
+      <button id="btn-nav" class="tb-btn" type="button">Navigator (50)</button>
+    </div>
+  </header>
+
+  <div class="progress-wrap"><div id="progress-fill" class="progress-fill" style="width:2%"></div></div>
+
+  <div id="case-banner" class="case-banner"></div>
+
+  <main class="main-grid">
+    <section class="q-col">
+      <div id="q-prompt" class="q-prompt"></div>
+      <div class="constraints-row">
+        <span class="c-lbl">KEY CONSTRAINTS:</span>
+        <div id="constraints-chips" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+      </div>
+      <pre id="code-box" class="code-box"></pre>
+      <div id="options-list" class="options-list"></div>
+      <div class="action-bar">
+        <div class="act-left">
+          <button id="btn-prev" class="btn-sec" type="button">← Prev</button>
+          <span id="select-hint" class="select-hint">Select 1 answer</span>
+        </div>
+        <div class="act-right">
+          <button id="btn-check" class="btn-check" type="button" disabled>Check Answer</button>
+          <button id="btn-next" class="btn-next" type="button">Next Question →</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="r-col">
+      <!-- PRE-CHECK PANEL -->
+      <div id="panel-coach" class="r-panel active">
+        <div class="r-head">
+          <span>Exam Dissection Coach</span>
+          <span id="coach-weight" style="font-size:15px;color:#8cc4ff;font-family:monospace;">15–20% Weight</span>
+        </div>
+        <div class="r-card info">
+          <div class="r-lbl blue">BLUEPRINT OBJECTIVE</div>
+          <div id="coach-topic" class="r-body"></div>
+        </div>
+        <div class="r-card purple">
+          <div class="r-lbl purple">3-STEP DISSECTION METHOD</div>
+          <div class="coach-steps">
+            <div class="coach-step"><span class="coach-num">1</span><span>Lock onto the amber <strong>constraint keywords</strong> before scanning choices.</span></div>
+            <div class="coach-step"><span class="coach-num">2</span><span>Match the exact Azure service, pattern, or SDK symbol that satisfies every constraint.</span></div>
+            <div class="coach-step"><span class="coach-num">3</span><span>Eliminate distractors that break isolation, least privilege, determinism, or cost.</span></div>
+          </div>
+        </div>
+        <div class="r-card">
+          <div class="r-lbl green">FORMAT TIP</div>
+          <div id="coach-tip" class="r-body"></div>
+        </div>
+        <div class="mini-kpis">
+          <div class="mkpi"><div id="kpi-answered" class="mv">0 / 50</div><div class="ml">Checked</div></div>
+          <div class="mkpi"><div id="kpi-correct" class="mv">0</div><div class="ml">Correct</div></div>
+          <div class="mkpi"><div id="kpi-pct" class="mv">—</div><div class="ml">Live Score</div></div>
+        </div>
+      </div>
+
+      <!-- POST-CHECK RATIONALE PANEL -->
+      <div id="panel-rationale" class="r-panel">
+        <div id="verdict-banner" class="verdict-banner pass">
+          <span id="verdict-text">✓ CORRECT · Winning: A</span>
+          <span id="verdict-obj">Obj D1.2</span>
+        </div>
+        <div class="r-card win">
+          <div class="r-lbl green">WHY IT WINS</div>
+          <div id="rat-win" class="r-body"></div>
+        </div>
+        <div class="r-card elim">
+          <div class="r-lbl red">WHY DISTRACTORS FAIL</div>
+          <div id="rat-elim" class="elim-list"></div>
+        </div>
+        <div id="rat-topic" class="learn-foot"></div>
+      </div>
+    </aside>
+  </main>
+</section>
+
+<!-- SCREEN 2: FINAL SCORE REPORT -->
+<section id="screen-report" class="screen">
+  <header class="rep-header">
+    <div>
+      <div class="rep-title">Exam AI-500 Simulation #3 — <span>Final Mastery Report</span></div>
+      <div class="rep-sub">Microsoft Certified: Multi-Agent AI Solutions Expert · Practice score across all 4 skill domains</div>
+    </div>
+    <div id="rep-pass-badge" class="pass-badge">PASS · 1000 / 1000</div>
+  </header>
+
+  <div class="rep-kpis">
+    <div class="rep-kpi hl"><div id="rep-raw" class="rv">50 / 50</div><div class="rl">Raw Questions Correct</div></div>
+    <div class="rep-kpi hl"><div id="rep-pct" class="rv">100%</div><div class="rl">Overall Accuracy</div></div>
+    <div class="rep-kpi hl"><div id="rep-scaled" class="rv">1000 / 1000</div><div class="rl">Practice Score (raw × 20, pass 700)</div></div>
+    <div class="rep-kpi"><div id="rep-domains" class="rv">4 / 4</div><div class="rl">Domains at 70% or Higher</div></div>
+  </div>
+
+  <div class="rep-body">
+    <div class="rep-card">
+      <h2>Score by Skill Domain</h2>
+      <div id="rep-dom-rows" class="dom-rows"></div>
+    </div>
+    <div class="rep-card">
+      <h2>5 Exam AI-500 Habits Confirmed</h2>
+      <div class="habit-list">
+        <div class="habit-item"><strong>1. Architect for the budget:</strong> Model Router in Balanced mode, warm replicas capped to quota, tail sampling, pinned model versions.</div>
+        <div class="habit-item"><strong>2. Build lean agents:</strong> semantic cache store, batched embeddings, instructions on every call, call IDs, score thresholds.</div>
+        <div class="habit-item"><strong>3. Measure what drifts:</strong> continuous evaluation, p95 and burn-rate alerts, baseline joins, unbiased judges.</div>
+        <div class="habit-item"><strong>4. Trace and govern cost:</strong> CONSUMER spans, FinOps lifecycle, budgets that alert, quotas and logs that enforce.</div>
+        <div class="habit-item"><strong>5. Ship reversibly:</strong> statistical eval gates, shadow runs, revision weights, feature flags, clean retirement.</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <footer class="rep-footer">
+    <div class="rep-foot-note">NEXT UP: Simulation #4</div>
+    <div class="rep-btns">
+      <button id="btn-review-any" class="btn-sec" type="button">Review Any Question (Q01–Q50)</button>
+      <button id="btn-retake" class="btn-primary" type="button" style="padding:11px 24px;font-size:18px;">Retake Timed Exam</button>
+    </div>
+  </footer>
+</section>
+
+<!-- NAVIGATOR MODAL -->
+<div id="nav-modal">
+  <div class="nav-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="font-size:24px;color:#58a6ff;">Question Navigator (Q01–Q50)</h2>
+      <button id="btn-nav-close" class="tb-btn" type="button">Close</button>
+    </div>
+    <div id="nav-grid" class="nav-grid"></div>
+  </div>
+</div>
+
+<script id="exam-data" type="application/json">{"exam": "Microsoft Exam AI-500: Designing and Implementing Multi-Agent AI Solutions", "simulation": "Simulation #3: Evaluation, Observability, Cost Governance & Incident Replay", "skills_measured_as_of": "2026-07-16", "note": "Original practice questions written for this course, in an exam style. They are not taken from any real exam, and Microsoft does not publish the real exam's question count or format. The 1000-point score in the simulator is a simple conversion of the raw score, not Microsoft's scaled scoring.", "passing_score": 700, "max_score": 1000, "time_limit_minutes": 100, "total_questions": 50, "domain_weights": [{"domain": "D1", "name": "Architect multi-agent solutions", "weight": "15–20%", "count": 10}, {"domain": "D2", "name": "Develop multi-agent solutions in Azure", "weight": "30–35%", "count": 16}, {"domain": "D3", "name": "Evaluate, optimize, and monitor multi-agent solutions", "weight": "20–25%", "count": 12}, {"domain": "D4", "name": "Secure, govern, and deploy multi-agent solutions", "weight": "20–25%", "count": 12}], "questions": [{"id": "Q01", "domain": "D1", "domain_name": "Architect multi-agent solutions", "objective": "D1.8", "type": "case_study", "case_study_brief": "CASE STUDY — Tidewater Mutual: an insurer is building ClaimForge on Foundry with intake, coverage, fraud, and payout agents. Requirements: (1) triage p95 of 6 seconds at most at 40,000 claims a day, with 5x Monday peaks; (2) each request uses the cheapest model that keeps quality; (3) low trace ingestion cost, yet every failed or slow claim keeps its full trace; (4) no model or prompt change ships without evaluation evidence, and drift is caught within 1 hour.", "prompt": "ClaimForge's triage prompts range from one-line address changes to multi-page storm claims. Per requirement (2), each request should use the cheapest model that keeps quality, through one endpoint. What should you deploy?", "code_snippet": null, "constraint_keywords": ["one-line address changes", "cheapest model that keeps quality", "one endpoint"], "options": [{"key": "A", "text": "The flagship model for every request, because one model keeps quality identical across all claims."}, {"key": "B", "text": "A Model Router deployment in Balanced mode, limited to an approved model subset whose smallest context window still fits the largest triage prompt."}, {"key": "C", "text": "A Model Router deployment in Quality mode, so every prompt goes to the highest-quality model in the pool."}, {"key": "D", "text": "Client code that picks a model at random for each request, weighted toward the mini model to save cost."}], "correct_answers": ["B"], "why_correct": "Model Router scores each prompt and, in Balanced mode, picks the cheapest model within a small quality band of the best one, all behind one deployment. The effective context window is the smallest one in the subset, so the subset must fit the largest prompt.", "distractor_eliminations": {"A": "One flagship for trivial address changes pays the top price where a smaller model gives the same quality.", "C": "Quality mode ignores cost and always picks the highest-quality eligible model, which breaks requirement (2).", "D": "Random routing ignores prompt difficulty, so hard storm claims land on the mini model and quality drops unpredictably."}, "learn_topic": "Matching task demands to model families with Model Router (D1.8; course L1.1, L6.4)", "course_lessons": ["L1.1", "L6.4"]}, {"id": "Q02", "domain": "D1", "domain_name": "Architect multi-agent solutions", "objective": "D1.12", "type": "case_study", "case_study_brief": "CASE STUDY — Tidewater Mutual: an insurer is building ClaimForge on Foundry with intake, coverage, fraud, and payout agents. Requirements: (1) triage p95 of 6 seconds at most at 40,000 claims a day, with 5x Monday peaks; (2) each request uses the cheapest model that keeps quality; (3) low trace ingestion cost, yet every failed or slow claim keeps its full trace; (4) no model or prompt change ships without evaluation evidence, and drift is caught within 1 hour.", "prompt": "Claims arrive on an Azure Service Bus queue. Volume jumps 5x every Monday, nights are nearly idle, and triage must hold its p95 of 6 seconds. The model deployment has a fixed tokens-per-minute quota. Which compute design fits?", "code_snippet": null, "constraint_keywords": ["jumps 5x every Monday", "p95 of 6 seconds", "fixed tokens-per-minute quota"], "options": [{"key": "A", "text": "AKS with a fixed node pool sized for the Monday peak, running all week."}, {"key": "B", "text": "Azure Functions on a Consumption plan with no instance cap, so every queued claim starts its own instance at once."}, {"key": "C", "text": "Azure Container Apps scaled by a KEDA Service Bus queue-length rule, one warm minimum replica for triage, and a maximum replica count sized to the model's TPM quota."}, {"key": "D", "text": "One large virtual machine that pulls claims in a single loop, resized to a bigger SKU before each Monday."}], "correct_answers": ["C"], "why_correct": "Queue-driven KEDA scaling follows the Monday burst and shrinks at night, one warm replica keeps cold starts out of the p95, and capping replicas at what the TPM quota can serve stops scale-out from turning into a wall of HTTP 429 errors.", "distractor_eliminations": {"A": "A fixed pool sized for the peak pays for Monday capacity seven days a week.", "B": "Unbounded fan-out floods the fixed TPM quota, so the extra instances mostly collect 429 errors and add retries.", "D": "One loop on one VM can't absorb a 5x burst, and resizing by hand is slow and error-prone."}, "learn_topic": "Compute components for scalability, reliability and cost (D1.12; course L1.4, L6.4)", "course_lessons": ["L1.4", "L6.4"]}, {"id": "Q03", "domain": "D1", "domain_name": "Architect multi-agent solutions", "objective": "D1.13", "type": "case_study", "case_study_brief": "CASE STUDY — Tidewater Mutual: an insurer is building ClaimForge on Foundry with intake, coverage, fraud, and payout agents. Requirements: (1) triage p95 of 6 seconds at most at 40,000 claims a day, with 5x Monday peaks; (2) each request uses the cheapest model that keeps quality; (3) low trace ingestion cost, yet every failed or slow claim keeps its full trace; (4) no model or prompt change ships without evaluation evidence, and drift is caught within 1 hour.", "prompt": "ClaimForge emits about 30 spans per claim. Requirement (3) says ingestion cost must stay low, yet every failed claim, and every claim slower than 6 seconds, must keep its full trace. Which sampling design fits?", "code_snippet": null, "constraint_keywords": ["ingestion cost must stay low", "every failed claim", "full trace"], "options": [{"key": "A", "text": "Head sampling at 5% in each service's SDK, so the keep-or-drop decision is made when each trace starts."}, {"key": "B", "text": "Sample each span independently at 5%, so storage drops evenly across all services."}, {"key": "C", "text": "Export every span to an OpenTelemetry Collector that applies tail-based sampling: keep all traces with errors or latency over 6 seconds, plus a small probabilistic share of the rest."}, {"key": "D", "text": "Create spans only for claims that fail, so successful claims cost nothing."}], "correct_answers": ["C"], "why_correct": "Tail-based sampling decides after a trace completes, so it can see the error status and the duration before choosing. Failed and slow claims are always kept whole, while a small share of healthy traces keeps a baseline at a fraction of the cost.", "distractor_eliminations": {"A": "A head decision is made before the outcome is known, so 95% of failed claims are dropped with everything else.", "B": "Independent span sampling breaks traces apart, so almost no claim keeps its full path.", "D": "Nobody knows upfront which claim will fail, and with no healthy traces there's no baseline."}, "learn_topic": "Observability components: tail-based trace sampling (D1.13; course L1.6, L6.5)", "course_lessons": ["L1.6", "L6.5"]}, {"id": "Q04", "domain": "D1", "domain_name": "Architect multi-agent solutions", "objective": "D1.14", "type": "case_study", "case_study_brief": "CASE STUDY — Tidewater Mutual: an insurer is building ClaimForge on Foundry with intake, coverage, fraud, and payout agents. Requirements: (1) triage p95 of 6 seconds at most at 40,000 claims a day, with 5x Monday peaks; (2) each request uses the cheapest model that keeps quality; (3) low trace ingestion cost, yet every failed or slow claim keeps its full trace; (4) no model or prompt change ships without evaluation evidence, and drift is caught within 1 hour.", "prompt": "Requirement (4) asks for quality drift on live ClaimForge traffic to be caught within 1 hour. Offline evaluations already run before each release. What should the monitoring design add?", "code_snippet": null, "constraint_keywords": ["live ClaimForge traffic", "within 1 hour", "already run before each release"], "options": [{"key": "A", "text": "A weekly batch evaluation over the previous week's conversations."}, {"key": "B", "text": "An alert on the HTTP 5xx error rate, since quality problems always surface as errors."}, {"key": "C", "text": "A thumbs-down button in the claims portal as the only quality signal."}, {"key": "D", "text": "Continuous evaluation that samples live responses under an hourly run cap, sends scores to Application Insights, and fires a log alert when the 1-hour average falls below baseline."}], "correct_answers": ["D"], "why_correct": "Continuous evaluation scores a sample of real production responses as they happen, so drift shows up in the scores within the hour. The run cap bounds evaluation cost, and the scheduled log alert turns a score drop into an action.", "distractor_eliminations": {"A": "A weekly batch can find drift up to a week late.", "B": "Drifting answers are still fluent HTTP 200 responses, so an error-rate alert stays green.", "C": "Feedback buttons are sparse and skewed toward angry users, and they give no hourly baseline."}, "learn_topic": "Monitoring: online evaluation and behavioral drift detection (D1.14; course L6.1, L6.6)", "course_lessons": ["L6.1", "L6.6"]}, {"id": "Q05", "domain": "D1", "domain_name": "Architect multi-agent solutions", "objective": "D1.12", "type": "case_study", "case_study_brief": "CASE STUDY — Tidewater Mutual: an insurer is building ClaimForge on Foundry with intake, coverage, fraud, and payout agents. Requirements: (1) triage p95 of 6 seconds at most at 40,000 claims a day, with 5x Monday peaks; (2) each request uses the cheapest model that keeps quality; (3) low trace ingestion cost, yet every failed or slow claim keeps its full trace; (4) no model or prompt change ships without evaluation evidence, and drift is caught within 1 hour.", "prompt": "Over a weekend, the coverage agent's model deployment moved to a newer model version on its own, and coverage answers changed with no release. Which change enforces requirement (4) for model versions?", "code_snippet": null, "constraint_keywords": ["on its own", "with no release", "requirement (4)"], "options": [{"key": "A", "text": "Set the deployment's version upgrade option to upgrade once a new default version is available."}, {"key": "B", "text": "Pin the deployment with the NoAutoUpgrade option in Bicep, record the model version on every trace, and promote a new version through a second deployment after it passes evaluation."}, {"key": "C", "text": "Add a line to the system prompt that tells the model which version it is."}, {"key": "D", "text": "Send coverage requests through Model Router in Quality mode."}], "correct_answers": ["B"], "why_correct": "NoAutoUpgrade keeps the deployment on its pinned version, so behavior changes only when you release. A new version goes into a second deployment, earns its evaluation evidence, then takes traffic, and the version on each trace keeps replays honest.", "distractor_eliminations": {"A": "That option is exactly what caused the silent weekend change.", "C": "A prompt can't control which model version serves the request.", "D": "The router picks among models per prompt, which adds variation instead of pinning a version."}, "learn_topic": "Compute reliability: pinned model versions and evaluated promotion (D1.12; course L1.1, L7.8)", "course_lessons": ["L1.1", "L7.8"]}, {"id": "Q06", "domain": "D1", "domain_name": "Architect multi-agent solutions", "objective": "D1.1", "type": "single", "case_study_brief": null, "prompt": "A support workflow uses 12 micro-agents, each holding one tool. A typical request crosses 11 handoffs, takes 20 seconds, and repeats context at every hop. Most agents share the same data and permissions. How should you re-decompose it?", "code_snippet": null, "constraint_keywords": ["12 micro-agents", "11 handoffs", "share the same data and permissions"], "options": [{"key": "A", "text": "Add a 13th agent that summarizes context between the other twelve."}, {"key": "B", "text": "Merge agents that share data, permissions, and model needs into a few domain agents that each hold several related tools, and keep separate agents only where a real boundary exists."}, {"key": "C", "text": "Keep all 12 agents and run every handoff in parallel."}, {"key": "D", "text": "Replace every agent with one prompt that lists all 12 tools and has no boundaries at all."}], "correct_answers": ["B"], "why_correct": "An agent boundary should earn its cost: a different permission set, model, owner, or context. Grouping related tools into a few domain agents removes most handoffs and repeated context, while the real boundaries stay separate.", "distractor_eliminations": {"A": "Another agent adds one more hop and more tokens to every request.", "C": "Dependent steps can't run in parallel, and the handoff overhead stays.", "D": "Removing every boundary also removes the security and ownership limits that some steps need."}, "learn_topic": "Decomposing goals into workflows, agents and tools (D1.1; course L1.3, L5.2)", "course_lessons": ["L1.3", "L5.2"]}, {"id": "Q07", "domain": "D1", "domain_name": "Architect multi-agent solutions", "objective": "D1.3", "type": "multi", "case_study_brief": null, "prompt": "An advisory cost-optimization agent has drafted recommendations for six months. Leadership now wants it to apply some changes on its own. Which TWO updates to its agent specification are sound?", "code_snippet": null, "constraint_keywords": ["advisory", "apply some changes on its own"], "options": [{"key": "A", "text": "Grant full autonomy, because six months without complaints proves it's safe."}, {"key": "B", "text": "Add a bounded-autonomy tier limited to reversible changes under a fixed monthly cost threshold, and keep everything else advisory."}, {"key": "C", "text": "Let the agent decide for itself which changes count as low risk."}, {"key": "D", "text": "Graduate on evidence: compare its past recommendations with human decisions, promote only above an agreed agreement rate, and demote automatically after an error."}, {"key": "E", "text": "Turn off its decision logging once it acts alone, to save storage."}], "correct_answers": ["B", "D"], "why_correct": "A bounded tier makes the new autonomy explicit, small, and reversible, and the agent's measured track record decides the promotion, with an automatic step back when it errs.", "distractor_eliminations": {"A": "Silence isn't evidence; nobody measured how often its advice was right.", "C": "An agent that defines its own risk has no boundary.", "E": "Acting alone calls for more audit evidence, never less."}, "learn_topic": "Agent personas, scopes, boundaries and autonomy levels (D1.3; course L1.3, L5.6)", "course_lessons": ["L1.3", "L5.6"]}, {"id": "Q08", "domain": "D1", "domain_name": "Architect multi-agent solutions", "objective": "D1.7", "type": "single", "case_study_brief": null, "prompt": "Session memory keeps each conversation as one Cosmos DB item that is rewritten on every turn. By turn 40 the item is 300 KB, and each write costs far more RU than the first. How should you redesign session state?", "code_snippet": null, "constraint_keywords": ["rewritten on every turn", "300 KB", "far more RU"], "options": [{"key": "A", "text": "Store each turn as its own small item in the session's partition with a TTL, plus a compact running-summary item that agents read first."}, {"key": "B", "text": "Raise the container's provisioned throughput until the writes stop throttling."}, {"key": "C", "text": "Move every session item to one shared partition key value."}, {"key": "D", "text": "Turn off indexing on the container so writes become free."}], "correct_answers": ["A"], "why_correct": "Write cost grows with item size, so rewriting a growing document makes every turn more expensive. Appending small turn items keeps each write cheap, the TTL expires old sessions, and the summary item gives agents fast context.", "distractor_eliminations": {"B": "More throughput pays for the growth instead of removing it.", "C": "One shared partition value creates a hot partition and changes nothing about item size.", "D": "Writes still consume RU, and the queries agents rely on become far more expensive."}, "learn_topic": "Memory architectures: session state, item size and RU cost (D1.7; course L1.5, L3.1)", "course_lessons": ["L1.5", "L3.1"]}, {"id": "Q09", "domain": "D1", "domain_name": "Architect multi-agent solutions", "objective": "D1.6", "type": "single", "case_study_brief": null, "prompt": "An investigation agent takes 3 to 6 minutes per request. Users can't tell it is working, so they resubmit, which doubles token spend and creates duplicate cases. Which human-AI experience (HAX) design fixes both problems?", "code_snippet": null, "constraint_keywords": ["can't tell it is working", "resubmit", "duplicate cases"], "options": [{"key": "A", "text": "Hide the agent until it finishes, then show the full answer at once."}, {"key": "B", "text": "Stream step-by-step progress with an honest time estimate and a Cancel action, and show the running job when the same user resubmits the same case."}, {"key": "C", "text": "Show a spinner and block the Submit button for 10 minutes."}, {"key": "D", "text": "Switch to a smaller model so the agent finishes faster, whatever the quality."}], "correct_answers": ["B"], "why_correct": "Visible progress and an estimate set expectations, Cancel keeps people in control, and recognizing a resubmit of the same case shows the job that is already running, so no tokens are spent twice and no duplicate case appears.", "distractor_eliminations": {"A": "Silence is exactly what drives users to resubmit.", "C": "A blind lockout frustrates users and still gives no sense of progress or control.", "D": "Trading quality for speed dodges the design problem and still adds no progress or deduplication."}, "learn_topic": "Human-AI experience (HAX) controls and responsible AI (D1.6; course L1.3, L5.6)", "course_lessons": ["L1.3", "L5.6"]}, {"id": "Q10", "domain": "D1", "domain_name": "Architect multi-agent solutions", "objective": "D1.15", "type": "single", "case_study_brief": null, "prompt": "Developers want to inspect agent traces on their laptops before they push, without sending telemetry to the production Application Insights resource or holding its connection string. What should the dev environment provide?", "code_snippet": null, "constraint_keywords": ["on their laptops", "without sending telemetry", "connection string"], "options": [{"key": "A", "text": "The production connection string in each developer's .env file, filtered later by a developer tag."}, {"key": "B", "text": "Console print statements in place of spans during development."}, {"key": "C", "text": "A shared developer login to the production workspace with read-only access."}, {"key": "D", "text": "An OTLP exporter that targets the local trace viewer in the Foundry Toolkit for VS Code, switched by environment configuration."}], "correct_answers": ["D"], "why_correct": "Exporting OTLP to the Foundry Toolkit's local trace viewer shows developers the same spans they will ship, while production telemetry and its connection string stay off developer machines.", "distractor_eliminations": {"A": "Production secrets on laptops leak easily, and dev noise lands in production data.", "B": "Print statements show no span tree, so the tracing you'll ship goes untested.", "C": "A shared login breaks individual accountability and shows production data instead of local traces."}, "learn_topic": "Developer tools for the SDLC: local tracing in VS Code (D1.15; course L1.2, L6.5)", "course_lessons": ["L1.2", "L6.5"]}, {"id": "Q11", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.14", "type": "code", "case_study_brief": null, "prompt": "The gateway already runs a semantic cache lookup on inbound requests, yet the hit rate stays at zero. Complete the outbound policy so completions are written to the semantic cache for 10 minutes.", "code_snippet": "<inbound>\n  <base />\n  <llm-semantic-cache-lookup score-threshold=\"0.05\"\n      embeddings-backend-id=\"embeddings-backend\"\n      embeddings-backend-auth=\"system-assigned\">\n    <vary-by>@(context.Subscription.Id)<\/vary-by>\n  <\/llm-semantic-cache-lookup>\n<\/inbound>\n<outbound>\n  <base />\n  <BLANK_1>\n<\/outbound>", "constraint_keywords": ["hit rate stays at zero", "written to the semantic cache"], "options": [{"key": "A", "text": "<cache-store duration=\"600\" />"}, {"key": "B", "text": "<llm-semantic-cache-lookup duration=\"600\" />"}, {"key": "C", "text": "<llm-semantic-cache-store duration=\"600\" />"}, {"key": "D", "text": "<llm-token-limit tokens-per-minute=\"600\" />"}], "correct_answers": ["C"], "why_correct": "llm-semantic-cache-store writes each completion into the semantic cache for the given number of seconds, so later prompts that are close enough in meaning can hit it. With no store step, the lookup never finds anything.", "distractor_eliminations": {"A": "cache-store pairs with the exact-match cache-lookup policy, so it never fills the semantic cache.", "B": "A second lookup still writes nothing, and the lookup policy takes no duration.", "D": "A token limit throttles usage; it stores no responses."}, "learn_topic": "Caching strategy: semantic caching at the AI gateway (D2.14; course L5.7)", "course_lessons": ["L5.7"]}, {"id": "Q12", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.15", "type": "single", "case_study_brief": null, "prompt": "An ingestion job embeds 2 million chunks with one API request per chunk. It hits the requests-per-minute limit long before the token limit and takes 30 hours. How should you change it?", "code_snippet": null, "constraint_keywords": ["one API request per chunk", "requests-per-minute limit", "30 hours"], "options": [{"key": "A", "text": "Retry every throttled request immediately until it succeeds."}, {"key": "B", "text": "Switch to a larger embedding model so each request does more work."}, {"key": "C", "text": "Send chunks as arrays of inputs in each embeddings request, sized to stay within the token limits, with bounded concurrency paced to the TPM quota."}, {"key": "D", "text": "Embed only the first 100,000 chunks and skip the rest."}], "correct_answers": ["C"], "why_correct": "The embeddings API accepts many inputs per request, so batching turns millions of tiny requests into thousands, which removes the RPM bottleneck, and pacing concurrency to the TPM quota keeps the job fast without throttling.", "distractor_eliminations": {"A": "Instant retries add requests and deepen the throttling.", "B": "A bigger model costs more per token and still sends one request per chunk.", "D": "Skipping chunks leaves most of the corpus unsearchable."}, "learn_topic": "Scaling and batching: batched embeddings within rate limits (D2.15; course L3.3, L6.4)", "course_lessons": ["L3.3", "L6.4"]}, {"id": "Q13", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.19", "type": "order", "case_study_brief": null, "prompt": "You are building one reusable middleware pipeline for every agent's model calls: tracing, authorization, a response cache, and a token budget guard. In which order should a request pass through them?", "code_snippet": null, "constraint_keywords": ["reusable middleware pipeline", "In which order"], "options": [{"key": "A", "text": "1. Response cache → 2. Token budget guard → 3. Authorization → 4. Tracing"}, {"key": "B", "text": "1. Tracing and correlation → 2. Authorization → 3. Response cache lookup → 4. Token budget guard, then the model call"}, {"key": "C", "text": "1. Token budget guard → 2. Response cache → 3. Tracing → 4. Authorization"}, {"key": "D", "text": "1. Authorization → 2. Model call → 3. Token budget guard → 4. Tracing"}], "correct_answers": ["B"], "why_correct": "Tracing sits outermost, so even denied requests get a correlation ID. Authorization runs before the cache, so no caller reads an answer it may not see. A cache hit returns before any tokens are spent, and the budget guard then checks only real model calls.", "distractor_eliminations": {"A": "Serving from the cache before authorization can hand a cached answer to an unauthorized caller.", "C": "Charging the budget before the cache bills hits that cost nothing, and late tracing misses early failures.", "D": "A budget check after the model call can't prevent overspend, and tracing last loses the request's context."}, "learn_topic": "Middleware for reusable capabilities: logging, authorization, caching (D2.19; course L5.7)", "course_lessons": ["L5.7"]}, {"id": "Q14", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.17", "type": "code", "case_study_brief": null, "prompt": "A LangGraph claims workflow runs five nodes in about 40 seconds. The UI must show progress as each node finishes, sending only what that node changed. Complete the streaming loop.", "code_snippet": "config = {\"configurable\": {\"thread_id\": claim_id}}\n\nfor chunk in graph.stream(\n    {\"messages\": [user_msg]},\n    config=config,\n    stream_mode=\"<BLANK_1>\",\n):\n    node, update = next(iter(chunk.items()))\n    push_progress(claim_id, node, update)", "constraint_keywords": ["progress as each node finishes", "only what that node changed"], "options": [{"key": "A", "text": "values"}, {"key": "B", "text": "updates"}, {"key": "C", "text": "messages"}, {"key": "D", "text": "debug"}], "correct_answers": ["B"], "why_correct": "updates streams one chunk per node as it finishes, keyed by the node name and holding only that node's state changes, so the UI shows real progress with small payloads.", "distractor_eliminations": {"A": "values streams the full state after every step, so the payload grows with the state.", "C": "messages streams LLM tokens with metadata, which shows text instead of node progress.", "D": "debug streams verbose internal events meant for troubleshooting."}, "learn_topic": "Multi-agent orchestration frameworks: LangGraph streaming (D2.17; course L5.4)", "course_lessons": ["L5.4"]}, {"id": "Q15", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.12", "type": "single", "case_study_brief": null, "prompt": "An orchestrator calls all five specialists for every customer request, then merges their answers. Usage data shows that 80% of requests need exactly one specialist. How should you change the orchestration pattern to cut cost?", "code_snippet": null, "constraint_keywords": ["all five specialists", "80% of requests need exactly one"], "options": [{"key": "A", "text": "Keep the fan-out and move every specialist to the flagship model to improve the merged answer."}, {"key": "B", "text": "Replace the orchestrator with a peer-to-peer group chat in which the specialists decide who answers."}, {"key": "C", "text": "Run the five specialists sequentially, so each one can read the previous answers."}, {"key": "D", "text": "Add conditional routing: a lightweight intent classifier sends each request to the one matching specialist and fans out only when the intent is ambiguous or spans domains."}], "correct_answers": ["D"], "why_correct": "Routing sends the common single-domain request to one specialist, so most traffic drops four of its five specialist calls, while fan-out stays available for the minority of requests that need it.", "distractor_eliminations": {"A": "The fan-out still pays for five calls, now at a higher price.", "B": "An open-ended peer chat adds turns and has no clear stopping point.", "C": "Sequential calls keep all five costs and add latency on top."}, "learn_topic": "Orchestration patterns: conditional routing over fan-out (D2.12; course L5.1, L5.2)", "course_lessons": ["L5.1", "L5.2"]}, {"id": "Q16", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.13", "type": "single", "case_study_brief": null, "prompt": "Approvers in Teams now approve 99.6% of agent payout requests, most within 3 seconds, and audits find approved payouts that break policy. How should you redesign the human-in-the-loop process?", "code_snippet": null, "constraint_keywords": ["99.6%", "within 3 seconds", "break policy"], "options": [{"key": "A", "text": "Add more approvers so that each one sees fewer requests."}, {"key": "B", "text": "Remove the approval step, since approvers add no value."}, {"key": "C", "text": "Ask the agent to write longer explanations for every request."}, {"key": "D", "text": "Route by risk: auto-approve low-risk payouts under policy with sampled audits, and send high-risk ones with highlighted evidence and policy checks, requiring a reason to approve."}], "correct_answers": ["D"], "why_correct": "Near-total approval in seconds is automation bias from too many low-value requests. Risk tiers cut the volume so people focus on the cases that matter, highlighted evidence helps them judge, and a required reason makes each approval deliberate.", "distractor_eliminations": {"A": "Spreading the same flood thinner keeps every approval a reflex.", "B": "Dropping review removes the only check on risky payouts.", "C": "Longer text adds reading time without making the risky cases stand out."}, "learn_topic": "Human-in-the-loop processes: approvals, overrides and edge cases (D2.13; course L5.6)", "course_lessons": ["L5.6"]}, {"id": "Q17", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.1", "type": "single", "case_study_brief": null, "prompt": "An agent chains turns with previous_response_id and passes its policy in the instructions parameter only on the first call. From turn two onward, replies ignore the policy. What should you change?", "code_snippet": null, "constraint_keywords": ["previous_response_id", "only on the first call", "From turn two onward"], "options": [{"key": "A", "text": "Send the instructions on every call, because instructions from an earlier response aren't carried over when you chain with previous_response_id."}, {"key": "B", "text": "Raise the temperature so the model explores more of the earlier context."}, {"key": "C", "text": "Start a brand-new conversation on every turn so the first-call behavior repeats."}, {"key": "D", "text": "Paste the policy into the first user message so it stays in the history."}], "correct_answers": ["A"], "why_correct": "Chained calls inherit the earlier input and output items, while instructions apply only to the call that sends them. Re-sending the policy as instructions on each call keeps it at system priority on every turn.", "distractor_eliminations": {"B": "Temperature changes randomness; it can't restore missing instructions.", "C": "Fresh conversations lose all the history the chain exists to keep.", "D": "A user message carries user-level authority and can be truncated away as the history grows."}, "learn_topic": "Prompt engineering: injecting instructions across chained turns (D2.1; course L2.1, L2.2)", "course_lessons": ["L2.1", "L2.2"]}, {"id": "Q18", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.3", "type": "single", "case_study_brief": null, "prompt": "A gpt-4.1 agent writes excellent claim summaries, but it is expensive at scale. You want gpt-4.1-mini to do the job. Which fine-tuning data and frequency strategy fits?", "code_snippet": null, "constraint_keywords": ["excellent claim summaries", "expensive at scale", "gpt-4.1-mini"], "options": [{"key": "A", "text": "Distill: fine-tune gpt-4.1-mini on gpt-4.1 outputs filtered by evaluator scores, test against a frozen holdout set, and retrain when evaluations show drift or enough new data arrives."}, {"key": "B", "text": "Fine-tune on every production trace, including failed ones, and retrain automatically every night."}, {"key": "C", "text": "Fine-tune gpt-4.1 itself so that it becomes cheaper per token."}, {"key": "D", "text": "Skip evaluation and switch traffic to the fine-tuned model as soon as training finishes."}], "correct_answers": ["A"], "why_correct": "Distillation moves a strong model's behavior into a cheaper one, and filtering by evaluator scores keeps only good examples. A frozen holdout proves the student matches the teacher, and evidence-based retraining avoids paying for runs that change nothing.", "distractor_eliminations": {"B": "Failed traces teach the failures, and blind nightly retraining adds cost and churn.", "C": "Fine-tuning doesn't lower a model's per-token price.", "D": "Without evaluation, nobody knows whether the cheaper model still does the job."}, "learn_topic": "Fine-tuning strategy: distillation, data selection and frequency (D2.3; course L2.4)", "course_lessons": ["L2.4"]}, {"id": "Q19", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.4", "type": "single", "case_study_brief": null, "prompt": "A RAG prompt puts the formatting rules first, then 30 retrieved chunks, then the question. Answers often ignore the rules, and the agent misses facts buried mid-context. How should you restructure the injected context?", "code_snippet": null, "constraint_keywords": ["formatting rules first", "30 retrieved chunks", "buried mid-context"], "options": [{"key": "A", "text": "Add more chunks so the right facts appear several times."}, {"key": "B", "text": "Move the question to the very top and the rules into the middle."}, {"key": "C", "text": "Keep the rules in the system instructions, repeat the key constraints after the context, and inject fewer, reranked chunks with the most relevant nearest the question."}, {"key": "D", "text": "Shrink every chunk to one sentence, whatever its content."}], "correct_answers": ["C"], "why_correct": "Models weigh the start and the end of a long context most, and material in the middle is the easiest to miss. Repeating the constraints near the end, and placing fewer, better chunks close to the question, keeps both rules and facts in view.", "distractor_eliminations": {"A": "More chunks bury the facts deeper and cost more tokens.", "B": "Rules placed mid-context are the easiest part to lose.", "D": "One-sentence chunks strip the context that makes facts usable."}, "learn_topic": "Context management: ordering injected context (D2.4; course L2.2, L2.5)", "course_lessons": ["L2.2", "L2.5"]}, {"id": "Q20", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.5", "type": "code", "case_study_brief": null, "prompt": "A memory recall query must stay under a budget of 10 RU. Complete the code that reads the request charge of the query that just ran, so you can record it on the trace.", "code_snippet": "rows = list(container.query_items(\n    query=sql,\n    parameters=[{\"name\": \"@qvec\", \"value\": qvec}],\n    partition_key=[tenant_id, \"episodic\"],\n))\nheaders = container.client_connection.last_response_headers\nru = float(headers[\"<BLANK_1>\"])\nspan.set_attribute(\"memory.query_ru\", ru)", "constraint_keywords": ["budget of 10 RU", "request charge"], "options": [{"key": "A", "text": "x-ms-activity-id"}, {"key": "B", "text": "x-ms-session-token"}, {"key": "C", "text": "x-ms-request-charge"}, {"key": "D", "text": "x-ms-continuation"}], "correct_answers": ["C"], "why_correct": "x-ms-request-charge reports the request units the last operation consumed. Reading it after the query runs lets you record RU per recall on the span and alert when a query breaks its budget.", "distractor_eliminations": {"A": "The activity ID identifies the request for troubleshooting; it carries no cost.", "B": "The session token tracks session consistency; it says nothing about cost.", "D": "The continuation token resumes paging; it reports no RU."}, "learn_topic": "Memory strategies: storage cost and RU budgets in Cosmos DB (D2.5; course L3.1, L3.2)", "course_lessons": ["L3.1", "L3.2"]}, {"id": "Q21", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.6", "type": "multi", "case_study_brief": null, "prompt": "An Azure AI Search index holds 40 million 1,536-dimension vectors, and vector storage is now the largest cost. You must shrink it sharply while keeping recall close to today's. Which TWO steps should you take?", "code_snippet": null, "constraint_keywords": ["40 million", "largest cost", "keeping recall close"], "options": [{"key": "A", "text": "Enable scalar or binary quantization on the vector field through a compression configuration."}, {"key": "B", "text": "Lower k from 50 to 3 so that fewer vectors are stored."}, {"key": "C", "text": "Delete the vector field and switch to keyword search only."}, {"key": "D", "text": "Keep the original vectors for rescoring and set oversampling, so candidates found on compressed vectors are re-ranked at full precision."}, {"key": "E", "text": "Store each vector twice, in two fields, for redundancy."}], "correct_answers": ["A", "D"], "why_correct": "Quantization stores compressed vectors that are several times smaller, and oversampling with rescoring on the originals recovers most of the precision lost to compression, so cost drops while recall stays close.", "distractor_eliminations": {"B": "k changes how many results return; it stores nothing less.", "C": "Keyword-only search loses semantic recall entirely.", "E": "Duplicate vectors double the storage cost."}, "learn_topic": "RAG architecture: vector compression and retrieval quality (D2.6; course L3.3)", "course_lessons": ["L3.3"]}, {"id": "Q22", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.8", "type": "code", "case_study_brief": null, "prompt": "The agent ran the tool the model requested, but the follow-up call fails with HTTP 400 because the tool output isn't linked to the request. Complete the function call output item in the Responses API.", "code_snippet": "outputs = []\nfor item in response.output:\n    if item.type == \"function_call\":\n        result = run_tool(item.name, json.loads(item.arguments))\n        outputs.append({\n            \"type\": \"function_call_output\",\n            \"<BLANK_1>\": item.call_id,\n            \"output\": json.dumps(result),\n        })\nfollowup = client.responses.create(\n    model=\"gpt-4.1\", previous_response_id=response.id,\n    input=outputs, tools=tools)", "constraint_keywords": ["follow-up call fails with HTTP 400", "isn't linked to the request"], "options": [{"key": "A", "text": "call_id"}, {"key": "B", "text": "tool_call_id"}, {"key": "C", "text": "id"}, {"key": "D", "text": "function_name"}], "correct_answers": ["A"], "why_correct": "call_id links each function_call_output to the function_call that requested it, so the model receives each result for the right call and the chained request validates.", "distractor_eliminations": {"B": "tool_call_id is the Chat Completions field; the Responses API expects call_id.", "C": "id is the item's own identifier, which differs from the call ID the output must reference.", "D": "function_name isn't a field of the output item, and a name can't identify one specific call."}, "learn_topic": "Integrating external resources: function calling in the Responses API (D2.8; course L4.1)", "course_lessons": ["L4.1"]}, {"id": "Q23", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.10", "type": "single", "case_study_brief": null, "prompt": "A long-running agent call fails with HTTP 400 because the input exceeds the model's context window. The retry policy retries it three times with backoff, and every retry fails the same way. How should error handling change?", "code_snippet": null, "constraint_keywords": ["HTTP 400", "exceeds the model's context window", "every retry fails the same way"], "options": [{"key": "A", "text": "Raise the retry count to 10, with longer backoff."}, {"key": "B", "text": "Classify it as non-retryable as-is: compact or trim the input, or route to a larger-context deployment, then retry once with the changed request."}, {"key": "C", "text": "Retry the same request on another region's deployment of the same model."}, {"key": "D", "text": "Return the raw error to the user and end the session."}], "correct_answers": ["B"], "why_correct": "A context-length error is deterministic, so repeating the same request can't succeed. Changing the request, by compacting history or moving to a model with a larger window, is the only fallback that can work, and it deserves one retry.", "distractor_eliminations": {"A": "More retries of an identical request repeat the same failure at more cost.", "C": "The same model has the same context window in every region.", "D": "Ending the session gives up when a smaller request would have worked."}, "learn_topic": "Error handling and fallbacks: retryable versus non-retryable (D2.10; course L4.4)", "course_lessons": ["L4.4"]}, {"id": "Q24", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.11", "type": "multi", "case_study_brief": null, "prompt": "A knowledge tool returns its top five chunks even when none of them match, and the agent then answers from irrelevant text. Which TWO result checks should you implement?", "code_snippet": null, "constraint_keywords": ["even when none of them match", "irrelevant text"], "options": [{"key": "A", "text": "Tell the model to be careful with weak sources."}, {"key": "B", "text": "Drop chunks below a reranker score threshold, and when nothing passes, return a 'no reliable source' result that routes to a fallback answer or a human."}, {"key": "C", "text": "Always pass all five chunks so the model has more to choose from."}, {"key": "D", "text": "Raise the temperature so the model doesn't over-trust the chunks."}, {"key": "E", "text": "Require the answer to cite chunk IDs, and verify in code that every cited ID was in the returned results."}], "correct_answers": ["B", "E"], "why_correct": "A score threshold stops weak matches from ever reaching the model, and an explicit no-result path keeps the agent honest, while code-checked citations catch answers that claim sources the tool never returned.", "distractor_eliminations": {"A": "Advice to the model is no check; weak chunks still arrive.", "C": "More irrelevant text makes grounded answers less likely.", "D": "Randomness doesn't measure relevance."}, "learn_topic": "Tool result validation and quality checks for retrieval (D2.11; course L4.4, L3.3)", "course_lessons": ["L4.4", "L3.3"]}, {"id": "Q25", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.18", "type": "single", "case_study_brief": null, "prompt": "You classify 3 million messages a day into 12 fixed intents. The current LLM call costs too much and adds 900 ms. You need latency under 50 ms and predictable cost. What should you implement?", "code_snippet": null, "constraint_keywords": ["3 million messages a day", "12 fixed intents", "under 50 ms"], "options": [{"key": "A", "text": "A frontier reasoning model with a long prompt that lists all 12 intents."}, {"key": "B", "text": "The same LLM call with a semantic cache in front of it."}, {"key": "C", "text": "A zero-shot LLM classifier that also writes a short explanation for each label."}, {"key": "D", "text": "A small Hugging Face Transformers classifier fine-tuned on labeled intents and served on dedicated compute, with low-confidence cases sent to the LLM."}], "correct_answers": ["D"], "why_correct": "A small fine-tuned encoder labels fixed intents in milliseconds on hardware you size yourself, so the cost is predictable, and routing only low-confidence messages to the LLM keeps the hard cases accurate.", "distractor_eliminations": {"A": "A reasoning model is slower and pricier, the opposite of both goals.", "B": "Varied messages produce few cache hits, and every miss still takes 900 ms.", "C": "Generating explanations adds tokens and latency to a fixed-label task."}, "learn_topic": "Advanced capabilities with Hugging Face Transformers (D2.18; course L5.5)", "course_lessons": ["L5.5"]}, {"id": "Q26", "domain": "D2", "domain_name": "Develop multi-agent solutions in Azure", "objective": "D2.9", "type": "multi", "case_study_brief": null, "prompt": "Your MCP server runs on Azure Functions. After idle periods, the first tool call takes 4 to 7 seconds, which breaks the agent's 2-second tool budget. Which TWO changes help most?", "code_snippet": null, "constraint_keywords": ["After idle periods", "4 to 7 seconds", "2-second tool budget"], "options": [{"key": "A", "text": "Retry the first call faster from the agent side."}, {"key": "B", "text": "Host the server on the Flex Consumption plan with always-ready instances for the MCP function."}, {"key": "C", "text": "Move the agent to a larger model."}, {"key": "D", "text": "Create HTTP and SDK clients once per instance and reuse them, keeping heavy imports out of the request path."}, {"key": "E", "text": "Raise the function timeout to 10 minutes."}], "correct_answers": ["B", "D"], "why_correct": "Always-ready instances remove the cold start after idle periods, and reusing clients avoids rebuilding connections and loading libraries on every call, so the first tool response fits the budget.", "distractor_eliminations": {"A": "Retrying a cold instance adds load and still waits on the cold start.", "C": "The model doesn't run the tool, so a bigger one changes nothing here.", "E": "A longer timeout allows slow calls; it doesn't speed them up."}, "learn_topic": "Designing MCP servers on Azure Functions (D2.9; course L4.2)", "course_lessons": ["L4.2"]}, {"id": "Q27", "domain": "D3", "domain_name": "Evaluate, optimize, and monitor multi-agent solutions", "objective": "D3.7", "type": "case_study", "case_study_brief": "CASE STUDY — Brightwave Telecom: CareLoop is a support platform with router, billing, and retention agents. Requirements: (1) 99.9% monthly availability and p95 under 4 seconds per turn; (2) a $60,000 monthly model budget, alerting at 80%; (3) every escalated chat is reproducible from its trace; (4) a weekly LLM judge, calibrated to human QA, scores quality. Last Tuesday, billing and retention passed one chat back and forth 14 times.", "prompt": "Requirement (1) sets a p95 under 4 seconds per turn. Build the query behind the latency chart: one value per 5-minute window that you can compare directly with that target.", "code_snippet": "requests\n| where timestamp > ago(1d)\n| where name == \"careloop.turn\"\n| summarize turn_latency = <BLANK_1>\n    by bin(timestamp, 5m)\n| render timechart", "constraint_keywords": ["p95 under 4 seconds", "compare directly with that target"], "options": [{"key": "A", "text": "avg(duration)"}, {"key": "B", "text": "percentile(duration, 95)"}, {"key": "C", "text": "max(duration)"}, {"key": "D", "text": "count()"}], "correct_answers": ["B"], "why_correct": "percentile(duration, 95) returns the time within which 95% of turns finish, which is exactly the statistic the requirement sets, so each 5-minute point compares directly with 4 seconds.", "distractor_eliminations": {"A": "An average hides the slow tail that a p95 target exists to catch.", "C": "The maximum tracks single outliers, which overstates the tail.", "D": "count measures traffic volume; it says nothing about latency."}, "learn_topic": "Monitoring performance and SLA adherence with percentiles (D3.7; course L6.6)", "course_lessons": ["L6.6"]}, {"id": "Q28", "domain": "D3", "domain_name": "Evaluate, optimize, and monitor multi-agent solutions", "objective": "D3.6", "type": "case_study", "case_study_brief": "CASE STUDY — Brightwave Telecom: CareLoop is a support platform with router, billing, and retention agents. Requirements: (1) 99.9% monthly availability and p95 under 4 seconds per turn; (2) a $60,000 monthly model budget, alerting at 80%; (3) every escalated chat is reproducible from its trace; (4) a weekly LLM judge, calibrated to human QA, scores quality. Last Tuesday, billing and retention passed one chat back and forth 14 times.", "prompt": "Replaying the looping chat with its recorded tool responses shows get_offer_eligibility returning eligible: null ever since a tool release renamed that field. Billing hands back whenever eligibility is unknown. What is the root cause and the fix?", "code_snippet": null, "constraint_keywords": ["recorded tool responses", "renamed that field", "eligibility is unknown"], "options": [{"key": "A", "text": "Model hallucination: raise the temperature so that the agents vary their replies."}, {"key": "B", "text": "Too few turns: raise the handoff limit from 14 to 30."}, {"key": "C", "text": "Silent tool schema drift: validate tool results against a pinned schema version and fail closed to human escalation, add a contract test, and keep a hop limit as a safety net."}, {"key": "D", "text": "Model capacity: move the billing and retention agents to the flagship model."}], "correct_answers": ["C"], "why_correct": "The replay pins the failure on the tool contract: a renamed field became null, and two agents kept passing an unresolvable case. Strict schema validation turns that drift into a visible error, the contract test blocks the next rename, and a hop limit stops any loop that remains.", "distractor_eliminations": {"A": "The agents behaved consistently; more randomness fixes nothing.", "B": "More turns let the same loop burn more tokens.", "D": "A bigger model still receives null from the tool."}, "learn_topic": "Reliability monitoring: replay-based root cause analysis (D3.6; course L6.8)", "course_lessons": ["L6.8"]}, {"id": "Q29", "domain": "D3", "domain_name": "Evaluate, optimize, and monitor multi-agent solutions", "objective": "D3.7", "type": "case_study", "case_study_brief": "CASE STUDY — Brightwave Telecom: CareLoop is a support platform with router, billing, and retention agents. Requirements: (1) 99.9% monthly availability and p95 under 4 seconds per turn; (2) a $60,000 monthly model budget, alerting at 80%; (3) every escalated chat is reproducible from its trace; (4) a weekly LLM judge, calibrated to human QA, scores quality. Last Tuesday, billing and retention passed one chat back and forth 14 times.", "prompt": "For the last hour, 1% of CareLoop turns have failed. Requirement (1) allows 0.1% failures over the month. How fast is the error budget burning, and what alerting fits?", "code_snippet": null, "constraint_keywords": ["1% of CareLoop turns have failed", "0.1% failures over the month"], "options": [{"key": "A", "text": "A burn rate of 10, which empties a 30-day budget in about 3 days; page on fast burn over short windows, and open a ticket for slow burn over longer windows."}, {"key": "B", "text": "A burn rate of 1, so the budget lasts exactly the month and no alert is needed yet."}, {"key": "C", "text": "A burn rate of 100, which empties the budget in about 7 hours; page only when the monthly total is spent."}, {"key": "D", "text": "Burn rate can't be measured until the month ends, so review it in the monthly report."}], "correct_answers": ["A"], "why_correct": "Burn rate is the observed error rate divided by the allowed one: 1% ÷ 0.1% = 10, so a 30-day budget lasts 30 ÷ 10 = 3 days. Multiwindow burn-rate alerts page quickly for steep burns and open tickets for slow ones.", "distractor_eliminations": {"B": "A 1% failure rate is ten times the allowed rate.", "C": "1% ÷ 0.1% is 10, and alerting after the budget is gone is too late.", "D": "Burn rate is computed continuously from recent error rates; waiting a month defeats the budget."}, "learn_topic": "SLA adherence: error budgets and burn-rate alerting (D3.7; course L6.6)", "course_lessons": ["L6.6"]}, {"id": "Q30", "domain": "D3", "domain_name": "Evaluate, optimize, and monitor multi-agent solutions", "objective": "D3.9", "type": "case_study", "case_study_brief": "CASE STUDY — Brightwave Telecom: CareLoop is a support platform with router, billing, and retention agents. Requirements: (1) 99.9% monthly availability and p95 under 4 seconds per turn; (2) a $60,000 monthly model budget, alerting at 80%; (3) every escalated chat is reproducible from its trace; (4) a weekly LLM judge, calibrated to human QA, scores quality. Last Tuesday, billing and retention passed one chat back and forth 14 times.", "prompt": "Finance wants requirement (2): a $60,000 monthly model budget with an alert at 80%. They also assume spending will stop automatically at $60,000. What should you implement?", "code_snippet": null, "constraint_keywords": ["$60,000 monthly model budget", "alert at 80%", "stop automatically"], "options": [{"key": "A", "text": "A Cost Management budget on its own, since it shuts down the deployments at 100%."}, {"key": "B", "text": "Raise the deployments' TPM quota so that the budget is reached more slowly."}, {"key": "C", "text": "A monthly review of the invoice, with manual shutdowns when needed."}, {"key": "D", "text": "A Cost Management budget with an 80% actual alert and a 100% forecast alert to an action group, plus hard ceilings from gateway token quotas, because a budget only alerts."}], "correct_answers": ["D"], "why_correct": "Cost Management budgets track spend and notify through action groups; they never stop resources. The forecast alert warns early, and enforcement comes from gateway token quotas that reject calls once an allocation is used up.", "distractor_eliminations": {"A": "Budgets notify; they don't stop spending on their own.", "B": "More quota allows faster spending; it caps nothing.", "C": "A monthly review finds the overspend after it has happened."}, "learn_topic": "Monitoring and managing cost: budgets, alerts and quotas (D3.9; course L6.7)", "course_lessons": ["L6.7"]}, {"id": "Q31", "domain": "D3", "domain_name": "Evaluate, optimize, and monitor multi-agent solutions", "objective": "D3.5", "type": "case_study", "case_study_brief": "CASE STUDY — Brightwave Telecom: CareLoop is a support platform with router, billing, and retention agents. Requirements: (1) 99.9% monthly availability and p95 under 4 seconds per turn; (2) a $60,000 monthly model budget, alerting at 80%; (3) every escalated chat is reproducible from its trace; (4) a weekly LLM judge, calibrated to human QA, scores quality. Last Tuesday, billing and retention passed one chat back and forth 14 times.", "prompt": "The pairwise judge in requirement (4) agrees with human QA only 61% of the time. It prefers the longer answer and favors whichever answer it sees first. How should you fix the judge?", "code_snippet": null, "constraint_keywords": ["only 61% of the time", "prefers the longer answer", "whichever answer it sees first"], "options": [{"key": "A", "text": "Judge each pair twice with the positions swapped, count a win only when both verdicts agree, score with a rubric that gives length no credit, and re-measure agreement on the human QA set."}, {"key": "B", "text": "Ask the judge to be fair in its system prompt and keep the current setup."}, {"key": "C", "text": "Replace the human QA set with the judge's own past verdicts."}, {"key": "D", "text": "Cap both answers at 50 words so length can't matter."}], "correct_answers": ["A"], "why_correct": "Swapping positions cancels order bias, because an inconsistent pair becomes a tie, and a rubric tied to resolution and accuracy removes the reward for length. Re-measuring against human QA shows whether the judge can be trusted again.", "distractor_eliminations": {"B": "A plea for fairness doesn't remove systematic position or length bias.", "C": "Calibrating a judge against itself hides its errors.", "D": "Truncation damages good answers and hides real quality differences."}, "learn_topic": "Continuous improvement: LLM-as-a-judge bias and calibration (D3.5; course L6.2)", "course_lessons": ["L6.2"]}, {"id": "Q32", "domain": "D3", "domain_name": "Evaluate, optimize, and monitor multi-agent solutions", "objective": "D3.10", "type": "code", "case_study_brief": null, "prompt": "A worker processes claims from a Service Bus queue, but its spans land in the dependencies table, so request-based dashboards and failure rates miss it. Complete the span so that it lands in the requests table.", "code_snippet": "tracer = trace.get_tracer(\"careloop.worker\")\n\nasync def handle(message):\n    ctx = propagator.extract(message.application_properties)\n    with tracer.start_as_current_span(\n        \"process claim\",\n        context=ctx,\n        kind=SpanKind.<BLANK_1>,\n    ):\n        await triage(message)", "constraint_keywords": ["land in the dependencies table", "lands in the requests table"], "options": [{"key": "A", "text": "INTERNAL"}, {"key": "B", "text": "CLIENT"}, {"key": "C", "text": "CONSUMER"}, {"key": "D", "text": "PRODUCER"}], "correct_answers": ["C"], "why_correct": "Application Insights maps SERVER and CONSUMER spans to the requests table, so marking the queue-processing span CONSUMER records it as an incoming operation with duration and success, while extract keeps it inside the sender's trace.", "distractor_eliminations": {"A": "INTERNAL is the default kind and maps to dependencies, which is the current problem.", "B": "CLIENT marks an outgoing call and maps to dependencies.", "D": "PRODUCER marks sending a message, the other side of the queue, and maps to dependencies."}, "learn_topic": "Tracing: span kinds and Application Insights tables (D3.10; course L6.5)", "course_lessons": ["L6.5"]}, {"id": "Q33", "domain": "D3", "domain_name": "Evaluate, optimize, and monitor multi-agent solutions", "objective": "D3.2", "type": "code", "case_study_brief": null, "prompt": "You need a code-based evaluator that scores memory recall: 1.0 when the agent's reply contains the account ID stored in an earlier session, else 0.0. Complete the class so evaluate() can call it.", "code_snippet": "class MemoryRecallEvaluator:\n    def __init__(self, id_field=\"account_id\"):\n        self.id_field = id_field\n\n    def <BLANK_1>(self, *, response, context, **kwargs):\n        expected = context[self.id_field]\n        hit = expected in response\n        return {\"memory_recall\": 1.0 if hit else 0.0}\n\nresult = evaluate(\n    data=\"memory_cases.jsonl\",\n    evaluators={\"memory\": MemoryRecallEvaluator()},\n)", "constraint_keywords": ["code-based evaluator", "memory recall", "account ID stored in an earlier session"], "options": [{"key": "A", "text": "__call__"}, {"key": "B", "text": "evaluate"}, {"key": "C", "text": "run"}, {"key": "D", "text": "score"}], "correct_answers": ["A"], "why_correct": "evaluate() accepts any callable as an evaluator, so a class becomes one by defining __call__ with keyword inputs that match the dataset's columns and returning a dictionary of metric values.", "distractor_eliminations": {"B": "A method named evaluate is never invoked; the instance itself must be callable.", "C": "run is an ordinary method name that the SDK never calls.", "D": "score is ignored too, so the evaluator fails when the SDK calls the instance."}, "learn_topic": "Evaluations for memory: custom code-based evaluators (D3.2; course L6.1)", "course_lessons": ["L6.1"]}, {"id": "Q34", "domain": "D3", "domain_name": "Evaluate, optimize, and monitor multi-agent solutions", "objective": "D3.6", "type": "code", "case_study_brief": null, "prompt": "Each turn logs a groundedness score. Alert when an agent's average over the last 24 hours falls more than 0.4 below its own 7-day baseline. Complete the query.", "code_snippet": "let scores = customMetrics\n    | where name == \"groundedness\"\n    | extend agent = tostring(customDimensions.agent);\nlet baseline = scores\n    | where timestamp between (ago(8d) .. ago(1d))\n    | summarize base = avg(value) by agent;\nscores\n| where timestamp > ago(1d)\n| summarize current = avg(value) by agent\n| <BLANK_1> baseline on agent\n| where base - current > 0.4", "constraint_keywords": ["last 24 hours", "more than 0.4 below", "7-day baseline"], "options": [{"key": "A", "text": "union"}, {"key": "B", "text": "join kind=inner"}, {"key": "C", "text": "extend"}, {"key": "D", "text": "project"}], "correct_answers": ["B"], "why_correct": "join kind=inner matches each agent's current average with its own baseline row on the agent column, so the final filter can compare the two and keep only agents whose score dropped by more than 0.4.", "distractor_eliminations": {"A": "union stacks the rows, so no single row holds both base and current.", "C": "extend adds computed columns; it can't bring in another table.", "D": "project keeps chosen columns of one table; it can't bring in the baseline."}, "learn_topic": "Monitoring reliability: drift and quality regression alerts in KQL (D3.6; course L6.6)", "course_lessons": ["L6.6"]}, {"id": "Q35", "domain": "D3", "domain_name": "Evaluate, optimize, and monitor multi-agent solutions", "objective": "D3.8", "type": "code", "case_study_brief": null, "prompt": "The summarizer agent sometimes writes 2,000-token replies, which wrecks the per-turn token budget. Cap the generated tokens at 300 per call in the Responses API.", "code_snippet": "response = client.responses.create(\n    model=\"gpt-4.1-mini\",\n    instructions=summary_policy,\n    input=ticket_text,\n    <BLANK_1>=300,\n)\nprint(response.usage.output_tokens)", "constraint_keywords": ["2,000-token replies", "300 per call", "Responses API"], "options": [{"key": "A", "text": "max_output_tokens"}, {"key": "B", "text": "max_tokens"}, {"key": "C", "text": "max_completion_tokens"}, {"key": "D", "text": "truncation"}], "correct_answers": ["A"], "why_correct": "max_output_tokens is the Responses API's upper bound on generated tokens, reasoning tokens included, so each reply stops at 300 and the turn stays inside its budget.", "distractor_eliminations": {"B": "max_tokens is the older Chat Completions parameter, and the Responses API rejects it.", "C": "max_completion_tokens is the Chat Completions name; the Responses API doesn't accept it.", "D": "truncation controls how input context is dropped when it overflows; it doesn't cap output."}, "learn_topic": "Optimizing token usage: token limits and loop controls (D3.8; course L6.4)", "course_lessons": ["L6.4"]}, {"id": "Q36", "domain": "D3", "domain_name": "Evaluate, optimize, and monitor multi-agent solutions", "objective": "D3.3", "type": "multi", "case_study_brief": null, "prompt": "A 150,000-TPM deployment returns HTTP 429 during bursts, and the p95 turn time keeps climbing. Most calls generate fewer than 400 tokens. Which TWO changes help?", "code_snippet": null, "constraint_keywords": ["HTTP 429 during bursts", "p95 turn time keeps climbing", "fewer than 400 tokens"], "options": [{"key": "A", "text": "Set max_tokens to the model maximum on every call so that no reply is ever cut short."}, {"key": "B", "text": "Set realistic output caps near 400 tokens, because the rate limiter counts the requested maximum when it estimates usage."}, {"key": "C", "text": "Retry every 429 at once, in parallel, until it succeeds."}, {"key": "D", "text": "Trim each prompt by dropping unused tool definitions and stale history, because prompt tokens count in full toward the same estimate."}, {"key": "E", "text": "Lower the deployment's quota so that 429 errors happen less often."}], "correct_answers": ["B", "D"], "why_correct": "The TPM limiter estimates each request from its prompt tokens plus the requested maximum, so tight caps and leaner prompts both fit more calls under the same limit, which cuts the 429s and the waiting behind them.", "distractor_eliminations": {"A": "Huge caps inflate every estimate, so throttling gets worse.", "C": "Instant parallel retries create a retry storm.", "E": "Less quota means more throttling."}, "learn_topic": "Optimizing task duration: parallelism and rate limits (D3.3; course L6.4)", "course_lessons": ["L6.4"]}, {"id": "Q37", "domain": "D3", "domain_name": "Evaluate, optimize, and monitor multi-agent solutions", "objective": "D3.9", "type": "order", "case_study_brief": null, "prompt": "Model spend is growing fast, and nobody can say which business unit drives it. Following the FinOps lifecycle, in which order should you act?", "code_snippet": null, "constraint_keywords": ["nobody can say which business unit", "FinOps lifecycle"], "options": [{"key": "A", "text": "1. Buy reservations for all deployments → 2. Set budgets → 3. Tag resources → 4. Publish reports"}, {"key": "B", "text": "1. Enforce strict quotas on every unit → 2. Wait for complaints → 3. Tag the loudest units → 4. Raise their quotas"}, {"key": "C", "text": "1. Inform: attribute every token to a unit through tags and gateway logs → 2. Inform: publish showback reports per unit → 3. Optimize: right-size models, cache, and reserve steady load → 4. Operate: enforce budgets, quotas, and policies, then repeat"}, {"key": "D", "text": "1. Optimize prompts → 2. Operate budgets → 3. Inform finance → 4. Tag resources at the end of the year"}], "correct_answers": ["C"], "why_correct": "You can't optimize or govern what you can't attribute, so the lifecycle starts by making spend visible per unit. Optimization then targets the real drivers, and operating controls keep the gains before the cycle repeats.", "distractor_eliminations": {"A": "Reservations and budgets set before attribution are guesses.", "B": "Quotas before visibility hit units blindly and reward whoever complains loudest.", "D": "Tagging last means every earlier step ran without data."}, "learn_topic": "Monitoring and managing cost: the FinOps lifecycle (D3.9; course L6.7)", "course_lessons": ["L6.7"]}, {"id": "Q38", "domain": "D3", "domain_name": "Evaluate, optimize, and monitor multi-agent solutions", "objective": "D3.9", "type": "multi", "case_study_brief": null, "prompt": "The gateway's token metric policy emits a TenantId dimension for 400 tenants, but the chargeback report shows spend for only about 100 of them. Which TWO statements explain and fix this?", "code_snippet": null, "constraint_keywords": ["400 tenants", "only about 100 of them"], "options": [{"key": "A", "text": "Extend the metric retention period to two years."}, {"key": "B", "text": "Metrics are sampled at 25%, so multiply each total by four."}, {"key": "C", "text": "Each custom metric dimension keeps a limited number of unique values, so tenants past the limit are silently dropped; keep only low-cardinality dimensions, such as product line, on the metric."}, {"key": "D", "text": "Add a client IP dimension so each tenant gets its own series."}, {"key": "E", "text": "Build per-tenant chargeback from the gateway's LLM logs in Log Analytics, which record tokens per request, joined to each caller's subscription."}], "correct_answers": ["C", "E"], "why_correct": "API Management caps the unique values per metric dimension, and data for new values is discarded without an error. Metrics suit a few low-cardinality dimensions, while per-request logs suit attribution across 400 tenants.", "distractor_eliminations": {"A": "Retention can't recover data that was never recorded.", "B": "There is no sampling factor; the missing tenants were never tracked.", "D": "Another high-cardinality dimension makes the limit bite even harder."}, "learn_topic": "Cost monitoring: allocations and chargebacks at scale (D3.9; course L6.7)", "course_lessons": ["L6.7"]}, {"id": "Q39", "domain": "D4", "domain_name": "Secure, govern, and deploy multi-agent solutions", "objective": "D4.1", "type": "single", "case_study_brief": null, "prompt": "A FinOps reporting agent reads cost and usage data across one subscription to build weekly reports. It must not create or change budgets, exports, or any resources. Which role should its managed identity get?", "code_snippet": null, "constraint_keywords": ["reads cost and usage data", "must not create or change budgets"], "options": [{"key": "A", "text": "Cost Management Contributor at the subscription"}, {"key": "B", "text": "Cost Management Reader at the subscription"}, {"key": "C", "text": "Contributor at the subscription"}, {"key": "D", "text": "Owner at the resource group that holds the models"}], "correct_answers": ["B"], "why_correct": "Cost Management Reader can view cost data and configuration, such as budgets and exports, at its scope and can't change any of them, which is least privilege for a reporting agent.", "distractor_eliminations": {"A": "Contributor rights include creating and editing budgets and exports.", "C": "Contributor can change nearly every resource in the subscription.", "D": "Owner can do anything, including granting access, and the scope misses the rest of the subscription."}, "learn_topic": "Resource access: least-privilege RBAC for agents (D4.1; course L7.1)", "course_lessons": ["L7.1"]}, {"id": "Q40", "domain": "D4", "domain_name": "Secure, govern, and deploy multi-agent solutions", "objective": "D4.2", "type": "code", "case_study_brief": null, "prompt": "API Management fronts the Foundry model endpoint. The gateway must authenticate to the backend with its own managed identity, so no API key is stored anywhere. Complete the inbound policy.", "code_snippet": "<inbound>\n  <base />\n  <set-header name=\"api-key\" exists-action=\"delete\" />\n  <authentication-managed-identity\n      resource=\"<BLANK_1>\" />\n  <set-backend-service backend-id=\"foundry-models\" />\n<\/inbound>", "constraint_keywords": ["its own managed identity", "no API key is stored anywhere"], "options": [{"key": "A", "text": "https://cognitiveservices.azure.com"}, {"key": "B", "text": "https://management.azure.com"}, {"key": "C", "text": "https://vault.azure.net"}, {"key": "D", "text": "https://graph.microsoft.com"}], "correct_answers": ["A"], "why_correct": "The policy gets a Microsoft Entra token for the named resource and sends it as a bearer token. Foundry model endpoints accept the Azure AI services audience, cognitiveservices.azure.com, so no key is needed once the identity holds a data-plane role.", "distractor_eliminations": {"B": "That audience is Azure Resource Manager, for control-plane calls; the model endpoint rejects it.", "C": "That audience is Key Vault, so the model endpoint rejects the token.", "D": "That audience is Microsoft Graph, which the model endpoint doesn't accept."}, "learn_topic": "Authentication flows: managed identity instead of API keys (D4.2; course L4.3, L7.2)", "course_lessons": ["L4.3", "L7.2"]}, {"id": "Q41", "domain": "D4", "domain_name": "Secure, govern, and deploy multi-agent solutions", "objective": "D4.3", "type": "single", "case_study_brief": null, "prompt": "Forty agent replicas read the same partner API secret from Key Vault on every request. Under load, Key Vault returns HTTP 429 and agent calls fail. The secret rotates every 30 days. What should you change?", "code_snippet": null, "constraint_keywords": ["on every request", "HTTP 429", "rotates every 30 days"], "options": [{"key": "A", "text": "Create a second Key Vault and alternate requests between the two."}, {"key": "B", "text": "Cache the secret in memory in each replica, and re-read it from Key Vault only when the cached value fails or a rotation event arrives."}, {"key": "C", "text": "Copy the secret into an environment variable at build time."}, {"key": "D", "text": "Retry each 429 immediately until Key Vault answers."}], "correct_answers": ["B"], "why_correct": "Key Vault throttles high request rates, and Microsoft's guidance is to cache retrieved secrets in memory and re-read only when needed. Refreshing on failure or on a rotation event keeps the cache correct across the 30-day rotation.", "distractor_eliminations": {"A": "A second vault doubles the secrets to manage and still reads on every request.", "C": "A build-time copy goes stale at the first rotation and leaks the secret into images.", "D": "Instant retries add load and deepen the throttling."}, "learn_topic": "Secrets management: Key Vault throttling, caching and rotation (D4.3; course L7.3)", "course_lessons": ["L7.3"]}, {"id": "Q42", "domain": "D4", "domain_name": "Secure, govern, and deploy multi-agent solutions", "objective": "D4.4", "type": "single", "case_study_brief": null, "prompt": "A full AI Red Teaming Agent scan across all risk categories and attack strategies takes 3 hours and costs too much to run on every pull request. How should you keep shift-left coverage?", "code_snippet": null, "constraint_keywords": ["takes 3 hours", "every pull request", "shift-left coverage"], "options": [{"key": "A", "text": "Run a small scan with a few objectives and the riskiest strategies on each pull request, run the full scan nightly and before each release, and block promotion if either fails."}, {"key": "B", "text": "Run the full scan only once a quarter."}, {"key": "C", "text": "Drop red teaming from the pipeline and rely on content filters."}, {"key": "D", "text": "Run the full scan on every pull request and let developers merge while it runs."}], "correct_answers": ["A"], "why_correct": "A small, targeted scan gives every change fast feedback, and the full nightly and pre-release scans keep the depth, so coverage stays continuous while cost and waiting time stay low.", "distractor_eliminations": {"B": "Quarterly scans let months of risky changes ship untested.", "C": "Content filters don't replace adversarial probing of the whole agent.", "D": "Merging before results arrive means the scan gates nothing."}, "learn_topic": "Shift-left security with the AI Red Teaming Agent (D4.4; course L7.4)", "course_lessons": ["L7.4"]}, {"id": "Q43", "domain": "D4", "domain_name": "Secure, govern, and deploy multi-agent solutions", "objective": "D4.8", "type": "single", "case_study_brief": null, "prompt": "You want to compare a new model version's cost per conversation and its quality scores on real production traffic before any customer sees its answers. Which release methodology fits?", "code_snippet": null, "constraint_keywords": ["real production traffic", "before any customer sees"], "options": [{"key": "A", "text": "Canary: send 5% of customers to the new version."}, {"key": "B", "text": "Blue/green: switch all traffic at once and switch back if needed."}, {"key": "C", "text": "Big bang: replace the old version over a weekend."}, {"key": "D", "text": "Shadow deployment: mirror a sample of live requests to the new version with side-effecting tools stubbed, discard its responses, and score its cost and quality offline."}], "correct_answers": ["D"], "why_correct": "Shadowing runs real traffic through the new version while customers still get the current version's answers, so you measure cost and quality on production inputs with zero customer exposure.", "distractor_eliminations": {"A": "A canary shows the new answers to real customers.", "B": "Blue/green exposes every customer at the moment of the switch.", "C": "A big bang exposes everyone and offers no comparison."}, "learn_topic": "Choosing a release methodology: shadow, canary, blue/green (D4.8; course L7.8)", "course_lessons": ["L7.8"]}, {"id": "Q44", "domain": "D4", "domain_name": "Secure, govern, and deploy multi-agent solutions", "objective": "D4.9", "type": "code", "case_study_brief": null, "prompt": "You want to split traffic 90/10 between two Container Apps revisions of an agent, and roll back by moving the weights. Complete the Bicep configuration.", "code_snippet": "configuration: {\n  activeRevisionsMode: '<BLANK_1>'\n  ingress: {\n    external: true\n    targetPort: 8080\n    traffic: [\n      { revisionName: 'careloop--v7', weight: 90 }\n      { revisionName: 'careloop--v8', weight: 10 }\n    ]\n  }\n}", "constraint_keywords": ["split traffic 90/10", "roll back by moving the weights"], "options": [{"key": "A", "text": "Single"}, {"key": "B", "text": "Multiple"}, {"key": "C", "text": "Canary"}, {"key": "D", "text": "Parallel"}], "correct_answers": ["B"], "why_correct": "Multiple revision mode keeps several revisions active at once, which traffic weights require, so a rollback is just a weight change back to the old revision.", "distractor_eliminations": {"A": "Single mode keeps only one active revision, so there's nothing to split traffic with.", "C": "Canary isn't a revision mode; you build a canary from weights in Multiple mode.", "D": "Parallel isn't a valid revision mode."}, "learn_topic": "Multi-environment release: rollout and rollback with revisions (D4.9; course L7.8)", "course_lessons": ["L7.8"]}, {"id": "Q45", "domain": "D4", "domain_name": "Secure, govern, and deploy multi-agent solutions", "objective": "D4.10", "type": "single", "case_study_brief": null, "prompt": "An evaluation gate compares a candidate with the baseline on 40 test cases. Scores move by up to 0.15 between identical runs, and today the candidate is 0.1 lower. How should the automated gate decide?", "code_snippet": null, "constraint_keywords": ["40 test cases", "up to 0.15 between identical runs", "0.1 lower"], "options": [{"key": "A", "text": "Fail the release, because any drop below the baseline is a regression."}, {"key": "B", "text": "Pass the release, because the drop is smaller than 0.15."}, {"key": "C", "text": "Score both versions on the same cases, compute a confidence interval for the paired difference, grow the test set if it is too wide, and fail only when the drop is clearly beyond an agreed tolerance."}, {"key": "D", "text": "Rerun the evaluation until the candidate scores higher, then ship."}], "correct_answers": ["C"], "why_correct": "A 0.1 drop inside 0.15 of run-to-run noise can't be told apart from chance. A paired comparison with a confidence interval, on a set large enough to be decisive, separates real regressions from noise against a stated tolerance.", "distractor_eliminations": {"A": "Failing on noise blocks good releases at random.", "B": "Passing on noise lets real regressions of the same size through.", "D": "Rerunning until green is cherry-picking."}, "learn_topic": "Testing strategy: automated evaluation gates and noise (D4.10; course L7.7)", "course_lessons": ["L7.7"]}, {"id": "Q46", "domain": "D4", "domain_name": "Secure, govern, and deploy multi-agent solutions", "objective": "D4.11", "type": "multi", "case_study_brief": null, "prompt": "Alert rules and action groups differ between test and production, because people create them by hand in the portal. Which TWO practices should the CI/CD design require?", "code_snippet": null, "constraint_keywords": ["differ between test and production", "by hand in the portal"], "options": [{"key": "A", "text": "Define alert rules and action groups in Bicep modules, parameterized per environment and deployed by the pipeline."}, {"key": "B", "text": "Export production alerts to a spreadsheet each month for review."}, {"key": "C", "text": "Let each on-call engineer tune alerts in production as needed."}, {"key": "D", "text": "Grant write access on production monitoring resources only to the pipeline's deployment identity, and give engineers Monitoring Reader."}, {"key": "E", "text": "Create the alerts in the test portal and copy them to production by hand."}], "correct_answers": ["A", "D"], "why_correct": "Alerts as code make every environment come from the same reviewed source, and limiting production writes to the pipeline identity stops portal edits from creating the drift again.", "distractor_eliminations": {"B": "A spreadsheet documents drift; it doesn't prevent it.", "C": "Ad hoc edits are exactly what caused the drift.", "E": "Copying by hand repeats the original problem."}, "learn_topic": "CI/CD requirements: infrastructure as code for monitoring (D4.11; course L7.8, L6.5)", "course_lessons": ["L7.8", "L6.5"]}, {"id": "Q47", "domain": "D4", "domain_name": "Secure, govern, and deploy multi-agent solutions", "objective": "D4.9", "type": "order", "case_study_brief": null, "prompt": "Agent API v1 must be retired after v2 ships, with no consumer broken without warning. Which release-management sequence is correct?", "code_snippet": null, "constraint_keywords": ["retired after v2 ships", "no consumer broken without warning"], "options": [{"key": "A", "text": "1. Delete v1 → 2. Announce the change → 3. Watch for errors → 4. Restore v1 if needed"}, {"key": "B", "text": "1. Announce deprecation with Deprecation and Sunset headers on v1 responses → 2. Track v1 calls per consumer by version → 3. Help consumers migrate until v1 traffic drains to zero → 4. Remove v1 and release its deployment and quota"}, {"key": "C", "text": "1. Move v1's quota to v2 → 2. Let v1 calls fail with 429 → 3. Announce the change → 4. Delete v1"}, {"key": "D", "text": "1. Remove v1 → 2. Add Sunset headers to v2 → 3. Track errors → 4. Write the postmortem"}], "correct_answers": ["B"], "why_correct": "Consumers get advance, machine-readable notice first, version telemetry shows who still depends on v1, the drain proves nobody is left, and only then are v1 and its quota removed.", "distractor_eliminations": {"A": "Deleting first breaks every remaining consumer without warning.", "C": "Starving v1 of quota breaks consumers before anyone is told.", "D": "Sunset headers belong on the version being retired, and removing v1 first breaks consumers."}, "learn_topic": "Release management: deprecating and retiring agent versions (D4.9; course L6.7, L7.8)", "course_lessons": ["L6.7", "L7.8"]}, {"id": "Q48", "domain": "D4", "domain_name": "Secure, govern, and deploy multi-agent solutions", "objective": "D4.1", "type": "single", "case_study_brief": null, "prompt": "Agents run in a virtual network with no public outbound access. Their traces must still reach Application Insights, and telemetry must not travel over the public internet. What should you configure?", "code_snippet": null, "constraint_keywords": ["no public outbound access", "must not travel over the public internet"], "options": [{"key": "A", "text": "Open outbound internet access for the agents' subnet."}, {"key": "B", "text": "An Azure Monitor Private Link Scope with a private endpoint in the virtual network, with Application Insights and its workspace added to the scope."}, {"key": "C", "text": "A service endpoint for Azure Storage on the agents' subnet."}, {"key": "D", "text": "Write traces to local disk and copy them out every night."}], "correct_answers": ["B"], "why_correct": "An Azure Monitor Private Link Scope connects the virtual network to Azure Monitor through a private endpoint, so ingestion and queries use private IP addresses with no public egress.", "distractor_eliminations": {"A": "Public egress breaks the network requirement.", "C": "A storage service endpoint doesn't carry Application Insights ingestion.", "D": "Nightly copies lose live alerting and still need a path out."}, "learn_topic": "Resource access: network boundaries for telemetry (D4.1; course L7.1)", "course_lessons": ["L7.1"]}, {"id": "Q49", "domain": "D4", "domain_name": "Secure, govern, and deploy multi-agent solutions", "objective": "D4.6", "type": "multi", "case_study_brief": null, "prompt": "A telecom rule says the retention agent may never promise a bill credit above the customer's plan limit, and compliance needs proof of every blocked promise. Which TWO controls implement this custom guardrail?", "code_snippet": null, "constraint_keywords": ["never promise a bill credit above", "proof of every blocked promise"], "options": [{"key": "A", "text": "Add 'never promise large credits' in bold to the system prompt."}, {"key": "B", "text": "A deterministic output check that parses any credit amount and compares it with the plan catalog's limit, blocking or rewriting the reply before it is sent."}, {"key": "C", "text": "A monthly audit of a random 1% of transcripts."}, {"key": "D", "text": "Log each block as a structured event with the trace ID, the plan, and the attempted amount, and alert on spikes."}, {"key": "E", "text": "Let the agent decide case by case whether the limit applies."}], "correct_answers": ["B", "D"], "why_correct": "The catalog comparison enforces the limit in code on every reply, and structured block events give compliance a complete, traceable record, while a spike in blocks reveals a prompt or model regression.", "distractor_eliminations": {"A": "Prompt text is advice that persuasive users can talk past.", "C": "A 1% sample proves nothing about every promise and arrives too late.", "E": "Case-by-case discretion is the opposite of a fixed limit."}, "learn_topic": "Custom guardrails for domain-specific constraints (D4.6; course L7.5)", "course_lessons": ["L7.5"]}, {"id": "Q50", "domain": "D4", "domain_name": "Secure, govern, and deploy multi-agent solutions", "objective": "D4.8", "type": "single", "case_study_brief": null, "prompt": "You change only a prompt version. You want to expose it to 10% of users, widen it gradually, and turn it off within seconds without a redeployment. What should you use?", "code_snippet": null, "constraint_keywords": ["only a prompt version", "turn it off within seconds", "without a redeployment"], "options": [{"key": "A", "text": "A feature flag in Azure App Configuration with percentage targeting, read at runtime, that selects the prompt version."}, {"key": "B", "text": "A new container image for every prompt version, released by blue/green."}, {"key": "C", "text": "Edit the prompt directly in production and watch the dashboards."}, {"key": "D", "text": "A separate Foundry resource for the new prompt."}], "correct_answers": ["A"], "why_correct": "A runtime feature flag separates release from deployment: targeting widens exposure step by step, and turning the flag off reverts within seconds with no new build.", "distractor_eliminations": {"B": "Rebuilding images for a text change is slow, and a rollback still needs a deployment.", "C": "Editing live gives no gradual exposure and no fast, recorded way back.", "D": "A new resource adds cost and setup and still gives no percentage rollout."}, "learn_topic": "Release methodology: feature flags for prompt versions (D4.8; course L7.8)", "course_lessons": ["L7.8"]}]}</script>
+<script>
+(function() {
+  const DATA = JSON.parse(document.getElementById("exam-data").textContent);
+  const QUESTIONS = DATA.questions;
+  const DOMAIN_SHORT = {
+    D1: "D1 · Architect (15–20%)",
+    D2: "D2 · Develop (30–35%)",
+    D3: "D3 · Evaluate & Monitor (20–25%)",
+    D4: "D4 · Secure & Deploy (20–25%)"
+  };
+  const DOMAIN_WEIGHT = { D1: "15–20% Weight", D2: "30–35% Weight", D3: "20–25% Weight", D4: "20–25% Weight" };
+  const TYPE_LABELS = {
+    case_study: "CASE STUDY",
+    single: "SCENARIO",
+    multi: "CHOOSE TWO",
+    code: "CODE COMPLETION",
+    order: "ORDERED STEPS"
+  };
+  const FORMAT_TIPS = {
+    case_study: "Check every numbered requirement in the case banner above: one overlooked requirement usually eliminates two tempting options.",
+    single: "Find the tightest constraint first (isolation, least privilege, latency, cost, determinism) and eliminate every option that breaks it.",
+    multi: "Choose TWO: each pick must satisfy the constraints on its own, and together they must cover the whole requirement.",
+    code: "Check the exact SDK, Bicep, protocol, or pipeline name in the blank against what each constraint needs.",
+    order: "Trace dependencies step by step: each stage must produce what the next stage needs."
+  };
+
+  let idx = 0;
+  let secondsLeft = 100 * 60;
+  let timerHandle = null;
+  const selections = {};   // id -> Set of keys
+  const checked = {};      // id -> boolean
+  const flagged = new Set();
+
+  const $ = (id) => document.getElementById(id);
+
+  function showScreen(name) {
+    ["start", "exam", "report"].forEach(s => $("screen-" + s).classList.toggle("active", s === name));
+  }
+
+  function startTimer() {
+    if (timerHandle) clearInterval(timerHandle);
+    timerHandle = setInterval(() => {
+      if (secondsLeft > 0) secondsLeft--;
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+      const s = String(secondsLeft % 60).padStart(2, "0");
+      $("timer-display").textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
+  function isQuestionCorrect(q) {
+    const sel = selections[q.id] || new Set();
+    if (sel.size !== q.correct_answers.length) return false;
+    return q.correct_answers.every(k => sel.has(k));
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function formatCode(snippet) {
+    return escapeHtml(snippet).replace(/&lt;(BLANK_\d+)&gt;/g, '<span class="code-blank">&lt;$1&gt;</span>');
+  }
+
+  function updateCoachKpis() {
+    const checkedIds = Object.keys(checked).filter(k => checked[k]);
+    const okCount = checkedIds.filter(id => {
+      const q = QUESTIONS.find(x => x.id === id);
+      return q && isQuestionCorrect(q);
+    }).length;
+    $("kpi-answered").textContent = `${checkedIds.length} / 50`;
+    $("kpi-correct").textContent = String(okCount);
+    $("kpi-pct").textContent = checkedIds.length ? `${Math.round((okCount / checkedIds.length) * 100)}%` : "—";
+  }
+
+  function renderQuestion() {
+    const q = QUESTIONS[idx];
+    const isChecked = !!checked[q.id];
+    const sel = selections[q.id] || new Set();
+    const isMulti = q.correct_answers.length > 1;
+    const isDense = q.options.length >= 5 || !!q.code_snippet || !!q.case_study_brief;
+
+    $("pill-q").textContent = `${q.id} / 50`;
+    $("pill-dom").textContent = DOMAIN_SHORT[q.domain];
+    $("pill-obj").textContent = `Obj ${q.objective}`;
+    $("pill-type").textContent = TYPE_LABELS[q.type];
+    $("progress-fill").style.width = `${((idx + 1) / QUESTIONS.length) * 100}%`;
+
+    $("btn-flag").classList.toggle("flagged", flagged.has(q.id));
+    $("btn-flag").textContent = flagged.has(q.id) ? "Flagged ★" : "Flag";
+
+    const cb = $("case-banner");
+    if (q.case_study_brief) {
+      cb.innerHTML = "<strong>" + escapeHtml(q.case_study_brief.split(":")[0] + ":") + "</strong>" + escapeHtml(q.case_study_brief.slice(q.case_study_brief.indexOf(":") + 1));
+      cb.classList.add("show");
+    } else {
+      cb.classList.remove("show");
+    }
+
+    const pEl = $("q-prompt");
+    pEl.textContent = q.prompt;
+    pEl.classList.toggle("compact", isDense);
+
+    const chips = $("constraints-chips");
+    chips.innerHTML = "";
+    q.constraint_keywords.forEach(kw => {
+      const sp = document.createElement("span");
+      sp.className = "c-chip";
+      sp.textContent = kw;
+      chips.appendChild(sp);
+    });
+
+    const codeEl = $("code-box");
+    if (q.code_snippet) {
+      codeEl.innerHTML = formatCode(q.code_snippet);
+      codeEl.classList.add("show");
+    } else {
+      codeEl.classList.remove("show");
+    }
+
+    const optList = $("options-list");
+    optList.innerHTML = "";
+    q.options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "opt-card" + (isDense ? " dense" : "");
+      btn.dataset.key = opt.key;
+      const picked = sel.has(opt.key);
+      const isRight = q.correct_answers.includes(opt.key);
+      let badgeTxt = "";
+
+      if (!isChecked) {
+        if (picked) {
+          btn.classList.add("selected");
+          badgeTxt = "SELECTED";
+        }
+      } else {
+        btn.disabled = true;
+        if (isRight) {
+          btn.classList.add("correct");
+          badgeTxt = "CORRECT";
+        } else if (picked) {
+          btn.classList.add("wrong-picked");
+          badgeTxt = "INCORRECT";
+        } else {
+          btn.classList.add("eliminated");
+          badgeTxt = "ELIMINATED";
+        }
+      }
+
+      btn.innerHTML =
+        `<span class="opt-key">${opt.key}</span>` +
+        `<span class="opt-text">${escapeHtml(opt.text)}</span>` +
+        `<span class="opt-badge">${badgeTxt}</span>`;
+
+      if (!isChecked) {
+        btn.addEventListener("click", () => toggleOption(q, opt.key));
+      }
+      optList.appendChild(btn);
+    });
+
+    $("btn-prev").disabled = idx === 0;
+    $("select-hint").textContent = isChecked
+      ? `Answer locked: ${q.correct_answers.join(" + ")}`
+      : (isMulti ? `Select ${q.correct_answers.length} options (${sel.size}/${q.correct_answers.length} selected)` : "Select 1 option, then click Check Answer");
+
+    $("btn-check").style.display = isChecked ? "none" : "inline-block";
+    $("btn-check").disabled = sel.size !== q.correct_answers.length;
+
+    const btnNext = $("btn-next");
+    btnNext.classList.toggle("show", isChecked);
+    btnNext.textContent = idx === QUESTIONS.length - 1 ? "Finish Exam →" : "Next Question →";
+
+    // Right panel
+    $("coach-weight").textContent = DOMAIN_WEIGHT[q.domain];
+    $("coach-topic").textContent = q.learn_topic;
+    $("coach-tip").textContent = FORMAT_TIPS[q.type];
+    updateCoachKpis();
+
+    if (isChecked) {
+      $("panel-coach").classList.remove("active");
+      $("panel-rationale").classList.add("active");
+      const ok = isQuestionCorrect(q);
+      const vb = $("verdict-banner");
+      vb.className = "verdict-banner " + (ok ? "pass" : "miss");
+      $("verdict-text").textContent = `${ok ? "✓ CORRECT" : "✕ REVIEW"} · Winning: ${q.correct_answers.join(" + ")}`;
+      $("verdict-obj").textContent = `Obj ${q.objective}`;
+      $("rat-win").textContent = q.why_correct;
+      const el = $("rat-elim");
+      el.innerHTML = "";
+      Object.entries(q.distractor_eliminations).forEach(([k, reason]) => {
+        const d = document.createElement("div");
+        d.className = "elim-item";
+        d.innerHTML = `<strong>${k} fails:</strong> ${escapeHtml(reason)}`;
+        el.appendChild(d);
+      });
+      $("rat-topic").textContent = `Review · ${q.learn_topic}`;
+    } else {
+      $("panel-rationale").classList.remove("active");
+      $("panel-coach").classList.add("active");
+    }
+  }
+
+  function toggleOption(q, key) {
+    if (!selections[q.id]) selections[q.id] = new Set();
+    const sel = selections[q.id];
+    const maxSel = q.correct_answers.length;
+    if (maxSel === 1) {
+      sel.clear();
+      sel.add(key);
+    } else {
+      if (sel.has(key)) sel.delete(key);
+      else {
+        if (sel.size >= maxSel) {
+          const first = sel.values().next().value;
+          sel.delete(first);
+        }
+        sel.add(key);
+      }
+    }
+    renderQuestion();
+  }
+
+  function checkCurrent() {
+    const q = QUESTIONS[idx];
+    checked[q.id] = true;
+    renderQuestion();
+  }
+
+  function renderReport() {
+    let totalOk = 0;
+    const byDom = {};
+    DATA.domain_weights.forEach(dw => { byDom[dw.domain] = { name: dw.name, weight: dw.weight, ok: 0, total: 0 }; });
+    QUESTIONS.forEach(q => {
+      byDom[q.domain].total++;
+      if (checked[q.id] && isQuestionCorrect(q)) {
+        totalOk++;
+        byDom[q.domain].ok++;
+      }
+    });
+    const pct = Math.round((totalOk / QUESTIONS.length) * 100);
+    const scaled = Math.round((totalOk / QUESTIONS.length) * 1000);
+    const passed = scaled >= 700;
+
+    $("rep-raw").textContent = `${totalOk} / ${QUESTIONS.length}`;
+    $("rep-pct").textContent = `${pct}%`;
+    $("rep-scaled").textContent = `${scaled} / 1000`;
+    const mastered = Object.values(byDom).filter(d => (d.ok / d.total) >= 0.7).length;
+    $("rep-domains").textContent = `${mastered} / 4`;
+
+    const pb = $("rep-pass-badge");
+    pb.className = "pass-badge" + (passed ? "" : " fail");
+    pb.textContent = `${passed ? "PASS" : "REVIEW"} · ${scaled} / 1000`;
+
+    const rows = $("rep-dom-rows");
+    rows.innerHTML = "";
+    DATA.domain_weights.forEach(dw => {
+      const st = byDom[dw.domain];
+      const dp = Math.round((st.ok / st.total) * 100);
+      const row = document.createElement("div");
+      row.className = "dom-row";
+      row.innerHTML =
+        `<div class="dom-top">` +
+          `<span class="dom-name">${dw.domain}: ${escapeHtml(dw.name)} (${dw.weight})</span>` +
+          `<span class="dom-score">${st.ok} / ${st.total} (${dp}%)</span>` +
+        `</div>` +
+        `<div class="dom-track"><div class="dom-fill" style="width:${dp}%"></div></div>`;
+      rows.appendChild(row);
+    });
+    showScreen("report");
+  }
+
+  function openNavigator() {
+    const g = $("nav-grid");
+    g.innerHTML = "";
+    QUESTIONS.forEach((q, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "nav-cell";
+      b.textContent = q.id;
+      if (i === idx) b.classList.add("curr");
+      if (flagged.has(q.id)) b.classList.add("flagged");
+      if (checked[q.id]) b.classList.add(isQuestionCorrect(q) ? "done-ok" : "done-bad");
+      b.addEventListener("click", () => {
+        idx = i;
+        $("nav-modal").classList.remove("open");
+        showScreen("exam");
+        renderQuestion();
+      });
+      g.appendChild(b);
+    });
+    $("nav-modal").classList.add("open");
+  }
+
+  $("btn-start").addEventListener("click", () => {
+    showScreen("exam");
+    startTimer();
+    renderQuestion();
+  });
+  $("btn-prev").addEventListener("click", () => { if (idx > 0) { idx--; renderQuestion(); } });
+  $("btn-check").addEventListener("click", checkCurrent);
+  $("btn-next").addEventListener("click", () => {
+    if (idx < QUESTIONS.length - 1) {
+      idx++;
+      renderQuestion();
+    } else {
+      renderReport();
+    }
+  });
+  $("btn-flag").addEventListener("click", () => {
+    const id = QUESTIONS[idx].id;
+    if (flagged.has(id)) flagged.delete(id); else flagged.add(id);
+    renderQuestion();
+  });
+  $("btn-nav").addEventListener("click", openNavigator);
+  $("btn-nav-close").addEventListener("click", () => $("nav-modal").classList.remove("open"));
+  $("btn-review-any").addEventListener("click", openNavigator);
+  $("btn-retake").addEventListener("click", () => {
+    Object.keys(selections).forEach(k => delete selections[k]);
+    Object.keys(checked).forEach(k => delete checked[k]);
+    flagged.clear();
+    idx = 0;
+    secondsLeft = 100 * 60;
+    showScreen("exam");
+    startTimer();
+    renderQuestion();
+  });
+
+  // Optional URL parameters for chapter-by-chapter walkthroughs: ?start=11&prefill=10
+  const params = new URLSearchParams(window.location.search);
+  const prefillN = parseInt(params.get("prefill") || "0", 10);
+  if (prefillN > 0) {
+    for (let i = 0; i < Math.min(prefillN, QUESTIONS.length); i++) {
+      const q = QUESTIONS[i];
+      selections[q.id] = new Set(q.correct_answers);
+      checked[q.id] = true;
+    }
+    secondsLeft = Math.max(10 * 60, (100 - Math.round(prefillN * 1.6)) * 60);
+  }
+  const startQ = parseInt(params.get("start") || "0", 10);
+  if (startQ >= 1 && startQ <= QUESTIONS.length) {
+    idx = startQ - 1;
+    showScreen("exam");
+    startTimer();
+    renderQuestion();
+  }
+})();
+</script>
+</body>
+</html>
